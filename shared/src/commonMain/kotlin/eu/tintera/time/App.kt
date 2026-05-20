@@ -21,6 +21,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 
@@ -82,6 +85,22 @@ fun App() {
 
             Text(time.toLocalDateTime(TimeZone.currentSystemDefault()).date.month.formatName())
             Text(getFirstDayOfWeek().formatName())
+
+            Text(
+                (time - 5.hours).formatRelative()
+            )
+
+            Text(
+                (time - 1000.days).formatRelative(style = RelativeUnitStyle.Short)
+            )
+
+            Text(
+                (time + 5.minutes).formatRelative()
+            )
+
+            Text(
+                (time + 5.minutes).formatRelative(style = RelativeUnitStyle.Short)
+            )
         }
     }
 }
