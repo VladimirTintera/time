@@ -79,6 +79,9 @@ fun App() {
                     full()
                 }
             )
+
+            Text(time.toLocalDateTime(TimeZone.currentSystemDefault()).date.month.formatName())
+            Text(getFirstDayOfWeek().formatName())
         }
     }
 }

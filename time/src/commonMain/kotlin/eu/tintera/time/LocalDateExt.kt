@@ -20,3 +20,23 @@ fun LocalDate.format(block: DateFormatBuilder.() -> Unit) = format(
         block = block
     )
 )
+
+// Vrátí např. "duben" nebo "April" podle locale zařízení
+fun LocalDate.formatMonthName(abbrev: Boolean = false): String = format(
+    dateFormat {
+        day = null
+        year = null
+        weekDay = null
+        month = if (abbrev) MonthFormat.ShortName else MonthFormat.FullName
+    }
+)
+
+// Vrátí např. "středa" nebo "Wednesday" podle locale zařízení
+fun LocalDate.formatWeekDayName(abbrev: Boolean = false): String = format(
+    dateFormat {
+        day = null
+        year = null
+        month = null
+        weekDay = if (abbrev) WeekDayFormat.ShortName else WeekDayFormat.FullName
+    }
+)

@@ -1,10 +1,18 @@
 package eu.tintera.time
 
+/**
+ * Represents a format for time components.
+ */
 interface TimeFormat {
+    /** The format for the hour component, or null if not included. */
     val hour: HourFormat?
+    /** The format for the minute component, or null if not included. */
     val minute: MinuteFormat?
+    /** Whether to include seconds in the format. */
     val includeSeconds: Boolean
+    /** Whether to include milliseconds in the format. */
     val includeMilliseconds: Boolean
+    /** Whether to include the AM/PM marker in the format. */
     val includeAmPm: Boolean
 }
 
@@ -26,12 +34,20 @@ internal fun TimeFormat.toCldrSkeleton(): String = buildString {
     if (includeAmPm) append("a")
 }
 
+/**
+ * Builder for creating [TimeFormat] instances using a DSL.
+ */
 @DateTimeDslMarker
 class TimeFormatBuilder {
+    /** The format for the hour component. */
     var hour: HourFormat? = null
+    /** The format for the minute component. */
     var minute: MinuteFormat? = null
+    /** Whether to include seconds in the format. */
     var includeSeconds: Boolean = false
+    /** Whether to include milliseconds in the format. */
     var includeMilliseconds: Boolean = false
+    /** Whether to include the AM/PM marker in the format. */
     var includeAmPm: Boolean = false
 
     fun build(): TimeFormat {
@@ -52,6 +68,11 @@ class TimeFormatBuilder {
         return format
     }
 
+    /**
+     * Copies the configuration from an existing [TimeFormat].
+     *
+     * @param timeFormat The format to copy from.
+     */
     fun from(timeFormat: TimeFormat) {
         hour = timeFormat.hour
         minute = timeFormat.minute
@@ -60,11 +81,17 @@ class TimeFormatBuilder {
         includeAmPm = timeFormat.includeAmPm
     }
 
+    /**
+     * Configures the format for a short time representation (hours and minutes).
+     */
     fun short() {
         hour = HourFormat.Auto
         minute = MinuteFormat.Padded
     }
 
+    /**
+     * Configures the format for a full time representation (hours, minutes, and seconds).
+     */
     fun full() {
         hour = HourFormat.Auto
         minute = MinuteFormat.Padded

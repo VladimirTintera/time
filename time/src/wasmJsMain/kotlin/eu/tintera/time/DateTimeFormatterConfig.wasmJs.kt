@@ -42,8 +42,15 @@ internal actual fun formatDateTime(
             null -> null
         },
         secondOpt = if (format.timeFormat?.includeMilliseconds == true || format.timeFormat?.includeSeconds == true) "2-digit" else null,
-        fractionalDigits = if (format.timeFormat?.includeMilliseconds == true) 3 else 0
+        fractionalDigits = if (format.timeFormat?.includeMilliseconds == true) 3 else 0,
+        weekDayOpt = when (format.dateFormat?.weekDay) {
+            WeekDayFormat.FullName -> "long"
+            WeekDayFormat.ShortName -> "short"
+            null -> null
+        }
     )
+
+
 
     return jsDate.toLocaleString(locales = "default".toJsString(), options = options)
 }
@@ -54,6 +61,7 @@ private fun createOptions(
     yearOpt: String?,
     monthOpt: String?,
     dayOpt: String?,
+    weekDayOpt: String?,
     hourOpt: String?,
     minuteOpt: String?,
     secondOpt: String?,
@@ -65,6 +73,7 @@ private fun createOptions(
         if (yearOpt !== null) opts.year = yearOpt;
         if (monthOpt !== null) opts.month = monthOpt;
         if (dayOpt !== null) opts.day = dayOpt;
+        if (weekDayOpt !== null) opts.weekday = weekDayOpt;
         if (hourOpt !== null) opts.hour = hourOpt;
         if (minuteOpt !== null) opts.minute = minuteOpt;
         if (secondOpt !== null) opts.second = secondOpt;
