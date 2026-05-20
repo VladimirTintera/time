@@ -8,41 +8,41 @@ import kotlinx.datetime.toInstant
 @OptIn(ExperimentalWasmJsInterop::class)
 internal actual fun formatDateTime(
     date: kotlinx.datetime.LocalDateTime,
-    config: DateTimeFormatterConfig
+    format: DateTimeFormat
 ): String {
     val epoch = date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds().toDouble()
     val jsDate = Date(epoch)
 
     val options = createOptions(
-        yearOpt = when (config.year) {
+        yearOpt = when (format.dateFormat?.year) {
             YearFormat.FourDigits -> "numeric"
             YearFormat.TwoDigits -> "2-digit"
             null -> null
         },
-        monthOpt = when (config.month) {
+        monthOpt = when (format.dateFormat?.month) {
             MonthFormat.FullName -> "long"
             MonthFormat.ShortName -> "short"
             MonthFormat.PaddedNumber -> "2-digit"
             MonthFormat.Number -> "numeric"
             null -> null
         },
-        dayOpt = when (config.day) {
+        dayOpt = when (format.dateFormat?.day) {
             DayFormat.Normal -> "numeric"
             DayFormat.Padded -> "2-digit"
             null -> null
         },
-        hourOpt = when (config.hour) {
+        hourOpt = when (format.timeFormat?.hour) {
             HourFormat.AutoPadded -> "2-digit"
             HourFormat.Auto -> "numeric"
-            else -> if (config.hour != null) "numeric" else null
+            else -> if (format.timeFormat?.hour != null) "numeric" else null
         },
-        minuteOpt = when (config.minute) {
+        minuteOpt = when (format.timeFormat?.minute) {
             MinuteFormat.Padded -> "2-digit"
             MinuteFormat.Normal -> "numeric"
             null -> null
         },
-        secondOpt = if (config.includeMilliseconds || config.includeSeconds) "2-digit" else null,
-        fractionalDigits = if (config.includeMilliseconds) 3 else 0
+        secondOpt = if (format.timeFormat?.includeMilliseconds == true || format.timeFormat?.includeSeconds == true) "2-digit" else null,
+        fractionalDigits = if (format.timeFormat?.includeMilliseconds == true) 3 else 0
     )
 
     return jsDate.toLocaleString(locales = "default".toJsString(), options = options)

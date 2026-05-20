@@ -1,5 +1,6 @@
 package eu.tintera.time
 
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toNSDate
@@ -8,12 +9,12 @@ import platform.Foundation.NSLocale
 import platform.Foundation.currentLocale
 
 internal actual fun formatDateTime(
-    date: kotlinx.datetime.LocalDateTime,
-    config: DateTimeFormatterConfig
+    date: LocalDateTime,
+    format: DateTimeFormat
 ): String {
     val d = date.toInstant(TimeZone.currentSystemDefault()).toNSDate()
     val nsTemplate = NSDateFormatter.dateFormatFromTemplate(
-        tmplate = config.toCldrSkeleton(),
+        tmplate = format.toCldrSkeleton(),
         options = 0u,
         locale = NSLocale.currentLocale
     )

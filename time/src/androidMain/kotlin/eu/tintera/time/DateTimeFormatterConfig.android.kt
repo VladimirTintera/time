@@ -8,9 +8,9 @@ import java.util.*
 
 internal actual fun formatDateTime(
     date: LocalDateTime,
-    config: DateTimeFormatterConfig
+    format: eu.tintera.time.DateTimeFormat
 ): String {
-    val pattern = android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), config.toCldrSkeleton())
+    val pattern = android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), format.toCldrSkeleton())
     val formatter = DateTimeFormatter.ofPattern(pattern, Locale.getDefault())
     return date.toJavaLocalDateTime().format(formatter)
 }

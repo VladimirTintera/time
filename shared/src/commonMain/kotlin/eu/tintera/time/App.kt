@@ -4,22 +4,30 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
-import kotlin.time.Instant
+import kotlin.time.Duration.Companion.seconds
 
 
 @Composable
 @Preview
 fun App() {
     MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
         Column(
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.primaryContainer)
@@ -28,30 +36,48 @@ fun App() {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
 
-            var time: Instant by remember {
-                mutableStateOf(Clock.System.now())
-            }
-
-            Button(onClick = { time = Clock.System.now() }) {
-                Text("Click me!")
-            }
+            val scope = rememberCoroutineScope()
+            val time by remember {
+                flow {
+                    while (true) {
+                        emit(Clock.System.now())
+                        delay(0.5.seconds)
+                    }
+                }.stateIn(scope, SharingStarted.WhileSubscribed(5000), Clock.System.now())
+            }.collectAsStateWithLifecycle()
 
 
             Text(
-                time.format(
-                    DateTimeFormatterConfig.DateTimeFull.copy(
-                        includeSeconds = true,
+                time.format {
+                    dateFormat {
+                        full()
+                    }
+                    timeFormat {
+                        full()
                         includeMilliseconds = true
-                    )
-                )
+                    }
+                }
+            )
+
+
+            Text(
+                time.format {
+                    timeFormat {
+                        short()
+                    }
+                }
             )
 
             Text(
-                time.format(
-                    DateTimeFormatterConfig.TimeOnly.copy(
-                        includeSeconds = true
-                    )
-                )
+                time.toLocalDateTime(TimeZone.currentSystemDefault()).date.format {
+                    full()
+                }
+            )
+
+            Text(
+                time.toLocalDateTime(TimeZone.currentSystemDefault()).time.format {
+                    full()
+                }
             )
         }
     }
