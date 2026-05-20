@@ -25,3 +25,23 @@ fun Instant.formatRelative(
     now: Instant = Clock.System.now(),
     style: RelativeUnitStyle = RelativeUnitStyle.Full
 ): String = formatRelativeTime(this, now, style)
+
+fun Instant.formatInterval(
+    to: Instant,
+    format: DateTimeFormat,
+    timeZone: TimeZone = TimeZone.currentSystemDefault()
+) = formatInterval(
+    from = toLocalDateTime(timeZone),
+    to = to.toLocalDateTime(timeZone),
+    format = format
+)
+
+fun Instant.formatInterval(
+    to: Instant,
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    block: DateTimeFormatBuilder.() -> Unit
+) = formatInterval(
+    from = toLocalDateTime(timeZone),
+    to = to.toLocalDateTime(timeZone),
+    format = dateTimeFormat(base = null, block = block)
+)

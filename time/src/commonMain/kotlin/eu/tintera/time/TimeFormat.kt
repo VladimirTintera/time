@@ -99,7 +99,7 @@ class TimeFormatBuilder {
     }
 }
 
-fun timeFormat(
+fun time(
     base: TimeFormat? = null,
     block: TimeFormatBuilder.() -> Unit
 ): TimeFormat {

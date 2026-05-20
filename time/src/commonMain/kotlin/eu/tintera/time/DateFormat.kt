@@ -81,7 +81,7 @@ class DateFormatBuilder {
     }
 }
 
-fun dateFormat(
+fun date(
     base: DateFormat? = null,
     block: DateFormatBuilder.() -> Unit
 ): DateFormat {

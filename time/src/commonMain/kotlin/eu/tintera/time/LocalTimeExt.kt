@@ -19,5 +19,23 @@ fun LocalTime.format(format: TimeFormat): String = formatDateTime(
 fun LocalTime.format(
     block: TimeFormatBuilder.() -> Unit
 ) = format(
-    format = timeFormat(base = null, block = block)
+    format = time(base = null, block = block)
+)
+
+fun LocalDateTime.formatInterval(
+    to: LocalDateTime,
+    format: DateTimeFormat
+) = formatInterval(
+    from = this,
+    to = to,
+    format = format
+)
+
+fun LocalDateTime.formatInterval(
+    to: LocalDateTime,
+    block: DateTimeFormatBuilder.() -> Unit
+) = formatInterval(
+    from = this,
+    to = to,
+    format = dateTimeFormat(base = null, block = block)
 )

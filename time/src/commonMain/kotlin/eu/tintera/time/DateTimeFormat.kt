@@ -24,11 +24,11 @@ class DateTimeFormatBuilder {
     internal var dateFormat: DateFormat? = null
     internal var timeFormat: TimeFormat? = null
 
-    fun dateFormat(block: DateFormatBuilder.() -> Unit) {
+    fun date(block: DateFormatBuilder.() -> Unit) {
         dateFormat = DateFormatBuilder().apply(block).build()
     }
 
-    fun timeFormat(block: TimeFormatBuilder.() -> Unit) {
+    fun time(block: TimeFormatBuilder.() -> Unit) {
         timeFormat = TimeFormatBuilder().apply(block).build()
     }
 
