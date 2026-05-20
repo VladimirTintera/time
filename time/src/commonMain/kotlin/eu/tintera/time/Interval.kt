@@ -77,12 +77,3 @@ fun formatInterval(
     val endFull = formatDateTime(end, format)
     return "$startFull – $endFull"
 }
-
-/**
- * Platform-specific implementation for formatting a time interval.
- */
-internal expect fun formatPlatformInterval(
-    from: LocalDateTime,
-    to: LocalDateTime,
-    format: DateTimeFormat
-): String
