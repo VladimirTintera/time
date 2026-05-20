@@ -1,18 +1,21 @@
 package eu.tintera.time
 
 /**
- * Represents a format for time components.
+ * Represents a configuration for formatting times.
+ *
+ * This interface defines which components (hour, minute, seconds, milliseconds, am/pm)
+ * should be included in the formatted output and their respective styles.
  */
 interface TimeFormat {
-    /** The format for the hour component, or null if not included. */
+    /** The format style for the hour component, or null if omitted. */
     val hour: HourFormat?
-    /** The format for the minute component, or null if not included. */
+    /** The format style for the minute component, or null if omitted. */
     val minute: MinuteFormat?
-    /** Whether to include seconds in the format. */
+    /** Indicates whether to include seconds in the formatted output. */
     val includeSeconds: Boolean
-    /** Whether to include milliseconds in the format. */
+    /** Indicates whether to include milliseconds in the formatted output. */
     val includeMilliseconds: Boolean
-    /** Whether to include the AM/PM marker in the format. */
+    /** Indicates whether to include the AM/PM marker in the formatted output. */
     val includeAmPm: Boolean
 }
 
@@ -36,20 +39,30 @@ internal fun TimeFormat.toCldrSkeleton(): String = buildString {
 
 /**
  * Builder for creating [TimeFormat] instances using a DSL.
+ *
+ * This builder provides a flexible way to construct a [TimeFormat] by specifying
+ * the desired format for each time component. It also includes predefined styles
+ * for convenience.
  */
 @DateTimeDslMarker
 class TimeFormatBuilder {
-    /** The format for the hour component. */
+    /** The format style for the hour component, or null if omitted. */
     var hour: HourFormat? = null
-    /** The format for the minute component. */
+    /** The format style for the minute component, or null if omitted. */
     var minute: MinuteFormat? = null
-    /** Whether to include seconds in the format. */
+    /** Indicates whether to include seconds in the formatted output. */
     var includeSeconds: Boolean = false
-    /** Whether to include milliseconds in the format. */
+    /** Indicates whether to include milliseconds in the formatted output. */
     var includeMilliseconds: Boolean = false
-    /** Whether to include the AM/PM marker in the format. */
+    /** Indicates whether to include the AM/PM marker in the formatted output. */
     var includeAmPm: Boolean = false
 
+    /**
+     * Builds and returns a [TimeFormat] instance.
+     *
+     * @return The configured [TimeFormat].
+     * @throws IllegalArgumentException if no time components have been configured.
+     */
     fun build(): TimeFormat {
         val format = TimeFormatImpl(
             hour = hour,
@@ -71,6 +84,8 @@ class TimeFormatBuilder {
     /**
      * Copies the configuration from an existing [TimeFormat].
      *
+     * This allows for easily extending or modifying a predefined format.
+     *
      * @param timeFormat The format to copy from.
      */
     fun from(timeFormat: TimeFormat) {
@@ -82,7 +97,9 @@ class TimeFormatBuilder {
     }
 
     /**
-     * Configures the format for a short time representation (hours and minutes).
+     * Applies a short time format.
+     *
+     * This typically includes an automatic hour format and a padded minute.
      */
     fun short() {
         hour = HourFormat.Auto
@@ -90,7 +107,9 @@ class TimeFormatBuilder {
     }
 
     /**
-     * Configures the format for a full time representation (hours, minutes, and seconds).
+     * Applies a full time format.
+     *
+     * This typically includes an automatic hour format, a padded minute, and seconds.
      */
     fun full() {
         hour = HourFormat.Auto
@@ -99,6 +118,16 @@ class TimeFormatBuilder {
     }
 }
 
+/**
+ * Creates a [TimeFormat] using a DSL.
+ *
+ * This function provides a convenient way to construct a [TimeFormat] instance
+ * by applying a configuration block to a [TimeFormatBuilder].
+ *
+ * @param base An optional base [TimeFormat] to build upon.
+ * @param block The configuration block for the [TimeFormatBuilder].
+ * @return The newly created [TimeFormat].
+ */
 fun time(
     base: TimeFormat? = null,
     block: TimeFormatBuilder.() -> Unit

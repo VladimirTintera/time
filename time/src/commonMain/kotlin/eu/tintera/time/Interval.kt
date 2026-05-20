@@ -2,47 +2,38 @@ package eu.tintera.time
 
 import kotlinx.datetime.LocalDateTime
 
-// Veřejná funkce pro vývojáře
-fun formatIntervalx(
-    from: LocalDateTime,
-    to: LocalDateTime,
-    format: DateTimeFormat
-): String {
-    // Rychlá pojistka: pokud by vývojář otočil platnost, prohodíme je
-    val start = if (from <= to) from else to
-    val end = if (from <= to) to else from
-
-    return formatPlatformInterval(
-        from = start,
-        to = end,
-        format = format
-    )
-}
-
-internal expect fun formatPlatformInterval(
-    from: LocalDateTime,
-    to: LocalDateTime,
-    format: DateTimeFormat
-): String
-
+/**
+ * Formats a time interval between two [LocalDateTime] instances into a human-readable string.
+ *
+ * This function intelligently handles various scenarios to produce a concise and natural-sounding
+ * representation of the time range. For example, if the start and end times are on the same day,
+ * the date is not repeated.
+ *
+ * @param from The starting [LocalDateTime] of the interval.
+ * @param to The ending [LocalDateTime] of the interval.
+ * @param format The [DateTimeFormat] to use for formatting the interval.
+ * @return A string representing the formatted time interval.
+ */
 fun formatInterval(
     from: LocalDateTime,
     to: LocalDateTime,
     format: DateTimeFormat
 ): String {
+    // Ensure that 'start' is always before or equal to 'end'
     val start = if (from <= to) from else to
     val end = if (from <= to) to else from
 
+    // If the interval is a single point in time, format it as a single date-time
     if (start == end) {
         return formatDateTime(start, format)
     }
 
     val dateCfg = format.dateFormat
 
-    // --- SCÉNÁŘ: Stejný měsíc a rok ---
+    // --- SCENARIO: Same month and year ---
     if (start.year == end.year && start.month == end.month) {
 
-        // 1. Stejný den, liší se jen čas (např. 19. 5. 2026 14:00 – 16:30)
+        // 1. Same day, different time (e.g., "May 19, 2026, 2:00 PM – 4:30 PM")
         if (start.day == end.day) {
             val datePart = formatDateTime(start, dateTimeFormat { date { from(dateCfg ?: return@date) }; timeFormat = null })
             val timeStartPart = formatDateTime(start, dateTimeFormat { dateFormat = null; time { from(format.timeFormat ?: return@time) } })
@@ -55,38 +46,43 @@ fun formatInterval(
             }
         }
 
-        // 2. Různé dny v rámci stejného měsíce (tvůj případ s úterým a středou)
+        // 2. Different days within the same month (e.g., "Tuesday 19 – Wednesday 20 May 2026")
         if (dateCfg != null) {
-            // Koncová část dostane plný formát (např. "středa 20. května 2026")
+            // The end part gets the full format
             val endPart = formatDateTime(end, format)
 
-            // Počáteční část: chceme pouze den v týdnu a den v měsíci (např. "úterý 19.")
+            // The start part only needs the weekday and day of the month
             val startFormat = dateTimeFormat {
                 date {
                     day = dateCfg.day
                     weekDay = dateCfg.weekDay
-                    month = null // Vymažeme měsíc i rok, ať se neopakují
+                    month = null // Omit month and year to avoid repetition
                     year = null
                 }
             }
             var startPart = formatDateTime(start, startFormat).trim()
 
-            // Drobný český/slovenský fix: Pokud formát končí číslem (např. "úterý 19"),
-            // ale vývojář měl v původním formátu tečku za dnem, tak ji tam ručně vrátíme,
-            // protože platforma ji bez měsíce mohla umazat.
+            // Add a period if the day format is 'Normal' and the last character is a digit
             if (startPart.isNotEmpty() && startPart.last().isDigit() && dateCfg.day == DayFormat.Normal) {
                 startPart += "."
             }
 
-            // Výsledek: "úterý 19. – středa 20. května 2026"
             return "$startPart – $endPart"
         }
     }
 
-    // --- SCÉNÁŘ: Různé měsíce nebo různé roky ---
-    // Tady se složky chtě nechtě opakovat musí (např. "31. května – 2. června 2026").
-    // Spojení dvou plných formátů je nejbezpečnější a vizuálně stoprocentní na všech OS.
+    // --- SCENARIO: Different months or years ---
+    // In this case, repetition is unavoidable. The safest approach is to format both dates fully.
     val startFull = formatDateTime(start, format)
     val endFull = formatDateTime(end, format)
     return "$startFull – $endFull"
 }
+
+/**
+ * Platform-specific implementation for formatting a time interval.
+ */
+internal expect fun formatPlatformInterval(
+    from: LocalDateTime,
+    to: LocalDateTime,
+    format: DateTimeFormat
+): String
