@@ -13,13 +13,17 @@ import kotlinx.datetime.number
  * @param format The [DateFormat] configuration to apply.
  * @return The formatted date string.
  */
-fun LocalDate.format(format: DateFormat): String = formatDateTime(
+fun LocalDate.format(
+    format: DateFormat,
+    locale: AppLocale? = null
+): String = formatDateTime(
     LocalDateTime(
         year = year,
         month = month.number,
         day = day,
         hour = 0, minute = 0, second = 0, nanosecond = 0
     ),
+    locale = locale,
     format = DateTimeFormatImpl(dateFormat = format, timeFormat = null)
 )
 
@@ -32,11 +36,15 @@ fun LocalDate.format(format: DateFormat): String = formatDateTime(
  * @param block The DSL block for configuring the [DateFormat].
  * @return The formatted date string.
  */
-fun LocalDate.format(block: DateFormatBuilder.() -> Unit) = format(
+fun LocalDate.format(
+    locale: AppLocale? = null,
+    block: DateFormatBuilder.() -> Unit
+) = format(
     format = date(
         base = null,
         block = block
-    )
+    ),
+    locale = locale
 )
 
 /**
@@ -48,13 +56,17 @@ fun LocalDate.format(block: DateFormatBuilder.() -> Unit) = format(
  * @param abbrev Whether to return the abbreviated month name. Defaults to false.
  * @return The formatted month name string.
  */
-fun LocalDate.formatMonthName(abbrev: Boolean = false): String = format(
+fun LocalDate.formatMonthName(
+    abbrev: Boolean = false,
+    locale: AppLocale? = null
+): String = format(
     date {
         day = null
         year = null
         weekDay = null
         month = if (abbrev) MonthFormat.ShortName else MonthFormat.FullName
-    }
+    },
+    locale = locale
 )
 
 /**
@@ -66,13 +78,17 @@ fun LocalDate.formatMonthName(abbrev: Boolean = false): String = format(
  * @param abbrev Whether to return the abbreviated weekday name. Defaults to false.
  * @return The formatted weekday name string.
  */
-fun LocalDate.formatWeekDayName(abbrev: Boolean = false): String = format(
+fun LocalDate.formatWeekDayName(
+    abbrev: Boolean = false,
+    locale: AppLocale? = null
+): String = format(
     date {
         day = null
         year = null
         month = null
         weekDay = if (abbrev) WeekDayFormat.ShortName else WeekDayFormat.FullName
-    }
+    },
+    locale = locale
 )
 
 /**
@@ -86,7 +102,8 @@ fun LocalDate.formatWeekDayName(abbrev: Boolean = false): String = format(
  */
 fun LocalDate.formatInterval(
     to: LocalDate,
-    format: DateFormat
+    format: DateFormat,
+    locale: AppLocale? = null
 ) = formatInterval(
     from = LocalDateTime(
         year = year,
@@ -104,7 +121,8 @@ fun LocalDate.formatInterval(
         date {
             from(format)
         }
-    }
+    },
+    locale = locale
 )
 
 /**
@@ -119,11 +137,13 @@ fun LocalDate.formatInterval(
  */
 fun LocalDate.formatInterval(
     to: LocalDate,
+    locale: AppLocale? = null,
     block: DateFormatBuilder.() -> Unit
 ) = formatInterval(
     to = to,
     format = date(
         base = null,
         block = block
-    )
+    ),
+    locale = locale
 )

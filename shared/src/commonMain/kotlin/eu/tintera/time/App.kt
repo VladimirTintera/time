@@ -55,7 +55,9 @@ fun App() {
 
 
                 Text(
-                    time.format {
+                    time.format(
+                        locale = AppLocale("cs")
+                    ) {
                         date {
                             full()
                         }
@@ -91,7 +93,9 @@ fun App() {
                 Text(getFirstDayOfWeek().formatName())
 
                 Text(
-                    (time - 5.hours).formatRelative()
+                    (time - 5.hours).formatRelative(
+                        locale = AppLocale("cs")
+                    )
                 )
 
                 Text(

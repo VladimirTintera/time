@@ -23,9 +23,9 @@ fun DateTimeFormat.toOptions() = createOptions(
         null -> null
     },
     hourOpt = when (timeFormat?.hour) {
-        HourFormat.AutoPadded -> "2-digit"
-        HourFormat.Auto -> "numeric"
-        else -> if (timeFormat?.hour != null) "numeric" else null
+        HourFormat.Auto, HourFormat.TwentyFourHour, HourFormat.TwelveHour -> "numeric"
+        HourFormat.AutoPadded, HourFormat.TwentyFourHourPadded, HourFormat.TwelveHourPadded -> "2-digit"
+        null -> null
     },
     minuteOpt = when (timeFormat?.minute) {
         MinuteFormat.Padded -> "2-digit"
@@ -38,6 +38,11 @@ fun DateTimeFormat.toOptions() = createOptions(
         WeekDayFormat.FullName -> "long"
         WeekDayFormat.ShortName -> "short"
         null -> null
+    },
+    hour12 = when (timeFormat?.hour) {
+        HourFormat.TwelveHour, HourFormat.TwelveHourPadded -> "true"
+        HourFormat.TwentyFourHour, HourFormat.TwentyFourHourPadded -> "false"
+        else -> "auto"
     }
 )
 
@@ -50,7 +55,8 @@ private fun createOptions(
     hourOpt: String?,
     minuteOpt: String?,
     secondOpt: String?,
-    fractionalDigits: Int
+    fractionalDigits: Int,
+    hour12: String
 ): DateTimeFormatOptions = js(
     """
     {
@@ -63,6 +69,8 @@ private fun createOptions(
         if (minuteOpt !== null) opts.minute = minuteOpt;
         if (secondOpt !== null) opts.second = secondOpt;
         if (fractionalDigits > 0) opts.fractionalSecondDigits = fractionalDigits;
+        if (hour12Opt === "true") opts.hour12 = true;
+        if (hour12Opt === "false") opts.hour12 = false;
         return opts;
     }
 """

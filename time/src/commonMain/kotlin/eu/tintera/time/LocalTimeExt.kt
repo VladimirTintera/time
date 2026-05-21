@@ -12,7 +12,10 @@ import kotlinx.datetime.LocalTime
  * @param format The [TimeFormat] configuration to apply.
  * @return The formatted time string.
  */
-fun LocalTime.format(format: TimeFormat): String = formatDateTime(
+fun LocalTime.format(
+    format: TimeFormat,
+    locale: AppLocale? = null
+): String = formatDateTime(
     date = LocalDateTime(
         year = 1970,
         month = 1,
@@ -22,6 +25,7 @@ fun LocalTime.format(format: TimeFormat): String = formatDateTime(
         second = second,
         nanosecond = nanosecond
     ),
+    locale = locale,
     format = DateTimeFormatImpl(dateFormat = null, timeFormat = format)
 )
 
@@ -35,7 +39,9 @@ fun LocalTime.format(format: TimeFormat): String = formatDateTime(
  * @return The formatted time string.
  */
 fun LocalTime.format(
+    locale: AppLocale? = null,
     block: TimeFormatBuilder.() -> Unit
 ) = format(
+    locale = locale,
     format = time(base = null, block = block)
 )

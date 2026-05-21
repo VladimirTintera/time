@@ -122,5 +122,6 @@ fun dateTimeFormat(
  */
 internal expect fun formatDateTime(
     date: LocalDateTime,
+    locale: AppLocale?,
     format: DateTimeFormat
 ): String

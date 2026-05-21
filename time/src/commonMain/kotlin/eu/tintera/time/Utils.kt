@@ -23,9 +23,12 @@ expect fun getFirstDayOfWeek(): DayOfWeek
  * @param abbrev Whether to return the abbreviated month name (e.g., "Jan") or the full name (e.g., "January").
  * @return The formatted month name.
  */
-fun kotlinx.datetime.Month.formatName(abbrev: Boolean = false): String {
-    val dummyDate = kotlinx.datetime.LocalDate(year = 2026, month = this, day = 1)
-    return dummyDate.formatMonthName(abbrev)
+fun kotlinx.datetime.Month.formatName(
+    abbrev: Boolean = false,
+    locale: AppLocale? = null
+): String {
+    val dummyDate = LocalDate(year = 2026, month = this, day = 1)
+    return dummyDate.formatMonthName(abbrev = abbrev, locale = locale)
 }
 
 /**
@@ -37,11 +40,11 @@ fun kotlinx.datetime.Month.formatName(abbrev: Boolean = false): String {
  * @param abbrev Whether to return the abbreviated day name (e.g., "Mon") or the full name (e.g., "Monday").
  * @return The formatted day of the week name.
  */
-fun DayOfWeek.formatName(abbrev: Boolean = false): String {
+fun DayOfWeek.formatName(abbrev: Boolean = false, locale: AppLocale? = null): String {
     // January 1, 2026, was a Thursday (DayOfWeek.THURSDAY = 4).
     // We calculate an offset from Thursday to the target day to hit the correct day of the week.
     val safeDay = 10 + (this.isoDayNumber - 4)
 
-    val dummyDate = LocalDate(year = 2026, monthNumber = 1, dayOfMonth = safeDay)
-    return dummyDate.formatWeekDayName(abbrev)
+    val dummyDate = LocalDate(year = 2026, month = 1, day = safeDay)
+    return dummyDate.formatWeekDayName(abbrev = abbrev, locale = locale)
 }

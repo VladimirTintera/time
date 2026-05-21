@@ -3,6 +3,7 @@ package eu.tintera.time
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
+import kotlin.time.Instant
 
 /**
  * Formats this [LocalDateTime] into a string representation using the specified format.
@@ -10,10 +11,14 @@ import kotlinx.datetime.toInstant
  * @param format The [DateTimeFormat] configuration to apply.
  * @return The formatted date-time string.
  */
-fun LocalDateTime.format(format: DateTimeFormat): String {
+fun LocalDateTime.format(
+    format: DateTimeFormat,
+    locale: AppLocale? = null
+): String {
     return formatDateTime(
         date = this,
-        format = format
+        format = format,
+        locale = locale
     )
 }
 
@@ -26,9 +31,13 @@ fun LocalDateTime.format(format: DateTimeFormat): String {
  * @param block The DSL block for configuring the [DateTimeFormat].
  * @return The formatted date-time string.
  */
-fun LocalDateTime.format(block: DateTimeFormatBuilder.() -> Unit) = formatDateTime(
+fun LocalDateTime.format(
+    locale: AppLocale? = null,
+    block: DateTimeFormatBuilder.() -> Unit
+) = formatDateTime(
     date = this,
-    format = dateTimeFormat(base = null, block = block)
+    format = dateTimeFormat(base = null, block = block),
+    locale = locale
 )
 
 /**
@@ -45,11 +54,13 @@ fun LocalDateTime.format(block: DateTimeFormatBuilder.() -> Unit) = formatDateTi
 fun LocalDateTime.formatRelative(
     now: LocalDateTime,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    style: RelativeUnitStyle = RelativeUnitStyle.Full
+    style: RelativeUnitStyle = RelativeUnitStyle.Full,
+    locale: AppLocale? = null
 ): String = formatRelativeTime(
     target = this.toInstant(timeZone),
     now = now.toInstant(timeZone),
-    style = style
+    style = style,
+    locale = locale
 )
 
 /**
@@ -63,11 +74,13 @@ fun LocalDateTime.formatRelative(
  */
 fun LocalDateTime.formatInterval(
     to: LocalDateTime,
-    format: DateTimeFormat
+    format: DateTimeFormat,
+    locale: AppLocale? = null
 ) = formatInterval(
     from = this,
     to = to,
-    format = format
+    format = format,
+    locale = locale
 )
 
 /**
@@ -82,9 +95,11 @@ fun LocalDateTime.formatInterval(
  */
 fun LocalDateTime.formatInterval(
     to: LocalDateTime,
+    locale: AppLocale? = null,
     block: DateTimeFormatBuilder.() -> Unit
 ) = formatInterval(
     from = this,
     to = to,
-    format = dateTimeFormat(base = null, block = block)
+    format = dateTimeFormat(base = null, block = block),
+    locale = locale
 )

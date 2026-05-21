@@ -1,13 +1,17 @@
 package eu.tintera.time
 
-import java.util.Locale
+import java.util.*
 import kotlin.time.Instant
 
 internal actual fun formatRelativeTime(
     target: Instant,
     now: Instant,
-    style: RelativeUnitStyle
+    style: RelativeUnitStyle,
+    locale: AppLocale?
 ): String {
-    val p = org.ocpsoft.prettytime.PrettyTime(Locale.getDefault())
-    return p.format(java.util.Date(target.toEpochMilliseconds()))
+
+    val p = org.ocpsoft.prettytime.PrettyTime(
+        locale?.let { Locale.forLanguageTag(it.languageTag) } ?: Locale.getDefault()
+    )
+    return p.format(Date(target.toEpochMilliseconds()))
 }

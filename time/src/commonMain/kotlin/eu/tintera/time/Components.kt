@@ -106,32 +106,40 @@ enum class WeekDayFormat(internal val pattern: String) {
  */
 enum class HourFormat(internal val pattern: String) {
     /**
-     * Hour in 12 or 24-hour format, depending on system settings.
-     *
-     * Example: 15 or 3
+     * 12 or 24-hour format depending on system settings, without a leading zero.
+     * CLDR: "j" (e.g., 3 or 15)
      */
     Auto("j"),
 
     /**
-     * Hour in 12 or 24-hour format with a leading zero, depending on system settings.
-     *
-     * Example: 15 or 03
+     * 12 or 24-hour format depending on system settings, with a leading zero.
+     * CLDR: "jj" (e.g., 03 or 15)
      */
     AutoPadded("jj"),
 
     /**
-     * Hour in 24-hour format.
-     *
-     * Example: 03, 15
+     * Explicit 24-hour format, without a leading zero.
+     * CLDR: "H" (e.g., 3 or 15)
      */
-    Military24("HH"),
+    TwentyFourHour("H"),
 
     /**
-     * Hour in 12-hour format.
-     *
-     * Example: 3
+     * Explicit 24-hour format, with a leading zero.
+     * CLDR: "HH" (e.g., 03 or 15)
      */
-    AmPm12("h")
+    TwentyFourHourPadded("HH"),
+
+    /**
+     * Explicit 12-hour format, without a leading zero.
+     * CLDR: "h" (e.g., 3 AM)
+     */
+    TwelveHour("h"),
+
+    /**
+     * Explicit 12-hour format, with a leading zero.
+     * CLDR: "hh" (e.g., 03 AM)
+     */
+    TwelveHourPadded("hh")
 }
 
 /**

@@ -34,5 +34,6 @@ enum class RelativeUnitStyle {
 internal expect fun formatRelativeTime(
     target: Instant,
     now: Instant,
-    style: RelativeUnitStyle
+    style: RelativeUnitStyle,
+    locale: AppLocale?
 ): String

@@ -2,17 +2,24 @@ package eu.tintera.time
 
 
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.UnsafeNumber
 import platform.Foundation.*
 import kotlin.time.Instant
 
-@OptIn(ExperimentalForeignApi::class)
+@OptIn(ExperimentalForeignApi::class, UnsafeNumber::class)
 internal actual fun formatRelativeTime(
     target: Instant,
     now: Instant,
-    style: RelativeUnitStyle
+    style: RelativeUnitStyle,
+    locale: AppLocale?
 ): String {
+
+    val currentLocale = locale?.let {
+        NSLocale.localeWithLocaleIdentifier(it.languageTag)
+    } ?: NSLocale.currentLocale
+
     val formatter = NSRelativeDateTimeFormatter().apply {
-        locale = NSLocale.currentLocale
+        this.locale =  currentLocale
 
         // 1. Nastavení délky slov (Full, Short, Narrow)
         unitsStyle = when (style) {

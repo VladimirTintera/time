@@ -16,11 +16,13 @@ import kotlin.time.Instant
  * @return The formatted date-time string.
  */
 fun Instant.format(
+    format: DateTimeFormat,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    format: DateTimeFormat
+    locale: AppLocale? = null
 ) = formatDateTime(
     date = toLocalDateTime(timeZone),
-    format = format
+    format = format,
+    locale = locale
 )
 
 /**
@@ -35,9 +37,11 @@ fun Instant.format(
  */
 fun Instant.format(
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    locale: AppLocale? = null,
     block: DateTimeFormatBuilder.() -> Unit
 ) = formatDateTime(
     date = toLocalDateTime(timeZone),
+    locale = locale,
     format = dateTimeFormat(base = null, block = block)
 )
 
@@ -53,8 +57,14 @@ fun Instant.format(
  */
 fun Instant.formatRelative(
     now: Instant = Clock.System.now(),
-    style: RelativeUnitStyle = RelativeUnitStyle.Full
-): String = formatRelativeTime(this, now, style)
+    style: RelativeUnitStyle = RelativeUnitStyle.Full,
+    locale: AppLocale? = null
+): String = formatRelativeTime(
+    target = this,
+    now = now,
+    style = style,
+    locale = locale
+)
 
 /**
  * Formats the interval between this [Instant] and another [Instant] as a string.
@@ -69,11 +79,13 @@ fun Instant.formatRelative(
 fun Instant.formatInterval(
     to: Instant,
     format: DateTimeFormat,
-    timeZone: TimeZone = TimeZone.currentSystemDefault()
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    locale: AppLocale? = null
 ) = formatInterval(
     from = toLocalDateTime(timeZone),
     to = to.toLocalDateTime(timeZone),
-    format = format
+    format = format,
+    locale = locale
 )
 
 /**
@@ -90,9 +102,11 @@ fun Instant.formatInterval(
 fun Instant.formatInterval(
     to: Instant,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    locale: AppLocale? = null,
     block: DateTimeFormatBuilder.() -> Unit
 ) = formatInterval(
     from = toLocalDateTime(timeZone),
     to = to.toLocalDateTime(timeZone),
-    format = dateTimeFormat(base = null, block = block)
+    format = dateTimeFormat(base = null, block = block),
+    locale = locale
 )

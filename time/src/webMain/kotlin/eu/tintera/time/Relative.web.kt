@@ -8,7 +8,8 @@ import kotlin.time.Instant
 internal actual fun formatRelativeTime(
     target: Instant,
     now: Instant,
-    style: RelativeUnitStyle
+    style: RelativeUnitStyle,
+    locale: AppLocale?
 ): String {
     val diffMs = target.toEpochMilliseconds() - now.toEpochMilliseconds()
     val diffSec = diffMs / 1000
@@ -30,16 +31,17 @@ internal actual fun formatRelativeTime(
         RelativeUnitStyle.Narrow -> "narrow"
     }
 
-    // Zavoláme vestavěné Intl API přes kratičkou JS funkci
-    return jsFormatRelative(value.toInt(), unit, jsStyle)
+    val locale = locale?.languageTag ?: "undefined"
+
+    return jsFormatRelative(locale, value.toInt(), unit, jsStyle)
 }
 
 // Pomocná Wasm/JS funkce pro formátování
 @OptIn(ExperimentalWasmJsInterop::class)
-private fun jsFormatRelative(value: Int, unit: String, style: String): String = js(
+private fun jsFormatRelative(locale: String, value: Int, unit: String, style: String): String = js(
     """
     {
-        const rtf = new Intl.RelativeTimeFormat(undefined, { 
+        const rtf = new Intl.RelativeTimeFormat(locale, { 
             numeric: 'auto', // Zajistí texty jako "včera", "dnes" místo "před 1 dnem"
             style: style 
         });

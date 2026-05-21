@@ -1,14 +1,16 @@
 package eu.tintera.time
 
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlin.js.Date
 
 internal actual fun formatDateTime(
-    date: kotlinx.datetime.LocalDateTime,
+    date: LocalDateTime,
+    locale: AppLocale?,
     format: DateTimeFormat
 ): String {
-    // Převod Kotlin data na JS Date
+
     val jsDate = Date(date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds())
 
     val options = dateLocaleOptions {
@@ -42,11 +44,34 @@ internal actual fun formatDateTime(
 
         format.timeFormat?.also {
             when (it.hour) {
-                HourFormat.AutoPadded -> hour = "2-digit"
-                HourFormat.Auto -> hour = "numeric"
-                // Pro vynucení 12h/24h režimu lze přidat i vlastnost hour12 = true/false
-                else -> if (it.hour != null) hour = "numeric"
+                HourFormat.Auto -> {
+                    hour = "numeric"
+                    // hour12 necháme na systému
+                }
+                HourFormat.AutoPadded -> {
+                    hour = "2-digit"
+                    // hour12 necháme na systému
+                }
+                HourFormat.TwentyFourHour -> {
+                    hour = "numeric"
+                    this.asDynamic().hour12 = false
+                }
+                HourFormat.TwentyFourHourPadded -> {
+                    hour = "2-digit"
+                    this.asDynamic().hour12 = false
+                }
+                HourFormat.TwelveHour -> {
+                    hour = "numeric"
+                    this.asDynamic().hour12 = true
+                }
+                HourFormat.TwelveHourPadded -> {
+                    hour = "2-digit"
+                    this.asDynamic().hour12 = true
+                }
+                null -> {}
             }
+
+            this.hour12 = false
 
             when (it.minute) {
                 MinuteFormat.Padded -> minute = "2-digit"
@@ -70,7 +95,7 @@ internal actual fun formatDateTime(
     }
 
     return jsDate.toLocaleString(
-        locales = arrayOf(),
+        locales =  locale?.let { arrayOf(it.languageTag) } ?: arrayOf("default"),
         options = options
     )
 }

@@ -17,7 +17,8 @@ import kotlinx.datetime.LocalDateTime
 fun formatInterval(
     from: LocalDateTime,
     to: LocalDateTime,
-    format: DateTimeFormat
+    format: DateTimeFormat,
+    locale: AppLocale? = null
 ): String {
     // Ensure that 'start' is always before or equal to 'end'
     val start = if (from <= to) from else to
@@ -25,7 +26,11 @@ fun formatInterval(
 
     // If the interval is a single point in time, format it as a single date-time
     if (start == end) {
-        return formatDateTime(start, format)
+        return formatDateTime(
+            date = start,
+            locale = locale,
+            format = format
+        )
     }
 
     val dateCfg = format.dateFormat
@@ -35,9 +40,18 @@ fun formatInterval(
 
         // 1. Same day, different time (e.g., "May 19, 2026, 2:00 PM – 4:30 PM")
         if (start.day == end.day) {
-            val datePart = formatDateTime(start, dateTimeFormat { date { from(dateCfg ?: return@date) }; timeFormat = null })
-            val timeStartPart = formatDateTime(start, dateTimeFormat { dateFormat = null; time { from(format.timeFormat ?: return@time) } })
-            val timeEndPart = formatDateTime(end, dateTimeFormat { dateFormat = null; time { from(format.timeFormat ?: return@time) } })
+            val datePart = formatDateTime(
+                date = start,
+                locale = locale,
+                format = dateTimeFormat { date { from(dateCfg ?: return@date) }; timeFormat = null })
+            val timeStartPart = formatDateTime(
+                date = start,
+                locale = locale,
+                format = dateTimeFormat { dateFormat = null; time { from(format.timeFormat ?: return@time) } })
+            val timeEndPart = formatDateTime(
+                date = end,
+                locale = locale,
+                format = dateTimeFormat { dateFormat = null; time { from(format.timeFormat ?: return@time) } })
 
             return if (datePart.isEmpty()) {
                 "$timeStartPart – $timeEndPart"
@@ -49,7 +63,11 @@ fun formatInterval(
         // 2. Different days within the same month (e.g., "Tuesday 19 – Wednesday 20 May 2026")
         if (dateCfg != null) {
             // The end part gets the full format
-            val endPart = formatDateTime(end, format)
+            val endPart = formatDateTime(
+                date = end,
+                locale = locale,
+                format = format
+            )
 
             // The start part only needs the weekday and day of the month
             val startFormat = dateTimeFormat {
@@ -60,7 +78,11 @@ fun formatInterval(
                     year = null
                 }
             }
-            var startPart = formatDateTime(start, startFormat).trim()
+            var startPart = formatDateTime(
+                date = start,
+                locale = locale,
+                format = startFormat
+            ).trim()
 
             // Add a period if the day format is 'Normal' and the last character is a digit
             if (startPart.isNotEmpty() && startPart.last().isDigit() && dateCfg.day == DayFormat.Normal) {
@@ -73,7 +95,15 @@ fun formatInterval(
 
     // --- SCENARIO: Different months or years ---
     // In this case, repetition is unavoidable. The safest approach is to format both dates fully.
-    val startFull = formatDateTime(start, format)
-    val endFull = formatDateTime(end, format)
+    val startFull = formatDateTime(
+        date = start,
+        locale = locale,
+        format = format
+    )
+    val endFull = formatDateTime(
+        date = end,
+        locale = locale,
+        format = format
+    )
     return "$startFull – $endFull"
 }

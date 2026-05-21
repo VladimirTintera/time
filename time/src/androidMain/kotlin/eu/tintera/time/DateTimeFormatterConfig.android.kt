@@ -8,9 +8,14 @@ import java.util.*
 
 internal actual fun formatDateTime(
     date: LocalDateTime,
-    format: DateTimeFormat
+    locale: AppLocale?,
+    format: DateTimeFormat,
 ): String {
-    val pattern = android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), format.toCldrSkeleton())
-    val formatter = DateTimeFormatter.ofPattern(pattern, Locale.getDefault())
+    val currentLocale = locale?.let {
+        Locale.forLanguageTag(it.languageTag)
+    } ?: Locale.getDefault()
+
+    val pattern = android.text.format.DateFormat.getBestDateTimePattern(currentLocale, format.toCldrSkeleton())
+    val formatter = DateTimeFormatter.ofPattern(pattern, currentLocale)
     return date.toJavaLocalDateTime().format(formatter)
 }

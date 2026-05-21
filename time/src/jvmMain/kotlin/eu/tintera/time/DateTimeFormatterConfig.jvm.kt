@@ -8,12 +8,18 @@ import java.time.format.DateTimeFormatter
 
 internal actual fun formatDateTime(
     date: LocalDateTime,
-    format: eu.tintera.time.DateTimeFormat
+    locale: AppLocale?,
+    format: DateTimeFormat
 ): String {
+
+    val currentLocale = locale?.let {
+        ULocale.forLanguageTag(locale.languageTag)
+    } ?: ULocale.getDefault()
+
     val skeleton = format.toCldrSkeleton()
 
     // ICU4J vygeneruje lokalizovaný pattern (stejně jako Android's getBestDateTimePattern)
-    val generator = DateTimePatternGenerator.getInstance(ULocale.getDefault())
+    val generator = DateTimePatternGenerator.getInstance(currentLocale)
     val localizedPattern = generator.getBestPattern(skeleton)
 
     val formatter = DateTimeFormatter.ofPattern(localizedPattern)
