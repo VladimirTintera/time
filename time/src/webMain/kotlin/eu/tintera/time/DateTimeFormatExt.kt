@@ -39,7 +39,7 @@ fun DateTimeFormat.toOptions() = createOptions(
         WeekDayFormat.ShortName -> "short"
         null -> null
     },
-    hour12 = when (timeFormat?.hour) {
+    hour12Opt = when (timeFormat?.hour) {
         HourFormat.TwelveHour, HourFormat.TwelveHourPadded -> "true"
         HourFormat.TwentyFourHour, HourFormat.TwentyFourHourPadded -> "false"
         else -> "auto"
@@ -56,7 +56,7 @@ private fun createOptions(
     minuteOpt: String?,
     secondOpt: String?,
     fractionalDigits: Int,
-    hour12: String
+    hour12Opt: String
 ): DateTimeFormatOptions = js(
     """
     {

@@ -4,6 +4,7 @@ import js.date.Date
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
+import web.navigator.navigator
 
 @OptIn(ExperimentalWasmJsInterop::class)
 internal actual fun formatDateTime(
@@ -17,7 +18,7 @@ internal actual fun formatDateTime(
     val options = format.toOptions()
 
     return jsDate.toLocaleString(
-        locales = (locale?.languageTag ?: "default").toJsString(),
+        locales = (locale?.languageTag ?: navigator.language).toJsString(),
         options = options
     )
 }

@@ -70,3 +70,5 @@ fun DayOfWeek.formatName(abbrev: Boolean = false, locale: AppLocale? = null): St
     val dummyDate = LocalDate(year = 2026, month = 1, day = safeDay)
     return dummyDate.formatWeekDayName(abbrev = abbrev, locale = locale)
 }
+
+expect fun getDecimalSeparator(locale: AppLocale? = null): String

@@ -1,9 +1,11 @@
 package eu.tintera.time
 
 import js.intl.Locale
+import js.intl.NumberFormat
 import kotlinx.datetime.DayOfWeek
 import web.navigator.navigator
 import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.js
 import kotlin.js.toJsString
 
 @OptIn(ExperimentalWasmJsInterop::class)
@@ -26,4 +28,7 @@ actual fun getFirstDayOfWeek(): DayOfWeek {
     }
 }
 
-//internal expect fun localeOptions(): LocaleOptions
+actual fun getDecimalSeparator(locale: AppLocale?): String {
+    val tag = locale?.languageTag ?: navigator.language
+    return NumberFormat(tag).format(0.1).substring(1, 2)
+}

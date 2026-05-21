@@ -1,5 +1,6 @@
 package eu.tintera.time
 
+import web.navigator.navigator
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.js
 import kotlin.math.abs
@@ -31,7 +32,7 @@ internal actual fun formatRelativeTime(
         RelativeUnitStyle.Narrow -> "narrow"
     }
 
-    val locale = locale?.languageTag ?: "undefined"
+    val locale = locale?.languageTag ?: navigator.language
 
     return jsFormatRelative(locale, value.toInt(), unit, jsStyle)
 }

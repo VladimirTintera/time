@@ -132,6 +132,19 @@ fun App() {
                         }
                     }
                 )
+
+                Text(
+                    (10.days + 5.hours + 10.minutes).format(
+                        locale = AppLocale("cs")
+                    ) {
+                        style = DurationFormatStyle.DIGITAL
+                        includeDays = true
+                        includeHours = true
+                        includeMinutes = true
+                        includeSeconds = true
+                        includeMilliseconds = true
+                    }
+                )
             }
         }
     }
