@@ -8,6 +8,14 @@ import kotlin.time.Instant
 /**
  * Formats this [LocalDateTime] into a string representation using the specified format.
  *
+ * Example:
+ * ```kotlin
+ * val dateTime = LocalDateTime(2024, 1, 1, 12, 30)
+ * val format = dateTimeFormat { date { short() }; time { short() } }
+ * val formatted = dateTime.format(format)
+ * // formatted will be "1/1/24, 12:30 PM" (depending on locale)
+ * ```
+ *
  * @param format The [DateTimeFormat] configuration to apply.
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted date-time string.
@@ -29,6 +37,16 @@ fun LocalDateTime.format(
  * This function provides a convenient way to define a [DateTimeFormat] on-the-fly
  * using a DSL and apply it to the [LocalDateTime].
  *
+ * Example:
+ * ```kotlin
+ * val dateTime = LocalDateTime(2024, 1, 1, 12, 30)
+ * val formatted = dateTime.format {
+ *     date { full() }
+ *     time { short() }
+ * }
+ * // formatted will be "Monday, January 1, 2024, 12:30 PM" (depending on locale)
+ * ```
+ *
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @param block The DSL block for configuring the [DateTimeFormat].
  * @return The formatted date-time string.
@@ -47,6 +65,14 @@ fun LocalDateTime.format(
  *
  * This function provides a human-readable representation of the time difference
  * between this [LocalDateTime] and a reference point.
+ *
+ * Example:
+ * ```kotlin
+ * val now = LocalDateTime(2024, 1, 1, 12, 0)
+ * val past = LocalDateTime(2024, 1, 1, 11, 0)
+ * val formatted = past.formatRelative(now = now)
+ * // formatted will be "1 hour ago"
+ * ```
  *
  * @param now The reference point for calculating the relative time.
  * @param timeZone The time zone to use for the conversion to [Instant]. Defaults to the system's current default time zone.
@@ -71,6 +97,15 @@ fun LocalDateTime.formatRelative(
  *
  * This function is useful for displaying a time range, such as the start and end of an event.
  *
+ * Example:
+ * ```kotlin
+ * val start = LocalDateTime(2024, 1, 1, 10, 0)
+ * val end = LocalDateTime(2024, 1, 1, 12, 0)
+ * val format = dateTimeFormat { time { short() } }
+ * val formatted = start.formatInterval(end, format)
+ * // formatted will be "10:00 AM – 12:00 PM"
+ * ```
+ *
  * @param to The end of the time interval.
  * @param format The [DateTimeFormat] to apply to both the start and end of the interval.
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
@@ -92,6 +127,16 @@ fun LocalDateTime.formatInterval(
  *
  * This function provides a convenient way to define a [DateTimeFormat] on-the-fly
  * using a DSL and apply it to the time interval.
+ *
+ * Example:
+ * ```kotlin
+ * val start = LocalDateTime(2024, 1, 1, 10, 0)
+ * val end = LocalDateTime(2024, 1, 1, 12, 0)
+ * val formatted = start.formatInterval(end) {
+ *     time { short() }
+ * }
+ * // formatted will be "10:00 AM – 12:00 PM"
+ * ```
  *
  * @param to The end of the time interval.
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.

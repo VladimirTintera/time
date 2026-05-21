@@ -10,6 +10,12 @@ import kotlinx.datetime.isoDayNumber
  * This function provides a platform-specific implementation to determine whether
  * the week starts on Sunday, Monday, or another day.
  *
+ * Example:
+ * ```kotlin
+ * val firstDay = getFirstDayOfWeek()
+ * // firstDay will be DayOfWeek.SUNDAY in the US, DayOfWeek.MONDAY in the UK
+ * ```
+ *
  * @return The [DayOfWeek] representing the first day of the week.
  */
 expect fun getFirstDayOfWeek(): DayOfWeek
@@ -19,6 +25,13 @@ expect fun getFirstDayOfWeek(): DayOfWeek
  *
  * This extension function leverages the formatting capabilities of [LocalDate] to
  * provide a human-readable representation of the month.
+ *
+ * Example:
+ * ```kotlin
+ * val month = Month.JANUARY
+ * val fullName = month.formatName() // "January"
+ * val shortName = month.formatName(abbrev = true) // "Jan"
+ * ```
  *
  * @param abbrev Whether to return the abbreviated month name (e.g., "Jan") or the full name (e.g., "January").
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
@@ -37,6 +50,13 @@ fun kotlinx.datetime.Month.formatName(
  *
  * This extension function calculates a dummy date that falls on the specified day of the week
  * and then uses the formatting capabilities of [LocalDate] to get its name.
+ *
+ * Example:
+ * ```kotlin
+ * val day = DayOfWeek.MONDAY
+ * val fullName = day.formatName() // "Monday"
+ * val shortName = day.formatName(abbrev = true) // "Mon"
+ * ```
  *
  * @param abbrev Whether to return the abbreviated day name (e.g., "Mon") or the full name (e.g., "Monday").
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.

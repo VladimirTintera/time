@@ -4,6 +4,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDateTime
 
 /**
  * Formats this [Instant] into a string representation using the specified format and time zone.
@@ -11,8 +12,16 @@ import kotlin.time.Instant
  * This extension function simplifies the process of converting an [Instant] to a human-readable
  * string by handling the conversion to a [LocalDateTime] based on the provided time zone.
  *
- * @param timeZone The time zone to use for formatting. Defaults to the system's current default time zone.
+ * Example:
+ * ```kotlin
+ * val instant = Instant.parse("2024-01-01T12:00:00Z")
+ * val format = dateTimeFormat { date { long() }; time { short() } }
+ * val formatted = instant.format(format, TimeZone.of("America/New_York"))
+ * // formatted will be "January 1, 2024 at 7:00 AM"
+ * ```
+ *
  * @param format The [DateTimeFormat] configuration to apply.
+ * @param timeZone The time zone to use for formatting. Defaults to the system's current default time zone.
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted date-time string.
  */
@@ -31,6 +40,15 @@ fun Instant.format(
  *
  * This extension function provides a convenient way to define a [DateTimeFormat] on-the-fly
  * using a DSL and apply it to the [Instant].
+ *
+ * Example:
+ * ```kotlin
+ * val instant = Instant.parse("2024-01-01T12:00:00Z")
+ * val formatted = instant.format(TimeZone.of("Europe/Prague")) {
+ *     date { full() }
+ * }
+ * // formatted will be "Monday, January 1, 2024"
+ * ```
  *
  * @param timeZone The time zone to use for formatting. Defaults to the system's current default time zone.
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
@@ -53,6 +71,13 @@ fun Instant.format(
  * This function provides a human-readable representation of the time difference
  * between this [Instant] and a reference point (by default, the current system time).
  *
+ * Example:
+ * ```kotlin
+ * val fiveMinutesAgo = Clock.System.now() - 5.minutes
+ * val formatted = fiveMinutesAgo.formatRelative()
+ * // formatted will be "5 minutes ago"
+ * ```
+ *
  * @param now The reference point for calculating the relative time. Defaults to the current system time.
  * @param style The desired style for the relative time units (e.g., "full" or "short").
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
@@ -73,6 +98,15 @@ fun Instant.formatRelative(
  * Formats the interval between this [Instant] and another [Instant] as a string.
  *
  * This function is useful for displaying a time range, such as the start and end of an event.
+ *
+ * Example:
+ * ```kotlin
+ * val start = Instant.parse("2024-01-01T10:00:00Z")
+ * val end = Instant.parse("2024-01-01T12:30:00Z")
+ * val format = dateTimeFormat { time { short() } }
+ * val formatted = start.formatInterval(end, format)
+ * // formatted will be "10:00 AM – 12:30 PM" (depending on locale)
+ * ```
  *
  * @param to The end of the time interval.
  * @param format The [DateTimeFormat] to apply to both the start and end of the interval.
@@ -97,6 +131,16 @@ fun Instant.formatInterval(
  *
  * This function provides a convenient way to define a [DateTimeFormat] on-the-fly
  * using a DSL and apply it to the time interval.
+ *
+ * Example:
+ * ```kotlin
+ * val start = Instant.parse("2024-05-20T10:00:00Z")
+ * val end = Instant.parse("2024-05-21T12:30:00Z")
+ * val formatted = start.formatInterval(end) {
+ *     date { month = MonthFormat.ShortName; day = DayFormat.Normal }
+ * }
+ * // formatted will be "May 20 – 21"
+ * ```
  *
  * @param to The end of the time interval.
  * @param timeZone The time zone to use for formatting. Defaults to the system's current default time zone.

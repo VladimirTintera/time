@@ -9,6 +9,15 @@ import kotlinx.datetime.LocalDateTime
  * representation of the time range. For example, if the start and end times are on the same day,
  * the date is not repeated.
  *
+ * Example:
+ * ```kotlin
+ * val start = LocalDateTime(2024, 5, 20, 10, 0)
+ * val end = LocalDateTime(2024, 5, 20, 12, 0)
+ * val format = dateTimeFormat { date { short() }; time { short() } }
+ * val formatted = formatInterval(start, end, format)
+ * // formatted will be "5/20/24, 10:00 AM – 12:00 PM"
+ * ```
+ *
  * @param from The starting [LocalDateTime] of the interval.
  * @param to The ending [LocalDateTime] of the interval.
  * @param format The [DateTimeFormat] to use for formatting the interval.
