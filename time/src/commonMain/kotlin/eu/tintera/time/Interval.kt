@@ -12,6 +12,7 @@ import kotlinx.datetime.LocalDateTime
  * @param from The starting [LocalDateTime] of the interval.
  * @param to The ending [LocalDateTime] of the interval.
  * @param format The [DateTimeFormat] to use for formatting the interval.
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return A string representing the formatted time interval.
  */
 fun formatInterval(

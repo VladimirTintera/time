@@ -10,6 +10,7 @@ import kotlinx.datetime.LocalTime
  * to apply the [TimeFormat].
  *
  * @param format The [TimeFormat] configuration to apply.
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted time string.
  */
 fun LocalTime.format(
@@ -35,6 +36,7 @@ fun LocalTime.format(
  * This function provides a convenient way to define a [TimeFormat] on-the-fly
  * using a DSL and apply it to the [LocalTime].
  *
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @param block The DSL block for configuring the [TimeFormat].
  * @return The formatted time string.
  */

@@ -7,12 +7,12 @@ A Kotlin Multiplatform library for elegant and flexible date, time, interval, an
 - **Extensions for `kotlinx-datetime` types**: Easily format `LocalDate`, `LocalTime`, `LocalDateTime`, and `Instant`.
 - **Interval formatting**: Smartly format time intervals, automatically omitting redundant information (e.g., "Tuesday 19 – Wednesday 20 May 2026").
 - **Relative time formatting**: Human-readable relative times in various styles (e.g., "5 minutes ago", "in 2 hours").
-- **Locale-aware**: Leverages native platform capabilities for correct, localized formatting and CLDR patterns.
+- **Locale-aware**: Leverages native platform capabilities for correct, localized formatting and CLDR patterns. Supports specifying custom locales using `AppLocale`.
 
 ## Usage Examples
 
 ### Date Formatting
-Format dates using predefined styles (`short()`, `medium()`, `long()`, `full()`) or custom configurations:
+Format dates using predefined styles (`short()`, `medium()`, `long()`, `full()`) or custom configurations. You can also provide a specific `AppLocale`:
 
 ```kotlin
 import eu.tintera.time.*
@@ -31,6 +31,12 @@ val customFormatted = date.format {
     month = MonthFormat.ShortName
     year = YearFormat.FourDigits
 } // e.g., "15 Apr 2025"
+
+// Custom locale
+val czechLocale = AppLocale("cs-CZ")
+val localizedDate = date.format(locale = czechLocale) {
+    long()
+} // e.g., "15. dubna 2025"
 ```
 
 ### Time Formatting

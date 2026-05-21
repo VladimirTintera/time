@@ -11,6 +11,7 @@ import kotlinx.datetime.number
  * to apply the [DateFormat].
  *
  * @param format The [DateFormat] configuration to apply.
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted date string.
  */
 fun LocalDate.format(
@@ -33,6 +34,7 @@ fun LocalDate.format(
  * This function provides a convenient way to define a [DateFormat] on-the-fly
  * using a DSL and apply it to the [LocalDate].
  *
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @param block The DSL block for configuring the [DateFormat].
  * @return The formatted date string.
  */
@@ -54,6 +56,7 @@ fun LocalDate.format(
  * If `abbrev` is true, it returns the abbreviated name (e.g., "Apr", "dub").
  *
  * @param abbrev Whether to return the abbreviated month name. Defaults to false.
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted month name string.
  */
 fun LocalDate.formatMonthName(
@@ -76,6 +79,7 @@ fun LocalDate.formatMonthName(
  * If `abbrev` is true, it returns the abbreviated name (e.g., "Wed", "st").
  *
  * @param abbrev Whether to return the abbreviated weekday name. Defaults to false.
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted weekday name string.
  */
 fun LocalDate.formatWeekDayName(
@@ -98,6 +102,7 @@ fun LocalDate.formatWeekDayName(
  *
  * @param to The end of the date interval.
  * @param format The [DateFormat] to apply to both the start and end of the interval.
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted interval string.
  */
 fun LocalDate.formatInterval(
@@ -132,6 +137,7 @@ fun LocalDate.formatInterval(
  * using a DSL and apply it to the date interval.
  *
  * @param to The end of the date interval.
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @param block The DSL block for configuring the [DateFormat].
  * @return The formatted interval string.
  */

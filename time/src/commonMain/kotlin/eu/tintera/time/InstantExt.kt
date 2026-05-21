@@ -13,6 +13,7 @@ import kotlin.time.Instant
  *
  * @param timeZone The time zone to use for formatting. Defaults to the system's current default time zone.
  * @param format The [DateTimeFormat] configuration to apply.
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted date-time string.
  */
 fun Instant.format(
@@ -32,6 +33,7 @@ fun Instant.format(
  * using a DSL and apply it to the [Instant].
  *
  * @param timeZone The time zone to use for formatting. Defaults to the system's current default time zone.
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @param block The DSL block for configuring the [DateTimeFormat].
  * @return The formatted date-time string.
  */
@@ -53,6 +55,7 @@ fun Instant.format(
  *
  * @param now The reference point for calculating the relative time. Defaults to the current system time.
  * @param style The desired style for the relative time units (e.g., "full" or "short").
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted relative time string (e.g., "in 5 minutes", "2 hours ago").
  */
 fun Instant.formatRelative(
@@ -74,6 +77,7 @@ fun Instant.formatRelative(
  * @param to The end of the time interval.
  * @param format The [DateTimeFormat] to apply to both the start and end of the interval.
  * @param timeZone The time zone to use for formatting. Defaults to the system's current default time zone.
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted interval string.
  */
 fun Instant.formatInterval(
@@ -96,6 +100,7 @@ fun Instant.formatInterval(
  *
  * @param to The end of the time interval.
  * @param timeZone The time zone to use for formatting. Defaults to the system's current default time zone.
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @param block The DSL block for configuring the [DateTimeFormat].
  * @return The formatted interval string.
  */

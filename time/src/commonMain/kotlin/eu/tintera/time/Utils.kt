@@ -21,6 +21,7 @@ expect fun getFirstDayOfWeek(): DayOfWeek
  * provide a human-readable representation of the month.
  *
  * @param abbrev Whether to return the abbreviated month name (e.g., "Jan") or the full name (e.g., "January").
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted month name.
  */
 fun kotlinx.datetime.Month.formatName(
@@ -38,6 +39,7 @@ fun kotlinx.datetime.Month.formatName(
  * and then uses the formatting capabilities of [LocalDate] to get its name.
  *
  * @param abbrev Whether to return the abbreviated day name (e.g., "Mon") or the full name (e.g., "Monday").
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted day of the week name.
  */
 fun DayOfWeek.formatName(abbrev: Boolean = false, locale: AppLocale? = null): String {
