@@ -8,6 +8,11 @@ plugins {
 }
 
 kotlin {
+
+    compilerOptions {
+        optIn.addAll("kotlin.js.ExperimentalWasmJsInterop")
+    }
+
     androidLibrary {
         namespace = "eu.tintera.time.android"
         compileSdk = libs.versions.android.compileSdk.get().toInt()

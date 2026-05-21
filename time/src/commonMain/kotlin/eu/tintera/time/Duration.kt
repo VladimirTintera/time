@@ -39,6 +39,24 @@ class DurationFormatBuilder {
     var includeSeconds: Boolean = false
     var includeMilliseconds: Boolean = false
 
+    fun full() {
+        style = DurationFormatStyle.FULL
+        includeDays = true
+        includeHours = true
+        includeMinutes = true
+        includeSeconds = false
+        includeMilliseconds = false
+    }
+
+    fun short() {
+        style = DurationFormatStyle.SHORT
+        includeDays = true
+        includeHours = true
+        includeMinutes = true
+        includeSeconds = false
+        includeMilliseconds = false
+    }
+
     fun build(): DurationFormat = DurationFormatImpl(
         style = style ?: DurationFormatStyle.FULL,
         includeDays = includeDays,

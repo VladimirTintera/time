@@ -1,12 +1,12 @@
 package eu.tintera.time
 
-import eu.tintera.time.DurationFormatStyle.*
 import js.intl.*
 import js.intl.DurationFormatStyle
 import js.numbers.JsNumbers.toJsInt
 import js.objects.buildReadonlyRecord
 import web.navigator.navigator
 import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.js
 import kotlin.js.toJsString
 import kotlin.time.Duration
 
@@ -19,16 +19,17 @@ internal actual fun formatDuration(
 
     val tag = locale?.languageTag ?: navigator.language
 
-    val style = when (format.style) {
-        FULL -> DurationFormatStyle.long
-        SHORT -> DurationFormatStyle.short
-        NARROW -> DurationFormatStyle.narrow
-        DIGITAL -> DurationFormatStyle.digital
-    }
-
-    val options = formatOptions(style)
-
-    val formatter = DurationFormat(tag.toJsString(), options)
+    val formatter = js.intl.DurationFormat(
+        locales = tag.toJsString(),
+        options = jsObject {
+            style = when (format.style) {
+                eu.tintera.time.DurationFormatStyle.FULL -> DurationFormatStyle.long
+                eu.tintera.time.DurationFormatStyle.SHORT -> DurationFormatStyle.short
+                eu.tintera.time.DurationFormatStyle.NARROW -> DurationFormatStyle.narrow
+                eu.tintera.time.DurationFormatStyle.DIGITAL -> DurationFormatStyle.digital
+            }
+        }
+    )
 
     return duration.toComponents { days, hours, minutes, seconds, nanoseconds ->
         val millis = nanoseconds / 1_000_000
@@ -44,5 +45,3 @@ internal actual fun formatDuration(
         formatter.format(record)
     }
 }
-
-internal expect fun formatOptions(style: DurationFormatStyle): DurationFormatOptions

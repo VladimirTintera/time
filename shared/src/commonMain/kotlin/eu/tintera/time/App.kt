@@ -84,6 +84,7 @@ fun App() {
                 )
 
                 Text(
+                    "x" +
                     time.toLocalDateTime(TimeZone.currentSystemDefault()).time.format {
                         full()
                     }
@@ -144,6 +145,12 @@ fun App() {
                         includeSeconds = true
                         includeMilliseconds = true
                     }
+                )
+
+                Text(
+                    (10.days + 5.hours + 10.minutes).format(
+                        locale = AppLocale("cs")
+                    ) { full() }
                 )
             }
         }
