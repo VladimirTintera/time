@@ -73,7 +73,7 @@ internal fun TimeFormat.toCldrSkeleton(): String = buildString {
  * the desired format for each time component. It also includes predefined styles
  * for convenience.
  */
-@DateTimeDslMarker
+@FormatDslMarker
 class TimeFormatBuilder {
     /** The format style for the hour component, or null if omitted. */
     var hour: HourFormat? = null

@@ -40,7 +40,7 @@ internal fun DateFormat.toCldrSkeleton() = buildString {
  * the desired format for each date component. It also includes predefined styles
  * for convenience.
  */
-@DateTimeDslMarker
+@FormatDslMarker
 class DateFormatBuilder {
     /** The format style for the day of the week, or null if omitted. */
     var weekDay: WeekDayFormat? = null
