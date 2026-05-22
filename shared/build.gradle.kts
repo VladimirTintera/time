@@ -59,7 +59,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
-            implementation(projects.time)
+            implementation(projects.timeFormat)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

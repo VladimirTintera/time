@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.tintera.time.format.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flow
@@ -100,9 +101,9 @@ fun App() {
 
                 Text(
                     "x" +
-                    time.toLocalDateTime(TimeZone.currentSystemDefault()).time.format {
-                        full()
-                    }
+                            time.toLocalDateTime(TimeZone.currentSystemDefault()).time.format {
+                                full()
+                            }
                 )
 
                 Text(time.toLocalDateTime(TimeZone.currentSystemDefault()).date.month.formatName())
