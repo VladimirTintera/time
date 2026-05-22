@@ -1,10 +1,10 @@
 package eu.tintera.time.format
 
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
-import kotlinx.datetime.LocalDateTime
 
 /**
  * Formats this [Instant] into a string representation using the specified format and time zone.
@@ -28,7 +28,7 @@ import kotlinx.datetime.LocalDateTime
 fun Instant.format(
     format: DateTimeFormat,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    locale: AppLocale? = null
+    locale: AppLocale = getCurrentLocale()
 ) = formatDateTime(
     date = toLocalDateTime(timeZone),
     format = format,
@@ -57,7 +57,7 @@ fun Instant.format(
  */
 fun Instant.format(
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    locale: AppLocale? = null,
+    locale: AppLocale = getCurrentLocale(),
     block: DateTimeFormatBuilder.() -> Unit
 ) = formatDateTime(
     date = toLocalDateTime(timeZone),
@@ -86,7 +86,7 @@ fun Instant.format(
 fun Instant.formatRelative(
     now: Instant = Clock.System.now(),
     style: RelativeUnitStyle = RelativeUnitStyle.FULL,
-    locale: AppLocale? = null
+    locale: AppLocale = getCurrentLocale()
 ): String = formatRelativeTime(
     target = this,
     now = now,
@@ -118,7 +118,7 @@ fun Instant.formatInterval(
     to: Instant,
     format: DateTimeFormat,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    locale: AppLocale? = null
+    locale: AppLocale = getCurrentLocale()
 ) = formatInterval(
     from = toLocalDateTime(timeZone),
     to = to.toLocalDateTime(timeZone),
@@ -151,7 +151,7 @@ fun Instant.formatInterval(
 fun Instant.formatInterval(
     to: Instant,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    locale: AppLocale? = null,
+    locale: AppLocale = getCurrentLocale(),
     block: DateTimeFormatBuilder.() -> Unit
 ) = formatInterval(
     from = toLocalDateTime(timeZone),

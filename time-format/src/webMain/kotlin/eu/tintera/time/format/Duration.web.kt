@@ -15,13 +15,11 @@ import eu.tintera.time.format.DurationFormat as LibDurationFormat
 internal actual fun formatDuration(
     duration: Duration,
     format: LibDurationFormat,
-    locale: AppLocale?
+    locale: AppLocale
 ): String {
 
-    val tag = locale?.languageTag ?: navigator.language
-
     val formatter = DurationFormat(
-        locales = tag.toJsString(),
+        locales = locale.toJsString(),
         options = jsObject {
             style = when (format.style) {
                 eu.tintera.time.format.DurationFormatStyle.FULL -> DurationFormatStyle.long

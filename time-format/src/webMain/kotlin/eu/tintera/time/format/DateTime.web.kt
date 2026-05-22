@@ -13,6 +13,7 @@ import kotlinx.datetime.number
 import web.navigator.navigator
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.toJsString
+
 import eu.tintera.time.format.DayFormat as LibDayFormat
 import eu.tintera.time.format.HourFormat as LibHourFormat
 import eu.tintera.time.format.MinuteFormat as LibMinuteFormat
@@ -23,7 +24,7 @@ import eu.tintera.time.format.YearFormat as LibYearFormat
 @OptIn(ExperimentalWasmJsInterop::class)
 internal actual fun formatDateTime(
     date: LocalDateTime,
-    locale: AppLocale?,
+    locale: AppLocale,
     format: DateTimeFormat
 ): String = Date(
     Date.UTC(
@@ -36,20 +37,20 @@ internal actual fun formatDateTime(
         date.nanosecond / 1_000_000
     )
 ).toLocaleString(
-    (locale?.languageTag ?: navigator.language).toJsString(),
+    locale.toJsString(),
     format.toOptions("UTC")
 )
 
 private fun DateTimeFormat.toOptions(
     timeZone: String
 ): DateTimeFormatOptions = jsObject {
-    when (dateFormat?.year) {
+    when (this@toOptions.year) {
         LibYearFormat.FourDigits -> YearFormat.numeric
         LibYearFormat.TwoDigits -> YearFormat.twoDigit
         null -> null
     }?.also { year = it }
 
-    when (dateFormat?.month) {
+    when (this@toOptions.month) {
         LibMonthFormat.FullName -> MonthFormat.long
         LibMonthFormat.ShortName -> MonthFormat.short
         LibMonthFormat.Padded -> MonthFormat.twoDigit
@@ -57,46 +58,46 @@ private fun DateTimeFormat.toOptions(
         null -> null
     }?.also { month = it }
 
-    when (dateFormat?.day) {
+    when (this@toOptions.day) {
         LibDayFormat.Numeric -> DayFormat.numeric
         LibDayFormat.Padded -> DayFormat.twoDigit
         null -> null
     }?.also { day = it }
 
-    when (timeFormat?.hour) {
+    when (this@toOptions.hour) {
         LibHourFormat.Auto.Numeric, LibHourFormat.Digital12.Numeric, LibHourFormat.Digital24h.Numeric -> HourFormat.numeric
         LibHourFormat.Auto.Padded, LibHourFormat.Digital12.Padded, LibHourFormat.Digital24h.Padded -> HourFormat.twoDigit
         null -> null
     }?.also { hour = it }
 
 
-    when (timeFormat?.minute) {
+    when (this@toOptions.minute) {
         LibMinuteFormat.Padded -> MinuteFormat.twoDigit
         LibMinuteFormat.Numeric -> MinuteFormat.numeric
         null -> null
     }?.also { minute = it }
 
 
-    when (timeFormat?.second) {
+    when (this@toOptions.second) {
         LibSecondFormat.Padded -> SecondFormat.twoDigit
         LibSecondFormat.Numeric -> SecondFormat.numeric
         null -> null
     }?.also { second = it }
 
-    if (timeFormat?.second != null) {
-        timeFormat?.fractionalSecond?.also {
+    if (this@toOptions.second != null) {
+        this@toOptions.fractionalSecond?.also {
             fractionalSecondDigits = it.digits
         }
     }
 
-    when (dateFormat?.weekDay) {
+    when (this@toOptions.weekDay) {
         WeekDayFormat.FullName -> WeekdayFormat.long
         WeekDayFormat.ShortName -> WeekdayFormat.short
         null -> null
     }?.also { weekday = it }
 
 
-    when (timeFormat?.periodStyle) {
+    when (this@toOptions.periodStyle) {
         DayPeriodStyle.Required -> true
         DayPeriodStyle.None -> false
         else -> null

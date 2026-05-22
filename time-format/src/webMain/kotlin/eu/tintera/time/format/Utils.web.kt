@@ -27,7 +27,6 @@ actual fun getFirstDayOfWeek(): DayOfWeek {
     }
 }
 
-actual fun getDecimalSeparator(locale: AppLocale?): String {
-    val tag = locale?.languageTag ?: navigator.language
-    return NumberFormat(tag).format(0.1).substring(1, 2)
+actual fun getDecimalSeparator(locale: AppLocale): String {
+    return NumberFormat(locale).format(0.1).substring(1, 2)
 }

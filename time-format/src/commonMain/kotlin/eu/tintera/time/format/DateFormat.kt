@@ -9,24 +9,27 @@ package eu.tintera.time.format
 interface DateFormat {
     /** The format style for the day of the week, or null if omitted. */
     val weekDay: WeekDayFormat?
+
     /** The format style for the day of the month, or null if omitted. */
     val day: DayFormat?
+
     /** The format style for the month, or null if omitted. */
     val month: MonthFormat?
+
     /** The format style for the year, or null if omitted. */
     val year: YearFormat?
 }
 
-internal fun DateFormat.isEmpty() = weekDay == null && day == null && month == null && year == null
+internal fun DateFormat.isDateFormatEmpty() = weekDay == null && day == null && month == null && year == null
 
 internal data class DateFormatImpl(
-    override val weekDay: WeekDayFormat?,
-    override val day: DayFormat?,
-    override val month: MonthFormat?,
-    override val year: YearFormat?,
+    override val weekDay: WeekDayFormat? = null,
+    override val day: DayFormat? = null,
+    override val month: MonthFormat? = null,
+    override val year: YearFormat? = null
 ) : DateFormat
 
-internal fun DateFormat.toCldrSkeleton() = buildString {
+internal fun DateFormat.toDateCldrSkeleton() = buildString {
     weekDay?.let { append(it.pattern) }
     day?.let { append(it.pattern) }
     month?.let { append(it.pattern) }
@@ -44,10 +47,13 @@ internal fun DateFormat.toCldrSkeleton() = buildString {
 class DateFormatBuilder {
     /** The format style for the day of the week, or null if omitted. */
     var weekDay: WeekDayFormat? = null
+
     /** The format style for the day of the month, or null if omitted. */
     var day: DayFormat? = null
+
     /** The format style for the month, or null if omitted. */
     var month: MonthFormat? = null
+
     /** The format style for the year, or null if omitted. */
     var year: YearFormat? = null
 
@@ -127,7 +133,7 @@ class DateFormatBuilder {
             year = year
         )
 
-        if (format.isEmpty()) {
+        if (format.isDateFormatEmpty()) {
             throw IllegalArgumentException(
                 "TimeFormat cannot be empty. You must configure at least one date component"
             )
@@ -147,7 +153,7 @@ class DateFormatBuilder {
  * @param block The configuration block for the [DateFormatBuilder].
  * @return The newly created [DateFormat].
  */
-fun date(
+fun dateFormat(
     base: DateFormat? = null,
     block: DateFormatBuilder.() -> Unit
 ): DateFormat {

@@ -12,7 +12,7 @@ internal actual fun formatRelativeTime(
     target: Instant,
     now: Instant,
     style: RelativeUnitStyle,
-    locale: AppLocale?
+    locale: AppLocale
 ): String {
     val diff = target - now
 
@@ -28,7 +28,7 @@ internal actual fun formatRelativeTime(
     }
 
     return RelativeTimeFormat(
-        locales = (locale?.languageTag ?: navigator.language).toJsString(),
+        locales = locale.toJsString(),
         options = jsObject {
             numeric = RelativeTimeFormatNumeric.auto
             this.style = when (style) {

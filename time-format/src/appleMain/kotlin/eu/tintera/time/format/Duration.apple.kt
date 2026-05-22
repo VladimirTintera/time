@@ -8,13 +8,12 @@ import kotlin.time.Duration
 internal actual fun formatDuration(
     duration: Duration,
     format: DurationFormat,
-    locale: AppLocale?
+    locale: AppLocale
 ): String {
     // Pro Full, Short, Narrow použijeme NSMeasurementFormatter
-    val targetLocale = locale?.let { NSLocale.localeWithLocaleIdentifier(it.languageTag) } ?: NSLocale.currentLocale
 
     val formatter = NSMeasurementFormatter().apply {
-        this.locale = targetLocale
+        this.locale = locale
         unitStyle = when (format.style) {
             DurationFormatStyle.FULL -> NSFormattingUnitStyleLong
             DurationFormatStyle.SHORT -> NSFormattingUnitStyleMedium
@@ -37,7 +36,7 @@ internal actual fun formatDuration(
                     }
                     allowedUnits = NSCalendarUnitDay
                     calendar = (NSCalendar.currentCalendar.copy() as? NSCalendar)?.apply {
-                        this.locale = targetLocale
+                        this.locale = locale
                     }
                 }
                 // Vyrobí např. "1 den", "3 dny", "5 dní" nebo "1 d." podle zvoleného stylu a locale
@@ -65,6 +64,6 @@ internal actual fun formatDuration(
     }
 
     return NSListFormatter().apply {
-        this.locale = targetLocale
+        this.locale = locale
     }.stringFromItems(parts) ?: ""
 }

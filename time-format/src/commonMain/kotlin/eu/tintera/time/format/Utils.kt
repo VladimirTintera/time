@@ -40,7 +40,7 @@ expect fun getFirstDayOfWeek(): DayOfWeek
  */
 fun Month.formatName(
     abbrev: Boolean = false,
-    locale: AppLocale? = null
+    locale: AppLocale = getCurrentLocale()
 ): String {
     val dummyDate = LocalDate(year = 2026, month = this, day = 1)
     return dummyDate.formatMonthName(abbrev = abbrev, locale = locale)
@@ -63,7 +63,10 @@ fun Month.formatName(
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted day of the week name.
  */
-fun DayOfWeek.formatName(abbrev: Boolean = false, locale: AppLocale? = null): String {
+fun DayOfWeek.formatName(
+    abbrev: Boolean = false,
+    locale: AppLocale = getCurrentLocale()
+): String {
     // January 1, 2026, was a Thursday (DayOfWeek.THURSDAY = 4).
     // We calculate an offset from Thursday to the target day to hit the correct day of the week.
     val safeDay = 10 + (this.isoDayNumber - 4)
@@ -72,4 +75,4 @@ fun DayOfWeek.formatName(abbrev: Boolean = false, locale: AppLocale? = null): St
     return dummyDate.formatWeekDayName(abbrev = abbrev, locale = locale)
 }
 
-expect fun getDecimalSeparator(locale: AppLocale? = null): String
+expect fun getDecimalSeparator(locale: AppLocale = getCurrentLocale()): String

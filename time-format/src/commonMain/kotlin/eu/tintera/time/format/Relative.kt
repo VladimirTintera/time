@@ -34,5 +34,5 @@ internal expect fun formatRelativeTime(
     target: Instant,
     now: Instant,
     style: RelativeUnitStyle,
-    locale: AppLocale?
+    locale: AppLocale
 ): String

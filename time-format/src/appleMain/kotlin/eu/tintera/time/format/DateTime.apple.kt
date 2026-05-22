@@ -9,22 +9,19 @@ import platform.Foundation.*
 @OptIn(ExperimentalForeignApi::class, UnsafeNumber::class)
 internal actual fun formatDateTime(
     date: LocalDateTime,
-    locale: AppLocale?,
+    locale: AppLocale,
     format: DateTimeFormat
 ): String {
-    val currentLocale = locale?.let {
-        NSLocale.localeWithLocaleIdentifier(it.languageTag)
-    } ?: NSLocale.currentLocale
 
     // 1. Vytvoříme surové komponenty
     val components = NSDateComponents().apply {
-        year = date.year
-        month = date.month.number
-        day = date.day
-        hour = date.hour
-        minute = date.minute
-        second = date.second
-        nanosecond = date.nanosecond
+        year = date.year.toLong()
+        month = date.month.number.toLong()
+        day = date.day.toLong()
+        hour = date.hour.toLong()
+        minute = date.minute.toLong()
+        second = date.second.toLong()
+        nanosecond = date.nanosecond.toLong()
     }
 
     val utcZone = NSTimeZone.timeZoneWithName("UTC")
@@ -34,13 +31,13 @@ internal actual fun formatDateTime(
     val nsDate = utcCalendar?.dateFromComponents(components) ?: NSDate()
 
     val nsTemplate = NSDateFormatter.dateFormatFromTemplate(
-        tmplate = format.toCldrSkeleton(),
+        tmplate = format.toDateTimeCldrSkeleton(),
         options = 0u,
-        locale = currentLocale
+        locale = locale
     )
 
     val formatter = NSDateFormatter().apply {
-        this.locale = currentLocale
+        this.locale = locale
         utcZone?.also {
             timeZone = it
         }

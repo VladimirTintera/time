@@ -3,17 +3,13 @@ package eu.tintera.time.format
 import com.ibm.icu.text.MeasureFormat
 import com.ibm.icu.util.Measure
 import com.ibm.icu.util.MeasureUnit
-import java.util.Locale
 import kotlin.time.Duration
 
 internal actual fun formatDuration(
     duration: Duration,
     format: DurationFormat,
-    locale: AppLocale?
+    locale: AppLocale
 ): String {
-    val currentLocale = locale?.let {
-        Locale.forLanguageTag(it.languageTag)
-    } ?: Locale.getDefault()
 
     val measures = mutableListOf<Measure>()
 
@@ -31,6 +27,6 @@ internal actual fun formatDuration(
         DurationFormatStyle.NARROW -> MeasureFormat.FormatWidth.NARROW
     }
 
-    val formatter = MeasureFormat.getInstance(currentLocale, androidWidth)
+    val formatter = MeasureFormat.getInstance(locale, androidWidth)
     return formatter.formatMeasures(*measures.toTypedArray())
 }

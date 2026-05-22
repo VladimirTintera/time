@@ -23,7 +23,7 @@ interface TimeFormat {
     val periodStyle: DayPeriodStyle?
 }
 
-internal fun TimeFormat.isEmpty() = hour == null && minute == null && second == null
+internal fun TimeFormat.isTimeFormatEmpty() = hour == null && minute == null && second == null
 
 internal data class TimeFormatImpl(
     override val hour: HourFormat? = null,
@@ -33,7 +33,7 @@ internal data class TimeFormatImpl(
     override val periodStyle: DayPeriodStyle? = null
 ) : TimeFormat
 
-internal fun TimeFormat.toCldrSkeleton(): String = buildString {
+internal fun TimeFormat.toTimeCldrSkeleton(): String = buildString {
 
     when (periodStyle) {
         DayPeriodStyle.Required -> {
@@ -105,7 +105,7 @@ class TimeFormatBuilder {
             periodStyle = periodStyle
         )
 
-        if (format.isEmpty()) {
+        if (format.isTimeFormatEmpty()) {
             throw IllegalArgumentException(
                 "TimeFormat cannot be empty. You must configure at least one time component "
             )
@@ -161,7 +161,7 @@ class TimeFormatBuilder {
  * @param block The configuration block for the [TimeFormatBuilder].
  * @return The newly created [TimeFormat].
  */
-fun time(
+fun timeFormat(
     base: TimeFormat? = null,
     block: TimeFormatBuilder.() -> Unit
 ): TimeFormat {

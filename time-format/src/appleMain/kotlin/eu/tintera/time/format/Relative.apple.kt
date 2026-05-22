@@ -11,15 +11,11 @@ internal actual fun formatRelativeTime(
     target: Instant,
     now: Instant,
     style: RelativeUnitStyle,
-    locale: AppLocale?
+    locale: AppLocale
 ): String {
 
-    val currentLocale = locale?.let {
-        NSLocale.localeWithLocaleIdentifier(it.languageTag)
-    } ?: NSLocale.currentLocale
-
     val formatter = NSRelativeDateTimeFormatter().apply {
-        this.locale =  currentLocale
+        this.locale = locale
 
         // 1. Nastavení délky slov (Full, Short, Narrow)
         unitsStyle = when (style) {

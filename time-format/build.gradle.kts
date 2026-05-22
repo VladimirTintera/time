@@ -10,6 +10,9 @@ plugins {
 kotlin {
 
     compilerOptions {
+        freeCompilerArgs.addAll(
+            "-Xexpect-actual-classes",
+        )
         optIn.addAll("kotlin.js.ExperimentalWasmJsInterop")
     }
 

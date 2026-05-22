@@ -24,7 +24,7 @@ import kotlinx.datetime.number
  */
 fun LocalDate.format(
     format: DateFormat,
-    locale: AppLocale? = null
+    locale: AppLocale = getCurrentLocale()
 ): String = formatDateTime(
     LocalDateTime(
         year = year,
@@ -33,7 +33,9 @@ fun LocalDate.format(
         hour = 0, minute = 0, second = 0, nanosecond = 0
     ),
     locale = locale,
-    format = DateTimeFormatImpl(dateFormat = format, timeFormat = null)
+    format = dateTimeFormat {
+        date { from(format) }
+    }
 )
 
 /**
@@ -58,10 +60,10 @@ fun LocalDate.format(
  * @return The formatted date string.
  */
 fun LocalDate.format(
-    locale: AppLocale? = null,
+    locale: AppLocale = getCurrentLocale(),
     block: DateFormatBuilder.() -> Unit
 ) = format(
-    format = date(
+    format = dateFormat(
         base = null,
         block = block
     ),
@@ -89,9 +91,9 @@ fun LocalDate.format(
  */
 fun LocalDate.formatMonthName(
     abbrev: Boolean = false,
-    locale: AppLocale? = null
+    locale: AppLocale = getCurrentLocale()
 ): String = format(
-    date {
+    dateFormat {
         day = null
         year = null
         weekDay = null
@@ -121,9 +123,9 @@ fun LocalDate.formatMonthName(
  */
 fun LocalDate.formatWeekDayName(
     abbrev: Boolean = false,
-    locale: AppLocale? = null
+    locale: AppLocale = getCurrentLocale()
 ): String = format(
-    date {
+    dateFormat {
         day = null
         year = null
         month = null
@@ -154,7 +156,7 @@ fun LocalDate.formatWeekDayName(
 fun LocalDate.formatInterval(
     to: LocalDate,
     format: DateFormat,
-    locale: AppLocale? = null
+    locale: AppLocale = getCurrentLocale()
 ) = formatInterval(
     from = LocalDateTime(
         year = year,
@@ -200,12 +202,11 @@ fun LocalDate.formatInterval(
  */
 fun LocalDate.formatInterval(
     to: LocalDate,
-    locale: AppLocale? = null,
+    locale: AppLocale = getCurrentLocale(),
     block: DateFormatBuilder.() -> Unit
 ) = formatInterval(
     to = to,
-    format = date(
-        base = null,
+    format = dateFormat(
         block = block
     ),
     locale = locale

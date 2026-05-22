@@ -23,7 +23,7 @@ import kotlinx.datetime.LocalTime
  */
 fun LocalTime.format(
     format: TimeFormat,
-    locale: AppLocale? = null
+    locale: AppLocale = getCurrentLocale()
 ): String = formatDateTime(
     date = LocalDateTime(
         year = 1970,
@@ -35,7 +35,9 @@ fun LocalTime.format(
         nanosecond = nanosecond
     ),
     locale = locale,
-    format = DateTimeFormatImpl(dateFormat = null, timeFormat = format)
+    format = dateTimeFormat {
+        time { from(format) }
+    }
 )
 
 /**
@@ -58,9 +60,9 @@ fun LocalTime.format(
  * @return The formatted time string.
  */
 fun LocalTime.format(
-    locale: AppLocale? = null,
+    locale: AppLocale = getCurrentLocale(),
     block: TimeFormatBuilder.() -> Unit
 ) = format(
     locale = locale,
-    format = time(base = null, block = block)
+    format = timeFormat(block = block)
 )

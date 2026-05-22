@@ -3,10 +3,7 @@ package eu.tintera.time.format
 import kotlinx.cinterop.UnsafeNumber
 import kotlinx.datetime.DayOfWeek
 import platform.Foundation.NSCalendar
-import platform.Foundation.NSLocale
 import platform.Foundation.NSLocaleDecimalSeparator
-import platform.Foundation.currentLocale
-import platform.Foundation.localeWithLocaleIdentifier
 
 @OptIn(UnsafeNumber::class)
 actual fun getFirstDayOfWeek(): DayOfWeek {
@@ -17,7 +14,6 @@ actual fun getFirstDayOfWeek(): DayOfWeek {
     return DayOfWeek(isoDayNumber)
 }
 
-actual fun getDecimalSeparator(locale: AppLocale?): String {
-    val targetLocale = locale?.let { NSLocale.localeWithLocaleIdentifier(it.languageTag) } ?: NSLocale.currentLocale
-    return targetLocale.objectForKey(NSLocaleDecimalSeparator) as? String ?: "."
+actual fun getDecimalSeparator(locale: AppLocale): String {
+    return locale.objectForKey(NSLocaleDecimalSeparator) as? String ?: "."
 }

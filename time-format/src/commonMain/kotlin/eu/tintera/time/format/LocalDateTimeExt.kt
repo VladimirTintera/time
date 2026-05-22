@@ -22,7 +22,7 @@ import kotlin.time.Instant
  */
 fun LocalDateTime.format(
     format: DateTimeFormat,
-    locale: AppLocale? = null
+    locale: AppLocale = getCurrentLocale()
 ): String {
     return formatDateTime(
         date = this,
@@ -52,7 +52,7 @@ fun LocalDateTime.format(
  * @return The formatted date-time string.
  */
 fun LocalDateTime.format(
-    locale: AppLocale? = null,
+    locale: AppLocale = getCurrentLocale(),
     block: DateTimeFormatBuilder.() -> Unit
 ) = formatDateTime(
     date = this,
@@ -84,7 +84,7 @@ fun LocalDateTime.formatRelative(
     now: LocalDateTime,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     style: RelativeUnitStyle = RelativeUnitStyle.FULL,
-    locale: AppLocale? = null
+    locale: AppLocale = getCurrentLocale()
 ): String = formatRelativeTime(
     target = this.toInstant(timeZone),
     now = now.toInstant(timeZone),
@@ -114,7 +114,7 @@ fun LocalDateTime.formatRelative(
 fun LocalDateTime.formatInterval(
     to: LocalDateTime,
     format: DateTimeFormat,
-    locale: AppLocale? = null
+    locale: AppLocale = getCurrentLocale()
 ) = formatInterval(
     from = this,
     to = to,
@@ -145,7 +145,7 @@ fun LocalDateTime.formatInterval(
  */
 fun LocalDateTime.formatInterval(
     to: LocalDateTime,
-    locale: AppLocale? = null,
+    locale: AppLocale = getCurrentLocale(),
     block: DateTimeFormatBuilder.() -> Unit
 ) = formatInterval(
     from = this,

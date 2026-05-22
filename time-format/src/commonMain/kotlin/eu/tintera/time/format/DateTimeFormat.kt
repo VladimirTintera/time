@@ -1,36 +1,24 @@
 package eu.tintera.time.format
 
-import kotlinx.datetime.LocalDateTime
 
-/**
- * Represents a configuration for formatting both date and time components.
- *
- * This interface encapsulates a [DateFormat] and a [TimeFormat], allowing for
- * comprehensive formatting of a [LocalDateTime].
- */
-interface DateTimeFormat {
-    /** The format for the date components, or null if omitted. */
-    val dateFormat: DateFormat?
-    /** The format for the time components, or null if omitted. */
-    val timeFormat: TimeFormat?
-}
+interface DateTimeFormat : DateFormat, TimeFormat
 
-internal fun DateTimeFormat.isEmpty() = (dateFormat?.isEmpty() ?: true) && (timeFormat?.isEmpty() ?: true)
+internal fun DateTimeFormat.isDateTimeFormatEmpty() = isDateFormatEmpty() && isTimeFormatEmpty()
 
 /**
  * Implementation of [DateTimeFormat].
  */
 internal data class DateTimeFormatImpl(
-    override val dateFormat: DateFormat?,
-    override val timeFormat: TimeFormat?
-) : DateTimeFormat
+    val dateFormat: DateFormat,
+    val timeFormat: TimeFormat
+) : DateTimeFormat, DateFormat by dateFormat, TimeFormat by timeFormat
 
 /**
  * Converts the format to a CLDR skeleton string.
  */
-internal fun DateTimeFormat.toCldrSkeleton(): String = buildString {
-    dateFormat?.toCldrSkeleton()?.let { append(it) }
-    timeFormat?.toCldrSkeleton()?.let { append(it) }
+internal fun DateTimeFormat.toDateTimeCldrSkeleton(): String = buildString {
+    toDateCldrSkeleton().takeIf { it.isNotEmpty() }?.also { append(it) }
+    toTimeCldrSkeleton().takeIf { it.isNotEmpty() }?.also { append(it) }
 }
 
 /**
@@ -70,8 +58,8 @@ class DateTimeFormatBuilder {
     fun from(
         dateTimeFormat: DateTimeFormat
     ) {
-        dateFormat = dateTimeFormat.dateFormat
-        timeFormat = dateTimeFormat.timeFormat
+        dateFormat = dateTimeFormat
+        timeFormat = dateTimeFormat
     }
 
     /**
@@ -82,11 +70,11 @@ class DateTimeFormatBuilder {
      */
     fun build(): DateTimeFormat {
         val format = DateTimeFormatImpl(
-            dateFormat = dateFormat,
-            timeFormat = timeFormat
+            dateFormat = dateFormat ?: DateFormatImpl(),
+            timeFormat = timeFormat ?: TimeFormatImpl()
         )
 
-        if (format.isEmpty()) {
+        if (format.isDateTimeFormatEmpty()) {
             throw IllegalArgumentException(
                 "DateTimeFormat cannot be empty. You must configure at least one date or time component " +
                         "(e.g., call dateFormat { ... } or timeFormat { ... } with valid properties)."
@@ -96,3 +84,21 @@ class DateTimeFormatBuilder {
         return format
     }
 }
+
+/**
+ * Creates a [DateTimeFormat] using a DSL.
+ *
+ * This function provides a convenient way to construct a [DateTimeFormat] instance
+ * by applying a configuration block to a [DateTimeFormatBuilder].
+ *
+ * @param base An optional base [DateTimeFormat] to build upon.
+ * @param block The configuration block for the [DateTimeFormatBuilder].
+ * @return The newly created [DateTimeFormat].
+ */
+fun dateTimeFormat(
+    base: DateTimeFormat? = null,
+    block: DateTimeFormatBuilder.() -> Unit = {}
+): DateTimeFormat = DateTimeFormatBuilder().apply {
+    base?.also { from(it) }
+    block()
+}.build()
