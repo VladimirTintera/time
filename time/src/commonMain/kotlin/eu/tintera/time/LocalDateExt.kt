@@ -95,7 +95,7 @@ fun LocalDate.formatMonthName(
         day = null
         year = null
         weekDay = null
-        month = if (abbrev) MonthFormat.ShortName else MonthFormat.FullName
+        month = if (abbrev) MonthFormat.SHORT_NAME else MonthFormat.FULL_NAME
     },
     locale = locale
 )
@@ -127,7 +127,7 @@ fun LocalDate.formatWeekDayName(
         day = null
         year = null
         month = null
-        weekDay = if (abbrev) WeekDayFormat.ShortName else WeekDayFormat.FullName
+        weekDay = if (abbrev) WeekDayFormat.SHORT_NAME else WeekDayFormat.FULL_NAME
     },
     locale = locale
 )

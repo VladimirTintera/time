@@ -10,16 +10,16 @@ enum class YearFormat(internal val pattern: String) {
     /**
      * Four-digit representation of the year.
      *
-     * Example: 2025
+     * Example: 2026
      */
-    FourDigits("yyyy"),
+    FOUR_DIGITS("yyyy"),
 
     /**
      * Two-digit representation of the year.
      *
      * Example: 25
      */
-    TwoDigits("yy")
+    TWO_DIGITS("yy")
 }
 
 /**
@@ -33,28 +33,28 @@ enum class MonthFormat(internal val pattern: String) {
      *
      * Example: January
      */
-    FullName("MMMM"),
+    FULL_NAME("MMMM"),
 
     /**
      * Abbreviated name of the month.
      *
      * Example: Jan
      */
-    ShortName("MMM"),
+    SHORT_NAME("MMM"),
 
     /**
      * Month number with a leading zero.
      *
      * Example: 01
      */
-    PaddedNumber("MM"),
+    NUMBER_PADDED("MM"),
 
     /**
      * Month number without a leading zero.
      *
      * Example: 1
      */
-    Number("M")
+    NUMBER("M")
 }
 
 /**
@@ -68,14 +68,14 @@ enum class DayFormat(internal val pattern: String) {
      *
      * Example: 04
      */
-    Padded("dd"),
+    NUMERIC_PADDED("dd"),
 
     /**
      * Day number without a leading zero.
      *
      * Example: 4
      */
-    Normal("d")
+    NUMERIC("d")
 }
 
 /**
@@ -89,14 +89,14 @@ enum class WeekDayFormat(internal val pattern: String) {
      *
      * Example: Monday
      */
-    FullName("EEEE"),
+    FULL_NAME("EEEE"),
 
     /**
      * Abbreviated name of the day.
      *
      * Example: Mon
      */
-    ShortName("E")
+    SHORT_NAME("E")
 }
 
 /**
@@ -109,37 +109,37 @@ enum class HourFormat(internal val pattern: String) {
      * 12 or 24-hour format depending on system settings, without a leading zero.
      * CLDR: "j" (e.g., 3 or 15)
      */
-    Auto("j"),
+    AUTO("j"),
 
     /**
      * 12 or 24-hour format depending on system settings, with a leading zero.
      * CLDR: "jj" (e.g., 03 or 15)
      */
-    AutoPadded("jj"),
+    AUTO_PADDED("jj"),
 
     /**
      * Explicit 24-hour format, without a leading zero.
      * CLDR: "H" (e.g., 3 or 15)
      */
-    TwentyFourHour("H"),
+    NUMERIC_24_H("H"),
 
     /**
      * Explicit 24-hour format, with a leading zero.
      * CLDR: "HH" (e.g., 03 or 15)
      */
-    TwentyFourHourPadded("HH"),
+    NUMERIC_24_H_PADDED("HH"),
 
     /**
      * Explicit 12-hour format, without a leading zero.
      * CLDR: "h" (e.g., 3 AM)
      */
-    TwelveHour("h"),
+    NUMERIC_12_H("h"),
 
     /**
      * Explicit 12-hour format, with a leading zero.
      * CLDR: "hh" (e.g., 03 AM)
      */
-    TwelveHourPadded("hh")
+    NUMERIC_12_H_PADDED("hh")
 }
 
 /**
@@ -153,12 +153,61 @@ enum class MinuteFormat(internal val pattern: String) {
      *
      * Example: 05
      */
-    Padded("mm"),
+    NUMERIC_PADDED("mm"),
 
     /**
      * Minute without a leading zero.
      *
      * Example: 5
      */
-    Normal("m")
+    NUMERIC("m")
+}
+
+/**
+ * Defines the formatting style for the second component.
+ *
+ * Each style corresponds to a specific pattern for representing the second.
+ */
+enum class SecondFormat(internal val pattern: String) {
+    /**
+     * Second with a leading zero.
+     *
+     * Example: 09
+     */
+    NUMERIC_PADDED("ss"),
+
+    /**
+     * Second without a leading zero.
+     *
+     * Example: 9
+     */
+    NUMERIC("s")
+}
+
+/**
+ * Defines the precision for the fractional seconds component (e.g., milliseconds).
+ *
+ * Each style specifies the number of decimal digits to display after the seconds.
+ */
+enum class FractionalSecondFormat(internal val pattern: String, internal val digits: Int) {
+    /**
+     * Display fractional seconds with three-digit precision (milliseconds).
+     *
+     * Example: .123
+     */
+    THREE_DIGITS("SSS", 3),
+
+    /**
+     * Display fractional seconds with two-digit precision.
+     *
+     * Example: .12
+     */
+    TWO_DIGITS("SS", 2),
+
+    /**
+     * Display fractional seconds with one-digit precision.
+     *
+     * Example: .1
+     */
+    ONE_DIGIT("S", 1)
 }

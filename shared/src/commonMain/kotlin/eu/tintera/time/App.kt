@@ -63,7 +63,7 @@ fun App() {
                         }
                         time {
                             full()
-                            includeMilliseconds = true
+                            fractionalSecond = FractionalSecondFormat.ONE_DIGIT
                         }
                     }
                 )

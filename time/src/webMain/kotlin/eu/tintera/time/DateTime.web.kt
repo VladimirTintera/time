@@ -6,7 +6,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.number
 import web.navigator.navigator
 import kotlin.js.ExperimentalWasmJsInterop
-import kotlin.js.js
 import kotlin.js.toJsString
 
 @OptIn(ExperimentalWasmJsInterop::class)
@@ -33,53 +32,61 @@ private fun DateTimeFormat.toOptions(
     timeZone: String
 ) : DateTimeFormatOptions = jsObject {
     when (dateFormat?.year) {
-        YearFormat.FourDigits -> js.intl.YearFormat.numeric
-        YearFormat.TwoDigits -> js.intl.YearFormat.twoDigit
+        YearFormat.FOUR_DIGITS -> js.intl.YearFormat.numeric
+        YearFormat.TWO_DIGITS -> js.intl.YearFormat.twoDigit
         null -> null
     }?.also { year = it }
 
     when (dateFormat?.month) {
-        MonthFormat.FullName -> js.intl.MonthFormat.long
-        MonthFormat.ShortName -> js.intl.MonthFormat.short
-        MonthFormat.PaddedNumber -> js.intl.MonthFormat.twoDigit
-        MonthFormat.Number -> js.intl.MonthFormat.numeric
+        MonthFormat.FULL_NAME -> js.intl.MonthFormat.long
+        MonthFormat.SHORT_NAME -> js.intl.MonthFormat.short
+        MonthFormat.NUMBER_PADDED -> js.intl.MonthFormat.twoDigit
+        MonthFormat.NUMBER -> js.intl.MonthFormat.numeric
         null -> null
     }?.also { month = it }
 
     when (dateFormat?.day) {
-        DayFormat.Normal -> js.intl.DayFormat.numeric
-        DayFormat.Padded -> js.intl.DayFormat.twoDigit
+        DayFormat.NUMERIC -> js.intl.DayFormat.numeric
+        DayFormat.NUMERIC_PADDED -> js.intl.DayFormat.twoDigit
         null -> null
     }?.also { day = it }
 
     when (timeFormat?.hour) {
-        HourFormat.Auto, HourFormat.TwentyFourHour, HourFormat.TwelveHour -> js.intl.HourFormat.numeric
-        HourFormat.AutoPadded, HourFormat.TwentyFourHourPadded, HourFormat.TwelveHourPadded -> js.intl.HourFormat.twoDigit
+        HourFormat.AUTO, HourFormat.NUMERIC_24_H, HourFormat.NUMERIC_12_H -> js.intl.HourFormat.numeric
+        HourFormat.AUTO_PADDED, HourFormat.NUMERIC_24_H_PADDED, HourFormat.NUMERIC_12_H_PADDED -> js.intl.HourFormat.twoDigit
         null -> null
     }?.also { hour = it }
 
 
     when (timeFormat?.minute) {
-        MinuteFormat.Padded -> js.intl.MinuteFormat.twoDigit
-        MinuteFormat.Normal -> js.intl.MinuteFormat.numeric
+        MinuteFormat.NUMERIC_PADDED -> js.intl.MinuteFormat.twoDigit
+        MinuteFormat.NUMERIC -> js.intl.MinuteFormat.numeric
         null -> null
     }?.also { minute = it }
 
 
-    if (timeFormat?.includeMilliseconds == true || timeFormat?.includeSeconds == true) second = SecondFormat.twoDigit
+    when (timeFormat?.second) {
+        SecondFormat.NUMERIC_PADDED -> js.intl.SecondFormat.twoDigit
+        SecondFormat.NUMERIC -> js.intl.SecondFormat.numeric
+        null -> null
+    }?.also { second = it }
 
-    if (timeFormat?.includeMilliseconds == true) fractionalSecondDigits = 3
+    if (timeFormat?.second != null) {
+        timeFormat?.fractionalSecond?.also {
+            fractionalSecondDigits = it.digits
+        }
+    }
 
     when (dateFormat?.weekDay) {
-        WeekDayFormat.FullName -> WeekdayFormat.long
-        WeekDayFormat.ShortName -> WeekdayFormat.short
+        WeekDayFormat.FULL_NAME -> WeekdayFormat.long
+        WeekDayFormat.SHORT_NAME -> WeekdayFormat.short
         null -> null
     }?.also { weekday = it }
 
 
     when (timeFormat?.hour) {
-        HourFormat.TwelveHour, HourFormat.TwelveHourPadded -> true
-        HourFormat.TwentyFourHour, HourFormat.TwentyFourHourPadded -> false
+        HourFormat.NUMERIC_12_H, HourFormat.NUMERIC_12_H_PADDED -> true
+        HourFormat.NUMERIC_24_H, HourFormat.NUMERIC_24_H_PADDED -> false
         else -> null
     }?.also { hour12 = it }
 

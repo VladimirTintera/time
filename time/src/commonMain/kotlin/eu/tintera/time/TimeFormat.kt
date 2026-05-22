@@ -9,31 +9,40 @@ package eu.tintera.time
 interface TimeFormat {
     /** The format style for the hour component, or null if omitted. */
     val hour: HourFormat?
+
     /** The format style for the minute component, or null if omitted. */
     val minute: MinuteFormat?
-    /** Indicates whether to include seconds in the formatted output. */
-    val includeSeconds: Boolean
-    /** Indicates whether to include milliseconds in the formatted output. */
-    val includeMilliseconds: Boolean
+
+    /** The format style for the second component, or null if omitted. */
+    val second: SecondFormat?
+
+    /** The format style for the fractional second component, or null if omitted. */
+    val fractionalSecond: FractionalSecondFormat?
+
     /** Indicates whether to include the AM/PM marker in the formatted output. */
     val includeAmPm: Boolean
 }
 
-internal fun TimeFormat.isEmpty() = hour == null && minute == null && !includeSeconds
+internal fun TimeFormat.isEmpty() = hour == null && minute == null && second == null
 
 internal data class TimeFormatImpl(
     override val hour: HourFormat? = null,
     override val minute: MinuteFormat? = null,
-    override val includeSeconds: Boolean = false,
-    override val includeMilliseconds: Boolean = false,
+    override val second: SecondFormat? = null,
+    override val fractionalSecond: FractionalSecondFormat? = null,
     override val includeAmPm: Boolean = false
 ) : TimeFormat
 
 internal fun TimeFormat.toCldrSkeleton(): String = buildString {
-    hour?.let { append(it.pattern) }
-    minute?.let { append(it.pattern) }
-    if (includeSeconds) append("ss")
-    if (includeMilliseconds) append("SSS")
+    hour?.also { append(it.pattern) }
+    minute?.also { append(it.pattern) }
+    second?.also {
+        append(it.pattern)
+        fractionalSecond?.also { fraction ->
+            append(fraction.pattern)
+        }
+    }
+
     if (includeAmPm) append("a")
 }
 
@@ -48,12 +57,16 @@ internal fun TimeFormat.toCldrSkeleton(): String = buildString {
 class TimeFormatBuilder {
     /** The format style for the hour component, or null if omitted. */
     var hour: HourFormat? = null
+
     /** The format style for the minute component, or null if omitted. */
     var minute: MinuteFormat? = null
-    /** Indicates whether to include seconds in the formatted output. */
-    var includeSeconds: Boolean = false
-    /** Indicates whether to include milliseconds in the formatted output. */
-    var includeMilliseconds: Boolean = false
+
+    /** The format style for the second component, or null if omitted. */
+    var second: SecondFormat? = null
+
+    /** The format style for the fractional second component, or null if omitted. */
+    var fractionalSecond: FractionalSecondFormat? = null
+
     /** Indicates whether to include the AM/PM marker in the formatted output. */
     var includeAmPm: Boolean = false
 
@@ -67,8 +80,8 @@ class TimeFormatBuilder {
         val format = TimeFormatImpl(
             hour = hour,
             minute = minute,
-            includeSeconds = includeSeconds,
-            includeMilliseconds = includeMilliseconds,
+            second = second,
+            fractionalSecond = fractionalSecond,
             includeAmPm = includeAmPm
         )
 
@@ -91,8 +104,8 @@ class TimeFormatBuilder {
     fun from(timeFormat: TimeFormat) {
         hour = timeFormat.hour
         minute = timeFormat.minute
-        includeSeconds = timeFormat.includeSeconds
-        includeMilliseconds = timeFormat.includeMilliseconds
+        second = timeFormat.second
+        fractionalSecond = timeFormat.fractionalSecond
         includeAmPm = timeFormat.includeAmPm
     }
 
@@ -102,8 +115,8 @@ class TimeFormatBuilder {
      * This typically includes an automatic hour format and a padded minute.
      */
     fun short() {
-        hour = HourFormat.Auto
-        minute = MinuteFormat.Padded
+        hour = HourFormat.AUTO
+        minute = MinuteFormat.NUMERIC_PADDED
     }
 
     /**
@@ -112,9 +125,9 @@ class TimeFormatBuilder {
      * This typically includes an automatic hour format, a padded minute, and seconds.
      */
     fun full() {
-        hour = HourFormat.Auto
-        minute = MinuteFormat.Padded
-        includeSeconds = true
+        hour = HourFormat.AUTO
+        minute = MinuteFormat.NUMERIC_PADDED
+        second = SecondFormat.NUMERIC_PADDED
     }
 }
 
