@@ -30,7 +30,7 @@ internal actual fun formatDateTime(
 
 private fun DateTimeFormat.toOptions(
     timeZone: String
-) : DateTimeFormatOptions = jsObject {
+): DateTimeFormatOptions = jsObject {
     when (dateFormat?.year) {
         YearFormat.FOUR_DIGITS -> js.intl.YearFormat.numeric
         YearFormat.TWO_DIGITS -> js.intl.YearFormat.twoDigit
@@ -84,9 +84,9 @@ private fun DateTimeFormat.toOptions(
     }?.also { weekday = it }
 
 
-    when (timeFormat?.hour) {
-        HourFormat.NUMERIC_12_H, HourFormat.NUMERIC_12_H_PADDED -> true
-        HourFormat.NUMERIC_24_H, HourFormat.NUMERIC_24_H_PADDED -> false
+    when (timeFormat?.periodStyle) {
+        DayPeriodStyle.REQUIRED -> true
+        DayPeriodStyle.NONE -> false
         else -> null
     }?.also { hour12 = it }
 

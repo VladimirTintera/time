@@ -20,7 +20,7 @@ interface TimeFormat {
     val fractionalSecond: FractionalSecondFormat?
 
     /** Indicates whether to include the AM/PM marker in the formatted output. */
-    val includeAmPm: Boolean
+    val periodStyle: DayPeriodStyle?
 }
 
 internal fun TimeFormat.isEmpty() = hour == null && minute == null && second == null
@@ -30,20 +30,40 @@ internal data class TimeFormatImpl(
     override val minute: MinuteFormat? = null,
     override val second: SecondFormat? = null,
     override val fractionalSecond: FractionalSecondFormat? = null,
-    override val includeAmPm: Boolean = false
+    override val periodStyle: DayPeriodStyle? = null
 ) : TimeFormat
 
 internal fun TimeFormat.toCldrSkeleton(): String = buildString {
-    hour?.also { append(it.pattern) }
+
+    when (periodStyle) {
+        DayPeriodStyle.REQUIRED -> {
+            when (hour) {
+                HourFormat.AUTO -> append(HourFormat.NUMERIC_12_H.pattern)
+                HourFormat.AUTO_PADDED -> append(HourFormat.NUMERIC_12_H_PADDED.pattern)
+                else -> hour?.also { append(it.pattern) }
+            }
+            append("a")
+        }
+
+        DayPeriodStyle.NONE -> hour?.also {
+            when (it) {
+                HourFormat.AUTO, HourFormat.NUMERIC_12_H -> append(HourFormat.NUMERIC_24_H.pattern)
+                HourFormat.AUTO_PADDED, HourFormat.NUMERIC_12_H_PADDED -> append(HourFormat.NUMERIC_24_H_PADDED.pattern)
+                else -> append(it.pattern)
+            }
+        }
+
+        else -> hour?.also { append(it.pattern) }
+    }
+
     minute?.also { append(it.pattern) }
     second?.also {
         append(it.pattern)
         fractionalSecond?.also { fraction ->
+            append(".")
             append(fraction.pattern)
         }
     }
-
-    if (includeAmPm) append("a")
 }
 
 /**
@@ -68,7 +88,7 @@ class TimeFormatBuilder {
     var fractionalSecond: FractionalSecondFormat? = null
 
     /** Indicates whether to include the AM/PM marker in the formatted output. */
-    var includeAmPm: Boolean = false
+    var periodStyle: DayPeriodStyle? = null
 
     /**
      * Builds and returns a [TimeFormat] instance.
@@ -82,7 +102,7 @@ class TimeFormatBuilder {
             minute = minute,
             second = second,
             fractionalSecond = fractionalSecond,
-            includeAmPm = includeAmPm
+            periodStyle = periodStyle
         )
 
         if (format.isEmpty()) {
@@ -106,7 +126,7 @@ class TimeFormatBuilder {
         minute = timeFormat.minute
         second = timeFormat.second
         fractionalSecond = timeFormat.fractionalSecond
-        includeAmPm = timeFormat.includeAmPm
+        periodStyle = timeFormat.periodStyle
     }
 
     /**

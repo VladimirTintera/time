@@ -139,7 +139,18 @@ enum class HourFormat(internal val pattern: String) {
      * Explicit 12-hour format, with a leading zero.
      * CLDR: "hh" (e.g., 03 AM)
      */
-    NUMERIC_12_H_PADDED("hh")
+    NUMERIC_12_H_PADDED("hh"),
+}
+
+enum class DayPeriodStyle {
+
+    /** * Vynutí zobrazení AM/PM markeru (a tím pádem přepne hodiny do 12h režimu).
+     */
+    REQUIRED,
+
+    /** * Vynutí skrytí AM/PM markeru (pokud to daná platforma v daném locale dovolí).
+     */
+    NONE
 }
 
 /**

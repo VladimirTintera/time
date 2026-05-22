@@ -63,6 +63,21 @@ fun App() {
                         }
                         time {
                             full()
+                            periodStyle = DayPeriodStyle.REQUIRED
+                            fractionalSecond = FractionalSecondFormat.ONE_DIGIT
+                        }
+                    }
+                )
+
+                Text(
+                    time.format(
+                        locale = AppLocale("cs")
+                    ) {
+                        date {
+                            full()
+                        }
+                        time {
+                            full()
                             fractionalSecond = FractionalSecondFormat.ONE_DIGIT
                         }
                     }
