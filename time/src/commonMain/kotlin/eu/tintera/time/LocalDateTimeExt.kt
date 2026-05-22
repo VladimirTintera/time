@@ -83,7 +83,7 @@ fun LocalDateTime.format(
 fun LocalDateTime.formatRelative(
     now: LocalDateTime,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    style: RelativeUnitStyle = RelativeUnitStyle.Full,
+    style: RelativeUnitStyle = RelativeUnitStyle.FULL,
     locale: AppLocale? = null
 ): String = formatRelativeTime(
     target = this.toInstant(timeZone),

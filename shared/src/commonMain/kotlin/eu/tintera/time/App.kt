@@ -100,7 +100,7 @@ fun App() {
                 )
 
                 Text(
-                    (time - 1000.days).formatRelative(style = RelativeUnitStyle.Short)
+                    (time - 1000.days).formatRelative(style = RelativeUnitStyle.SHORT)
                 )
 
                 Text(
@@ -108,7 +108,7 @@ fun App() {
                 )
 
                 Text(
-                    (time + 5.minutes).formatRelative(style = RelativeUnitStyle.Short)
+                    (time + 5.minutes).formatRelative(style = RelativeUnitStyle.SHORT)
                 )
 
                 Text(

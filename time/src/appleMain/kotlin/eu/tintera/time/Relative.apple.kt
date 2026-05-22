@@ -23,9 +23,9 @@ internal actual fun formatRelativeTime(
 
         // 1. Nastavení délky slov (Full, Short, Narrow)
         unitsStyle = when (style) {
-            RelativeUnitStyle.Full -> NSRelativeDateTimeFormatterUnitsStyleFull
-            RelativeUnitStyle.Short -> NSRelativeDateTimeFormatterUnitsStyleShort
-            RelativeUnitStyle.Narrow -> NSRelativeDateTimeFormatterUnitsStyleAbbreviated // iOS používá název Abbreviated
+            RelativeUnitStyle.FULL -> NSRelativeDateTimeFormatterUnitsStyleFull
+            RelativeUnitStyle.SHORT -> NSRelativeDateTimeFormatterUnitsStyleShort
+            RelativeUnitStyle.NARROW -> NSRelativeDateTimeFormatterUnitsStyleAbbreviated // iOS používá název Abbreviated
         }
 
         // 2. Nastavení magických slov jako "včera" / "dnes"

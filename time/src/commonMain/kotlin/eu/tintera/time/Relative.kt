@@ -1,6 +1,5 @@
 package eu.tintera.time
 
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 /**
@@ -10,17 +9,17 @@ enum class RelativeUnitStyle {
     /**
      * Full textual representation of relative time (e.g., "5 minutes ago", "yesterday").
      */
-    Full,
+    FULL,
 
     /**
      * Shortened textual representation of relative time (e.g., "5 mins ago").
      */
-    Short,
+    SHORT,
 
     /**
      * Extremely shortened textual representation of relative time, suitable for small displays (e.g., "5m ago").
      */
-    Narrow
+    NARROW
 }
 
 /**

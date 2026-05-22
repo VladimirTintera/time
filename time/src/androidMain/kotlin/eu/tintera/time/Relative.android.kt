@@ -5,6 +5,7 @@ import kotlin.time.Instant
 
 import android.icu.text.RelativeDateTimeFormatter
 import android.icu.util.ULocale
+import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -17,37 +18,38 @@ internal actual fun formatRelativeTime(
     style: RelativeUnitStyle,
     locale: AppLocale?
 ): String {
-    // 1. Převedeme na java.util.Locale
     val currentLocale = locale?.let { ULocale.forLanguageTag(it.languageTag) } ?: ULocale.getDefault()
 
-    // 2. Namapujeme styl na ICU styl
     val icuStyle = when (style) {
-        RelativeUnitStyle.Full -> RelativeDateTimeFormatter.Style.LONG
-        RelativeUnitStyle.Short -> RelativeDateTimeFormatter.Style.SHORT
-        RelativeUnitStyle.Narrow -> RelativeDateTimeFormatter.Style.NARROW
+        RelativeUnitStyle.FULL -> RelativeDateTimeFormatter.Style.LONG
+        RelativeUnitStyle.SHORT -> RelativeDateTimeFormatter.Style.SHORT
+        RelativeUnitStyle.NARROW -> RelativeDateTimeFormatter.Style.NARROW
     }
 
-    // 3. Vytvoříme formatter pro konkrétní locale
     val formatter = RelativeDateTimeFormatter.getInstance(currentLocale, null, icuStyle, DisplayContext.CAPITALIZATION_NONE)
 
-    // 4. Spočítáme rozdíl
+
     val diff = target - now
     val direction = if (diff.isNegative()) RelativeDateTimeFormatter.Direction.LAST else RelativeDateTimeFormatter.Direction.NEXT
 
-    // 5. Jednoduchá matematika pro jednotky
+    val days = diff.toDouble(DurationUnit.DAYS).absoluteValue.roundToInt()
+    val hours = diff.toDouble(DurationUnit.HOURS).absoluteValue.roundToInt()
+    val minutes = diff.toDouble(DurationUnit.MINUTES).absoluteValue.roundToInt()
+
+
     return when  {
-        diff.absoluteValue < 1.minutes -> {
-            // Pod minutu (Můžeš vypsat fixní řetězec, nebo použít Direction.NOW)
-            formatter.format(RelativeDateTimeFormatter.Direction.THIS, RelativeDateTimeFormatter.AbsoluteUnit.NOW)
+        days > 0 -> {
+            formatter.format(days.toDouble(), direction, RelativeDateTimeFormatter.RelativeUnit.DAYS)
         }
-        diff.absoluteValue < 1.hours -> {
-            formatter.format(diff.absoluteValue.toDouble(DurationUnit.MINUTES).roundToInt().toDouble(), direction, RelativeDateTimeFormatter.RelativeUnit.MINUTES)
+        hours > 0 -> {
+            formatter.format(hours.toDouble(), direction, RelativeDateTimeFormatter.RelativeUnit.HOURS)
         }
-        diff.absoluteValue < 1.days -> {
-            formatter.format(diff.absoluteValue.toDouble(DurationUnit.HOURS).roundToInt().toDouble(), direction, RelativeDateTimeFormatter.RelativeUnit.HOURS)
+        minutes > 0 -> {
+            formatter.format(minutes.toDouble(), direction, RelativeDateTimeFormatter.RelativeUnit.MINUTES)
         }
         else -> {
-            formatter.format(diff.absoluteValue.toDouble(DurationUnit.DAYS).roundToInt().toDouble(), direction, RelativeDateTimeFormatter.RelativeUnit.DAYS)
+            // Pokud nemáme ani minuty, vypíšeme "teď" (Direction.NOW)
+            formatter.format(RelativeDateTimeFormatter.Direction.THIS, RelativeDateTimeFormatter.AbsoluteUnit.NOW)
         }
     }
 }

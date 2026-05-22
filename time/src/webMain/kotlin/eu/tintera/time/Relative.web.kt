@@ -1,9 +1,11 @@
 package eu.tintera.time
 
+import js.intl.*
 import web.navigator.navigator
-import kotlin.js.ExperimentalWasmJsInterop
-import kotlin.js.js
-import kotlin.math.abs
+import kotlin.js.toJsString
+import kotlin.math.absoluteValue
+import kotlin.math.roundToInt
+import kotlin.time.DurationUnit
 import kotlin.time.Instant
 
 internal actual fun formatRelativeTime(
@@ -12,41 +14,28 @@ internal actual fun formatRelativeTime(
     style: RelativeUnitStyle,
     locale: AppLocale?
 ): String {
-    val diffMs = target.toEpochMilliseconds() - now.toEpochMilliseconds()
-    val diffSec = diffMs / 1000
-    val diffMin = diffSec / 60
-    val diffHour = diffMin / 60
-    val diffDay = diffHour / 24
+    val diff = target - now
 
-    // Vybereme nejvhodnější jednotku a hodnotu
+    val days = diff.toDouble(DurationUnit.DAYS).roundToInt()
+    val hours = diff.toDouble(DurationUnit.HOURS).roundToInt()
+    val minutes = diff.toDouble(DurationUnit.MINUTES).roundToInt()
+
     val (value, unit) = when {
-        abs(diffDay) > 0 -> Pair(diffDay, "day")
-        abs(diffHour) > 0 -> Pair(diffHour, "hour")
-        abs(diffMin) > 0 -> Pair(diffMin, "minute")
-        else -> Pair(diffSec, "second")
+        days.absoluteValue > 0 -> Pair(days, RelativeTimeFormatUnit.days)
+        hours.absoluteValue > 0 -> Pair(hours, RelativeTimeFormatUnit.hour)
+        minutes.absoluteValue > 0 -> Pair(minutes, RelativeTimeFormatUnit.minute)
+        else -> Pair(0, RelativeTimeFormatUnit.second)
     }
 
-    val jsStyle = when (style) {
-        RelativeUnitStyle.Full -> "long"
-        RelativeUnitStyle.Short -> "short"
-        RelativeUnitStyle.Narrow -> "narrow"
-    }
-
-    val locale = locale?.languageTag ?: navigator.language
-
-    return jsFormatRelative(locale, value.toInt(), unit, jsStyle)
+    return RelativeTimeFormat(
+        locales = (locale?.languageTag ?: navigator.language).toJsString(),
+        options = jsObject {
+            numeric = RelativeTimeFormatNumeric.auto
+            this.style = when (style) {
+                RelativeUnitStyle.FULL -> RelativeTimeFormatStyle.long
+                RelativeUnitStyle.SHORT -> RelativeTimeFormatStyle.short
+                RelativeUnitStyle.NARROW -> RelativeTimeFormatStyle.narrow
+            }
+        }
+    ).format(value.toDouble(), unit)
 }
-
-// Pomocná Wasm/JS funkce pro formátování
-@OptIn(ExperimentalWasmJsInterop::class)
-private fun jsFormatRelative(locale: String, value: Int, unit: String, style: String): String = js(
-    """
-    {
-        const rtf = new Intl.RelativeTimeFormat(locale, { 
-            numeric: 'auto', // Zajistí texty jako "včera", "dnes" místo "před 1 dnem"
-            style: style 
-        });
-        return rtf.format(value, unit);
-    }
-"""
-)
