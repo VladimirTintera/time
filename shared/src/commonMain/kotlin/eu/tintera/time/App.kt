@@ -57,7 +57,7 @@ fun App() {
 
                 Text(
                     time.format(
-                        locale = AppLocale("cs")
+                        locale = localeForLangCode("cs")
                     ) {
                         date {
                             full()
@@ -72,7 +72,7 @@ fun App() {
 
                 Text(
                     time.format(
-                        locale = AppLocale("cs")
+                        locale = localeForLangCode("cs")
                     ) {
                         date {
                             full()
@@ -111,7 +111,7 @@ fun App() {
 
                 Text(
                     (time - 5.hours).formatRelative(
-                        locale = AppLocale("cs")
+                        locale = localeForLangCode("cs")
                     )
                 )
 
@@ -152,13 +152,13 @@ fun App() {
 
                 Text(
                     (10.days + 5.hours + 10.minutes).format(
-                        locale = AppLocale("cs")
+                        locale = localeForLangCode("cs")
                     ) { full() }
                 )
 
                 Text(
                     (10.days + 5.hours + 10.minutes).formatDigital(
-                        locale = AppLocale("cs")
+                        locale = localeForLangCode("cs")
                     ) {
                         day = DurationFormatStyle.FULL
                         hour = HourFormat.Digital24h.Padded

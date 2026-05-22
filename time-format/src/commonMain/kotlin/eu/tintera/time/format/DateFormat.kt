@@ -78,7 +78,7 @@ class DateFormatBuilder {
      */
     fun short() {
         day = DayFormat.Padded
-        month = MonthFormat.Numeric
+        month = MonthFormat.Digital.Numeric
         year = YearFormat.TwoDigits
     }
 
@@ -89,7 +89,7 @@ class DateFormatBuilder {
      */
     fun medium() {
         day = DayFormat.Numeric
-        month = MonthFormat.Numeric
+        month = MonthFormat.Digital.Numeric
         year = YearFormat.FourDigits
     }
 
@@ -101,7 +101,7 @@ class DateFormatBuilder {
      */
     fun long() {
         day = DayFormat.Numeric
-        month = MonthFormat.FullName
+        month = MonthFormat.Name.Full
         year = YearFormat.FourDigits
         weekDay = null
     }
@@ -114,7 +114,7 @@ class DateFormatBuilder {
      */
     fun full() {
         day = DayFormat.Numeric
-        month = MonthFormat.FullName
+        month = MonthFormat.Name.Full
         year = YearFormat.FourDigits
         weekDay = WeekDayFormat.FullName // Tohle dělá "Full" skutečným Fullem
     }

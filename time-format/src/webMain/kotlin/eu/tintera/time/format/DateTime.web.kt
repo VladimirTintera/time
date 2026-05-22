@@ -51,10 +51,10 @@ private fun DateTimeFormat.toOptions(
     }?.also { year = it }
 
     when (this@toOptions.month) {
-        LibMonthFormat.FullName -> MonthFormat.long
-        LibMonthFormat.ShortName -> MonthFormat.short
-        LibMonthFormat.Padded -> MonthFormat.twoDigit
-        LibMonthFormat.Numeric -> MonthFormat.numeric
+        LibMonthFormat.Name.Full -> MonthFormat.long
+        LibMonthFormat.Name.Short -> MonthFormat.short
+        LibMonthFormat.Digital.Padded -> MonthFormat.twoDigit
+        LibMonthFormat.Digital.Numeric -> MonthFormat.numeric
         null -> null
     }?.also { month = it }
 

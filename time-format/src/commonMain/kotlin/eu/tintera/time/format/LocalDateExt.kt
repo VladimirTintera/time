@@ -64,7 +64,6 @@ fun LocalDate.format(
     block: DateFormatBuilder.() -> Unit
 ) = format(
     format = dateFormat(
-        base = null,
         block = block
     ),
     locale = locale
@@ -90,17 +89,14 @@ fun LocalDate.format(
  * @return The formatted month name string.
  */
 fun LocalDate.formatMonthName(
-    abbrev: Boolean = false,
+    format: MonthFormat.Name,
     locale: AppLocale = getCurrentLocale()
-): String = format(
-    dateFormat {
-        day = null
-        year = null
-        weekDay = null
-        month = if (abbrev) MonthFormat.ShortName else MonthFormat.FullName
-    },
-    locale = locale
-)
+): String = format(locale) {
+    day = null
+    year = null
+    weekDay = null
+    month = format
+}
 
 /**
  * Formats this [LocalDate] to return just the localized name of its day of the week.
@@ -122,14 +118,14 @@ fun LocalDate.formatMonthName(
  * @return The formatted weekday name string.
  */
 fun LocalDate.formatWeekDayName(
-    abbrev: Boolean = false,
+    format: WeekDayFormat = WeekDayFormat.FullName,
     locale: AppLocale = getCurrentLocale()
 ): String = format(
     dateFormat {
         day = null
         year = null
         month = null
-        weekDay = if (abbrev) WeekDayFormat.ShortName else WeekDayFormat.FullName
+        weekDay = format
     },
     locale = locale
 )

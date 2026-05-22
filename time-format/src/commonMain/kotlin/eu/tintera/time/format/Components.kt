@@ -26,34 +26,53 @@ enum class YearFormat(internal val pattern: String) {
  *
  * Each style corresponds to a specific pattern for representing the month.
  */
-enum class MonthFormat(internal val pattern: String) {
-    /**
-     * Full name of the month.
-     *
-     * Example: January
-     */
-    FullName("MMMM"),
+sealed class MonthFormat {
 
-    /**
-     * Abbreviated name of the month.
-     *
-     * Example: Jan
-     */
-    ShortName("MMM"),
+    internal abstract val pattern: String
 
-    /**
-     * Month number with a leading zero.
-     *
-     * Example: 01
-     */
-    Padded("MM"),
+    sealed class Name : MonthFormat() {
+        /**
+         * Full name of the month.
+         *
+         * Example: January
+         */
+        data object Full : Name() {
+            override val pattern: String
+                get() = "MMMM"
+        }
 
-    /**
-     * Month number without a leading zero.
-     *
-     * Example: 1
-     */
-    Numeric("M")
+        /**
+         * Abbreviated name of the month.
+         *
+         * Example: Jan
+         */
+        data object Short : Name() {
+            override val pattern: String
+                get() = "MMM"
+        }
+    }
+
+    sealed class Digital : MonthFormat() {
+        /**
+         * Month number with a leading zero.
+         *
+         * Example: 01
+         */
+        data object Padded : Digital() {
+            override val pattern: String
+                get() = "MM"
+        }
+
+        /**
+         * Month number without a leading zero.
+         *
+         * Example: 1
+         */
+        data object Numeric : Digital() {
+            override val pattern: String
+                get() = "M"
+        }
+    }
 }
 
 /**
