@@ -2,15 +2,9 @@ package eu.tintera.time
 
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.UnsafeNumber
-import kotlinx.cinterop.convert
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toNSDate
-import platform.Foundation.NSDateFormatter
-import platform.Foundation.NSLocale
-import platform.Foundation.currentLocale
-import platform.Foundation.localeWithLocaleIdentifier
+import kotlinx.datetime.number
+import platform.Foundation.*
 
 @OptIn(ExperimentalForeignApi::class, UnsafeNumber::class)
 internal actual fun formatDateTime(
@@ -22,20 +16,38 @@ internal actual fun formatDateTime(
         NSLocale.localeWithLocaleIdentifier(it.languageTag)
     } ?: NSLocale.currentLocale
 
-    val d = date.toInstant(TimeZone.currentSystemDefault()).toNSDate()
+    // 1. Vytvoříme surové komponenty
+    val components = NSDateComponents().apply {
+        year = date.year
+        month = date.month.number
+        day = date.day
+        hour = date.hour
+        minute = date.minute
+        second = date.second
+        nanosecond = date.nanosecond
+    }
+
+    val utcZone = NSTimeZone.timeZoneWithName("UTC")
+    val utcCalendar = NSCalendar.calendarWithIdentifier(NSCalendarIdentifierGregorian)?.apply {
+        utcZone?.also { timeZone = it }
+    }
+    val nsDate = utcCalendar?.dateFromComponents(components) ?: NSDate()
 
     val nsTemplate = NSDateFormatter.dateFormatFromTemplate(
         tmplate = format.toCldrSkeleton(),
-        options = 0u.convert(),
+        options = 0u,
         locale = currentLocale
     )
 
     val formatter = NSDateFormatter().apply {
-        this.locale = NSLocale.currentLocale
+        this.locale = currentLocale
+        utcZone?.also {
+            timeZone = it
+        }
         nsTemplate?.also {
             setLocalizedDateFormatFromTemplate(nsTemplate)
         }
     }
 
-    return formatter.stringFromDate(d)
+    return formatter.stringFromDate(nsDate)
 }
