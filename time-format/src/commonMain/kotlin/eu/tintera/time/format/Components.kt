@@ -1,6 +1,5 @@
 package eu.tintera.time.format
 
-
 /**
  * Defines the formatting style for the year component.
  *
@@ -12,14 +11,14 @@ enum class YearFormat(internal val pattern: String) {
      *
      * Example: 2026
      */
-    FOUR_DIGITS("yyyy"),
+    FourDigits("yyyy"),
 
     /**
      * Two-digit representation of the year.
      *
      * Example: 25
      */
-    TWO_DIGITS("yy")
+    TwoDigits("yy")
 }
 
 /**
@@ -33,28 +32,28 @@ enum class MonthFormat(internal val pattern: String) {
      *
      * Example: January
      */
-    FULL_NAME("MMMM"),
+    FullName("MMMM"),
 
     /**
      * Abbreviated name of the month.
      *
      * Example: Jan
      */
-    SHORT_NAME("MMM"),
+    ShortName("MMM"),
 
     /**
      * Month number with a leading zero.
      *
      * Example: 01
      */
-    NUMBER_PADDED("MM"),
+    Padded("MM"),
 
     /**
      * Month number without a leading zero.
      *
      * Example: 1
      */
-    NUMBER("M")
+    Numeric("M")
 }
 
 /**
@@ -68,14 +67,14 @@ enum class DayFormat(internal val pattern: String) {
      *
      * Example: 04
      */
-    NUMERIC_PADDED("dd"),
+    Padded("dd"),
 
     /**
      * Day number without a leading zero.
      *
      * Example: 4
      */
-    NUMERIC("d")
+    Numeric("d")
 }
 
 /**
@@ -89,68 +88,59 @@ enum class WeekDayFormat(internal val pattern: String) {
      *
      * Example: Monday
      */
-    FULL_NAME("EEEE"),
+    FullName("EEEE"),
 
     /**
      * Abbreviated name of the day.
      *
      * Example: Mon
      */
-    SHORT_NAME("E")
+    ShortName("E")
 }
 
-/**
- * Defines the formatting style for the hour component.
- *
- * Each style corresponds to a specific pattern for representing the hour.
- */
-enum class HourFormat(internal val pattern: String) {
-    /**
-     * 12 or 24-hour format depending on system settings, without a leading zero.
-     * CLDR: "j" (e.g., 3 or 15)
-     */
-    AUTO("j"),
+sealed class HourFormat {
+    internal abstract val pattern: String
 
-    /**
-     * 12 or 24-hour format depending on system settings, with a leading zero.
-     * CLDR: "jj" (e.g., 03 or 15)
-     */
-    AUTO_PADDED("jj"),
+    sealed class Digital24h : HourFormat() {
+        data object Numeric : Digital24h() {
+            override val pattern = "H"
+        }
 
-    /**
-     * Explicit 24-hour format, without a leading zero.
-     * CLDR: "H" (e.g., 3 or 15)
-     */
-    NUMERIC_24_H("H"),
+        data object Padded : Digital24h() {
+            override val pattern = "HH"
+        }
+    }
 
-    /**
-     * Explicit 24-hour format, with a leading zero.
-     * CLDR: "HH" (e.g., 03 or 15)
-     */
-    NUMERIC_24_H_PADDED("HH"),
+    sealed class Auto : HourFormat() {
+        data object Numeric : Auto() {
+            override val pattern = "j"
+        }
 
-    /**
-     * Explicit 12-hour format, without a leading zero.
-     * CLDR: "h" (e.g., 3 AM)
-     */
-    NUMERIC_12_H("h"),
+        data object Padded : Auto() {
+            override val pattern = "jj"
+        }
+    }
 
-    /**
-     * Explicit 12-hour format, with a leading zero.
-     * CLDR: "hh" (e.g., 03 AM)
-     */
-    NUMERIC_12_H_PADDED("hh"),
+    sealed class Digital12 : HourFormat() {
+        data object Numeric : Digital12() {
+            override val pattern = "h"
+        }
+
+        data object Padded : Digital12() {
+            override val pattern = "hh"
+        }
+    }
 }
 
 enum class DayPeriodStyle {
 
     /** * Vynutí zobrazení AM/PM markeru (a tím pádem přepne hodiny do 12h režimu).
      */
-    REQUIRED,
+    Required,
 
     /** * Vynutí skrytí AM/PM markeru (pokud to daná platforma v daném locale dovolí).
      */
-    NONE
+    None
 }
 
 /**
@@ -164,14 +154,14 @@ enum class MinuteFormat(internal val pattern: String) {
      *
      * Example: 05
      */
-    NUMERIC_PADDED("mm"),
+    Padded("mm"),
 
     /**
      * Minute without a leading zero.
      *
      * Example: 5
      */
-    NUMERIC("m")
+    Numeric("m")
 }
 
 /**
@@ -185,14 +175,14 @@ enum class SecondFormat(internal val pattern: String) {
      *
      * Example: 09
      */
-    NUMERIC_PADDED("ss"),
+    Padded("ss"),
 
     /**
      * Second without a leading zero.
      *
      * Example: 9
      */
-    NUMERIC("s")
+    Numeric("s")
 }
 
 /**
@@ -206,19 +196,19 @@ enum class FractionalSecondFormat(internal val pattern: String, internal val dig
      *
      * Example: .123
      */
-    THREE_DIGITS("SSS", 3),
+    ThreeDigits("SSS", 3),
 
     /**
      * Display fractional seconds with two-digit precision.
      *
      * Example: .12
      */
-    TWO_DIGITS("SS", 2),
+    TwoDigits("SS", 2),
 
     /**
      * Display fractional seconds with one-digit precision.
      *
      * Example: .1
      */
-    ONE_DIGIT("S", 1)
+    OneDigits("S", 1)
 }

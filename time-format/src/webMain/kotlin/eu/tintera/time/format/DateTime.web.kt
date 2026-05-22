@@ -44,42 +44,42 @@ private fun DateTimeFormat.toOptions(
     timeZone: String
 ): DateTimeFormatOptions = jsObject {
     when (dateFormat?.year) {
-        LibYearFormat.FOUR_DIGITS -> YearFormat.numeric
-        LibYearFormat.TWO_DIGITS -> YearFormat.twoDigit
+        LibYearFormat.FourDigits -> YearFormat.numeric
+        LibYearFormat.TwoDigits -> YearFormat.twoDigit
         null -> null
     }?.also { year = it }
 
     when (dateFormat?.month) {
-        LibMonthFormat.FULL_NAME -> MonthFormat.long
-        LibMonthFormat.SHORT_NAME -> MonthFormat.short
-        LibMonthFormat.NUMBER_PADDED -> MonthFormat.twoDigit
-        LibMonthFormat.NUMBER -> MonthFormat.numeric
+        LibMonthFormat.FullName -> MonthFormat.long
+        LibMonthFormat.ShortName -> MonthFormat.short
+        LibMonthFormat.Padded -> MonthFormat.twoDigit
+        LibMonthFormat.Numeric -> MonthFormat.numeric
         null -> null
     }?.also { month = it }
 
     when (dateFormat?.day) {
-        LibDayFormat.NUMERIC -> DayFormat.numeric
-        LibDayFormat.NUMERIC_PADDED -> DayFormat.twoDigit
+        LibDayFormat.Numeric -> DayFormat.numeric
+        LibDayFormat.Padded -> DayFormat.twoDigit
         null -> null
     }?.also { day = it }
 
     when (timeFormat?.hour) {
-        LibHourFormat.AUTO, LibHourFormat.NUMERIC_24_H, LibHourFormat.NUMERIC_12_H -> HourFormat.numeric
-        LibHourFormat.AUTO_PADDED, LibHourFormat.NUMERIC_24_H_PADDED, LibHourFormat.NUMERIC_12_H_PADDED -> HourFormat.twoDigit
+        LibHourFormat.Auto.Numeric, LibHourFormat.Digital12.Numeric, LibHourFormat.Digital24h.Numeric -> HourFormat.numeric
+        LibHourFormat.Auto.Padded, LibHourFormat.Digital12.Padded, LibHourFormat.Digital24h.Padded -> HourFormat.twoDigit
         null -> null
     }?.also { hour = it }
 
 
     when (timeFormat?.minute) {
-        LibMinuteFormat.NUMERIC_PADDED -> MinuteFormat.twoDigit
-        LibMinuteFormat.NUMERIC -> MinuteFormat.numeric
+        LibMinuteFormat.Padded -> MinuteFormat.twoDigit
+        LibMinuteFormat.Numeric -> MinuteFormat.numeric
         null -> null
     }?.also { minute = it }
 
 
     when (timeFormat?.second) {
-        LibSecondFormat.NUMERIC_PADDED -> SecondFormat.twoDigit
-        LibSecondFormat.NUMERIC -> SecondFormat.numeric
+        LibSecondFormat.Padded -> SecondFormat.twoDigit
+        LibSecondFormat.Numeric -> SecondFormat.numeric
         null -> null
     }?.also { second = it }
 
@@ -90,15 +90,15 @@ private fun DateTimeFormat.toOptions(
     }
 
     when (dateFormat?.weekDay) {
-        WeekDayFormat.FULL_NAME -> WeekdayFormat.long
-        WeekDayFormat.SHORT_NAME -> WeekdayFormat.short
+        WeekDayFormat.FullName -> WeekdayFormat.long
+        WeekDayFormat.ShortName -> WeekdayFormat.short
         null -> null
     }?.also { weekday = it }
 
 
     when (timeFormat?.periodStyle) {
-        DayPeriodStyle.REQUIRED -> true
-        DayPeriodStyle.NONE -> false
+        DayPeriodStyle.Required -> true
+        DayPeriodStyle.None -> false
         else -> null
     }?.also { hour12 = it }
 

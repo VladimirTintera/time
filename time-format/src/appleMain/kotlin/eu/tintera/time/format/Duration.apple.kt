@@ -10,12 +10,6 @@ internal actual fun formatDuration(
     format: DurationFormat,
     locale: AppLocale?
 ): String {
-    // Pokud je styl digitální, musíme si to spočítat ručně (stopky Apple nativně s ms neumí)
-    if (format.style == DurationFormatStyle.DIGITAL) {
-        return formatDigitalWithMillis(duration, format)
-    }
-
-
     // Pro Full, Short, Narrow použijeme NSMeasurementFormatter
     val targetLocale = locale?.let { NSLocale.localeWithLocaleIdentifier(it.languageTag) } ?: NSLocale.currentLocale
 
@@ -24,7 +18,7 @@ internal actual fun formatDuration(
         unitStyle = when (format.style) {
             DurationFormatStyle.FULL -> NSFormattingUnitStyleLong
             DurationFormatStyle.SHORT -> NSFormattingUnitStyleMedium
-            DurationFormatStyle.NARROW, DurationFormatStyle.DIGITAL -> NSFormattingUnitStyleShort
+            DurationFormatStyle.NARROW -> NSFormattingUnitStyleShort
         }
         // Vypneme automatické převody (nechceme, aby z 60 minut udělal 1 hodinu, pokud hodiny nechceme)
         unitOptions = NSMeasurementFormatterUnitOptionsProvidedUnit
@@ -39,7 +33,7 @@ internal actual fun formatDuration(
                     unitsStyle = when (format.style) {
                         DurationFormatStyle.FULL -> NSDateComponentsFormatterUnitsStyleFull
                         DurationFormatStyle.SHORT -> NSDateComponentsFormatterUnitsStyleShort
-                        DurationFormatStyle.NARROW, DurationFormatStyle.DIGITAL -> NSDateComponentsFormatterUnitsStyleAbbreviated
+                        DurationFormatStyle.NARROW -> NSDateComponentsFormatterUnitsStyleAbbreviated
                     }
                     allowedUnits = NSCalendarUnitDay
                     calendar = (NSCalendar.currentCalendar.copy() as? NSCalendar)?.apply {
@@ -73,22 +67,4 @@ internal actual fun formatDuration(
     return NSListFormatter().apply {
         this.locale = targetLocale
     }.stringFromItems(parts) ?: ""
-}
-
-// Pomocná funkce pro digitální stopky (např. 02:05:09.500)
-private fun formatDigitalWithMillis(duration: Duration, format: DurationFormat): String {
-    return duration.toComponents { days, hours, minutes, seconds, nanoseconds ->
-        val millis = nanoseconds / 1_000_000
-
-        buildString {
-            if (format.includeDays && days > 0) append("${days}:")
-            if (format.includeHours) append("${hours.toString().padStart(2, '0')}:")
-            if (format.includeMinutes) append("${minutes.toString().padStart(2, '0')}:")
-            if (format.includeSeconds) append(seconds.toString().padStart(2, '0'))
-
-            if (format.includeMilliseconds) {
-                append(".${millis.toString().padStart(3, '0')}")
-            }
-        }
-    }
 }

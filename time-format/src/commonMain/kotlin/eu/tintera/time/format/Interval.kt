@@ -95,7 +95,7 @@ fun formatInterval(
             ).trim()
 
             // Add a period if the day format is 'Normal' and the last character is a digit
-            if (startPart.isNotEmpty() && startPart.last().isDigit() && dateCfg.day == DayFormat.NUMERIC) {
+            if (startPart.isNotEmpty() && startPart.last().isDigit() && dateCfg.day == DayFormat.Numeric) {
                 startPart += "."
             }
 

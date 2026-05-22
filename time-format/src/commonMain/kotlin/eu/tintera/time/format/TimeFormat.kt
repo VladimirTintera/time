@@ -36,19 +36,19 @@ internal data class TimeFormatImpl(
 internal fun TimeFormat.toCldrSkeleton(): String = buildString {
 
     when (periodStyle) {
-        DayPeriodStyle.REQUIRED -> {
+        DayPeriodStyle.Required -> {
             when (hour) {
-                HourFormat.AUTO -> append(HourFormat.NUMERIC_12_H.pattern)
-                HourFormat.AUTO_PADDED -> append(HourFormat.NUMERIC_12_H_PADDED.pattern)
+                HourFormat.Auto.Numeric -> append(HourFormat.Digital12.Numeric.pattern)
+                HourFormat.Auto.Padded -> append(HourFormat.Digital12.Padded.pattern)
                 else -> hour?.also { append(it.pattern) }
             }
             append("a")
         }
 
-        DayPeriodStyle.NONE -> hour?.also {
+        DayPeriodStyle.None -> hour?.also {
             when (it) {
-                HourFormat.AUTO, HourFormat.NUMERIC_12_H -> append(HourFormat.NUMERIC_24_H.pattern)
-                HourFormat.AUTO_PADDED, HourFormat.NUMERIC_12_H_PADDED -> append(HourFormat.NUMERIC_24_H_PADDED.pattern)
+                HourFormat.Auto.Numeric, HourFormat.Digital12.Numeric -> append(HourFormat.Digital24h.Numeric.pattern)
+                HourFormat.Auto.Padded, HourFormat.Digital12.Padded -> append(HourFormat.Digital24h.Padded.pattern)
                 else -> append(it.pattern)
             }
         }
@@ -135,8 +135,8 @@ class TimeFormatBuilder {
      * This typically includes an automatic hour format and a padded minute.
      */
     fun short() {
-        hour = HourFormat.AUTO
-        minute = MinuteFormat.NUMERIC_PADDED
+        hour = HourFormat.Auto.Numeric
+        minute = MinuteFormat.Padded
     }
 
     /**
@@ -145,9 +145,9 @@ class TimeFormatBuilder {
      * This typically includes an automatic hour format, a padded minute, and seconds.
      */
     fun full() {
-        hour = HourFormat.AUTO
-        minute = MinuteFormat.NUMERIC_PADDED
-        second = SecondFormat.NUMERIC_PADDED
+        hour = HourFormat.Auto.Numeric
+        minute = MinuteFormat.Padded
+        second = SecondFormat.Padded
     }
 }
 

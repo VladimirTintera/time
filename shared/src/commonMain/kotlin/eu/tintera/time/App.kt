@@ -64,8 +64,8 @@ fun App() {
                         }
                         time {
                             full()
-                            periodStyle = DayPeriodStyle.REQUIRED
-                            fractionalSecond = FractionalSecondFormat.ONE_DIGIT
+                            periodStyle = DayPeriodStyle.Required
+                            fractionalSecond = FractionalSecondFormat.OneDigits
                         }
                     }
                 )
@@ -79,7 +79,7 @@ fun App() {
                         }
                         time {
                             full()
-                            fractionalSecond = FractionalSecondFormat.ONE_DIGIT
+                            fractionalSecond = FractionalSecondFormat.OneDigits
                         }
                     }
                 )
@@ -153,20 +153,19 @@ fun App() {
                 Text(
                     (10.days + 5.hours + 10.minutes).format(
                         locale = AppLocale("cs")
-                    ) {
-                        style = DurationFormatStyle.DIGITAL
-                        includeDays = true
-                        includeHours = true
-                        includeMinutes = true
-                        includeSeconds = true
-                        includeMilliseconds = true
-                    }
+                    ) { full() }
                 )
 
                 Text(
-                    (10.days + 5.hours + 10.minutes).format(
+                    (10.days + 5.hours + 10.minutes).formatDigital(
                         locale = AppLocale("cs")
-                    ) { full() }
+                    ) {
+                        day = DurationFormatStyle.FULL
+                        hour = HourFormat.Digital24h.Padded
+                        minute = MinuteFormat.Padded
+                        second = SecondFormat.Padded
+                        fractionalSecond = FractionalSecondFormat.ThreeDigits
+                    }
                 )
             }
         }

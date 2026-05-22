@@ -1,6 +1,7 @@
 package eu.tintera.time.format
 
 import js.intl.*
+import js.intl.DurationFormat
 import js.intl.DurationFormatStyle
 import js.numbers.JsNumbers.toJsInt
 import js.objects.buildReadonlyRecord
@@ -8,11 +9,12 @@ import web.navigator.navigator
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.toJsString
 import kotlin.time.Duration
+import eu.tintera.time.format.DurationFormat as LibDurationFormat
 
 @OptIn(ExperimentalWasmJsInterop::class)
 internal actual fun formatDuration(
     duration: Duration,
-    format: DurationFormat,
+    format: LibDurationFormat,
     locale: AppLocale?
 ): String {
 
@@ -25,7 +27,6 @@ internal actual fun formatDuration(
                 eu.tintera.time.format.DurationFormatStyle.FULL -> DurationFormatStyle.long
                 eu.tintera.time.format.DurationFormatStyle.SHORT -> DurationFormatStyle.short
                 eu.tintera.time.format.DurationFormatStyle.NARROW -> DurationFormatStyle.narrow
-                eu.tintera.time.format.DurationFormatStyle.DIGITAL -> DurationFormatStyle.digital
             }
         }
     )

@@ -29,7 +29,6 @@ internal actual fun formatDuration(
         DurationFormatStyle.FULL -> MeasureFormat.FormatWidth.WIDE
         DurationFormatStyle.SHORT -> MeasureFormat.FormatWidth.SHORT
         DurationFormatStyle.NARROW -> MeasureFormat.FormatWidth.NARROW
-        DurationFormatStyle.DIGITAL -> MeasureFormat.FormatWidth.NUMERIC // ICU pro digitální zápis
     }
 
     val formatter = MeasureFormat.getInstance(currentLocale, androidWidth)

@@ -71,9 +71,9 @@ class DateFormatBuilder {
      * This typically includes a padded day, a numeric month, and a two-digit year.
      */
     fun short() {
-        day = DayFormat.NUMERIC_PADDED
-        month = MonthFormat.NUMBER
-        year = YearFormat.TWO_DIGITS
+        day = DayFormat.Padded
+        month = MonthFormat.Numeric
+        year = YearFormat.TwoDigits
     }
 
     /**
@@ -82,9 +82,9 @@ class DateFormatBuilder {
      * This typically includes a standard day, a numeric month, and a four-digit year.
      */
     fun medium() {
-        day = DayFormat.NUMERIC
-        month = MonthFormat.NUMBER
-        year = YearFormat.FOUR_DIGITS
+        day = DayFormat.Numeric
+        month = MonthFormat.Numeric
+        year = YearFormat.FourDigits
     }
 
     /**
@@ -94,9 +94,9 @@ class DateFormatBuilder {
      * The weekday is explicitly omitted.
      */
     fun long() {
-        day = DayFormat.NUMERIC
-        month = MonthFormat.FULL_NAME
-        year = YearFormat.FOUR_DIGITS
+        day = DayFormat.Numeric
+        month = MonthFormat.FullName
+        year = YearFormat.FourDigits
         weekDay = null
     }
 
@@ -107,10 +107,10 @@ class DateFormatBuilder {
      * and a four-digit year.
      */
     fun full() {
-        day = DayFormat.NUMERIC
-        month = MonthFormat.FULL_NAME
-        year = YearFormat.FOUR_DIGITS
-        weekDay = WeekDayFormat.FULL_NAME // Tohle dělá "Full" skutečným Fullem
+        day = DayFormat.Numeric
+        month = MonthFormat.FullName
+        year = YearFormat.FourDigits
+        weekDay = WeekDayFormat.FullName // Tohle dělá "Full" skutečným Fullem
     }
 
     /**
