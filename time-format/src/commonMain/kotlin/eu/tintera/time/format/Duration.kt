@@ -6,7 +6,7 @@ import kotlin.time.Duration
 fun Duration.format(
     format: DurationFormat,
     locale: AppLocale = getCurrentLocale()
-) = formatDuration(
+) = platformDurationFormat(
     duration = this,
     format = format,
     locale = locale
@@ -15,7 +15,7 @@ fun Duration.format(
 fun Duration.format(
     locale: AppLocale = getCurrentLocale(),
     block: DurationFormatBuilder.() -> Unit
-) = formatDuration(
+) = platformDurationFormat(
     duration = this,
     format = durationFormat(block),
     locale = locale
@@ -70,7 +70,7 @@ private fun digitalFormat(
     }.joinToString(separator = format.separator)
 }
 
-internal expect fun formatDuration(
+internal expect fun platformDurationFormat(
     duration: Duration,
     format: DurationFormat,
     locale: AppLocale

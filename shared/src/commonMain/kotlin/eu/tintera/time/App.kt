@@ -20,10 +20,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.*
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -100,10 +97,9 @@ fun App() {
                 )
 
                 Text(
-                    "x" +
-                            time.toLocalDateTime(TimeZone.currentSystemDefault()).time.format {
-                                full()
-                            }
+                    time.toLocalDateTime(TimeZone.currentSystemDefault()).time.format {
+                        full()
+                    }
                 )
 
                 Text(time.toLocalDateTime(TimeZone.currentSystemDefault()).date.month.formatName())
@@ -128,7 +124,7 @@ fun App() {
                 )
 
                 Text(
-                    time.formatInterval(
+                    time.intervalFormat(
                         to = time - 5.hours
                     ) {
                         date {
@@ -140,15 +136,7 @@ fun App() {
                     }
                 )
 
-                Text(
-                    time.toLocalDateTime(TimeZone.currentSystemDefault()).date.let {
-                        it.formatInterval(
-                            to = it.plus(10, DateTimeUnit.DAY)
-                        ) {
-                            short()
-                        }
-                    }
-                )
+
 
                 Text(
                     (10.days + 5.hours + 10.minutes).format(
@@ -165,6 +153,67 @@ fun App() {
                         minute = MinuteFormat.Padded
                         second = SecondFormat.Padded
                         fractionalSecond = FractionalSecondFormat.ThreeDigits
+                    }
+                )
+
+
+
+
+
+                Text(
+                    time.toLocalDateTime(TimeZone.currentSystemDefault()).date.let { date ->
+                        date.atTime(time.toLocalDateTime(timeZone = TimeZone.currentSystemDefault()).time)
+                            .intervalFormat(
+                                to = date.minus(10, DateTimeUnit.DAY)
+                                    .atTime(time.toLocalDateTime(timeZone = TimeZone.currentSystemDefault()).time),
+                                locale = localeForLangCode("cs"),
+                                onSameMonth = { interval, start, end ->
+                                    if (interval.locale.languageCode == "cs") {
+
+                                        val endPart = end.format(
+                                            format = interval.format,
+                                            locale = interval.locale
+                                        )
+
+                                        var startPart = start.format(interval.locale) {
+                                            day = interval.format.day
+                                            weekDay = interval.format.weekDay
+                                            month = null // Omit month and year to avoid repetition
+                                            year = null
+                                        }.trim()
+
+                                        // Add a period if the day format is 'Normal' and the last character is a digit
+                                        if (startPart.isNotEmpty() && startPart.last()
+                                                .isDigit() && interval.format.day == DayFormat.Numeric
+                                        ) {
+                                            startPart += "."
+                                        }
+
+                                        "$startPart – $endPart"
+
+                                    } else interval.format()
+                                }
+                            ) {
+                                date {
+                                    medium()
+                                }
+                            }
+                    }
+                )
+
+                Text(
+                    time.toLocalDateTime(TimeZone.currentSystemDefault()).date.let { date ->
+                        date.atTime(time.toLocalDateTime(timeZone = TimeZone.currentSystemDefault()).time)
+                            .intervalFormat(
+                                to = date.minus(10, DateTimeUnit.DAY)
+                                    .atTime(time.toLocalDateTime(timeZone = TimeZone.currentSystemDefault()).time),
+                                locale = localeForLangCode("en")
+                            ) {
+                                date {
+                                    medium()
+                                }
+                                time { short() }
+                            }
                     }
                 )
             }

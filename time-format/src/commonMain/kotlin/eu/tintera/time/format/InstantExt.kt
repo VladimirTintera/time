@@ -29,7 +29,7 @@ fun Instant.format(
     format: DateTimeFormat,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     locale: AppLocale = getCurrentLocale()
-) = formatDateTime(
+) = platformDateTimeFormat(
     date = toLocalDateTime(timeZone),
     format = format,
     locale = locale
@@ -59,7 +59,7 @@ fun Instant.format(
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     locale: AppLocale = getCurrentLocale(),
     block: DateTimeFormatBuilder.() -> Unit
-) = formatDateTime(
+) = platformDateTimeFormat(
     date = toLocalDateTime(timeZone),
     locale = locale,
     format = dateTimeFormat(base = null, block = block)
@@ -87,7 +87,7 @@ fun Instant.formatRelative(
     now: Instant = Clock.System.now(),
     style: RelativeUnitStyle = RelativeUnitStyle.FULL,
     locale: AppLocale = getCurrentLocale()
-): String = formatRelativeTime(
+): String = platformRelativeTimeFormat(
     target = this,
     now = now,
     style = style,
@@ -114,16 +114,17 @@ fun Instant.formatRelative(
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted interval string.
  */
-fun Instant.formatInterval(
+fun Instant.intervalFormat(
     to: Instant,
     format: DateTimeFormat,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     locale: AppLocale = getCurrentLocale()
-) = formatInterval(
-    from = toLocalDateTime(timeZone),
-    to = to.toLocalDateTime(timeZone),
+) = intervalFormat(
+    from = this,
+    to = to,
     format = format,
-    locale = locale
+    locale = locale,
+    timeZone = timeZone
 )
 
 /**
@@ -148,14 +149,15 @@ fun Instant.formatInterval(
  * @param block The DSL block for configuring the [DateTimeFormat].
  * @return The formatted interval string.
  */
-fun Instant.formatInterval(
+fun Instant.intervalFormat(
     to: Instant,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     locale: AppLocale = getCurrentLocale(),
     block: DateTimeFormatBuilder.() -> Unit
-) = formatInterval(
-    from = toLocalDateTime(timeZone),
-    to = to.toLocalDateTime(timeZone),
+) = intervalFormat(
+    from = this,
+    to = to,
     format = dateTimeFormat(base = null, block = block),
-    locale = locale
+    locale = locale,
+    timeZone = timeZone
 )

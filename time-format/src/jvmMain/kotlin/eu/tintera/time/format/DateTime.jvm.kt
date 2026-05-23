@@ -6,7 +6,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toJavaLocalDateTime
 import java.time.format.DateTimeFormatter
 
-internal actual fun formatDateTime(
+internal actual fun platformDateTimeFormat(
     date: LocalDateTime,
     locale: AppLocale,
     format: DateTimeFormat

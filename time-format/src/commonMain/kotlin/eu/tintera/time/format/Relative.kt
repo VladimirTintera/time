@@ -30,7 +30,7 @@ enum class RelativeUnitStyle {
  * @param style The desired [RelativeUnitStyle].
  * @return A string representing the relative time difference.
  */
-internal expect fun formatRelativeTime(
+internal expect fun platformRelativeTimeFormat(
     target: Instant,
     now: Instant,
     style: RelativeUnitStyle,

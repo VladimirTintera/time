@@ -1,105 +1,115 @@
 package eu.tintera.time.format
 
-import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.*
+import kotlin.time.Instant
 
-/**
- * Formats a time interval between two [LocalDateTime] instances into a human-readable string.
- *
- * This function intelligently handles various scenarios to produce a concise and natural-sounding
- * representation of the time range. For example, if the start and end times are on the same day,
- * the date is not repeated.
- *
- * Example:
- * ```kotlin
- * val start = LocalDateTime(2024, 5, 20, 10, 0)
- * val end = LocalDateTime(2024, 5, 20, 12, 0)
- * val format = dateTimeFormat { date { short() }; time { short() } }
- * val formatted = formatInterval(start, end, format)
- * // formatted will be "5/20/24, 10:00 AM – 12:00 PM"
- * ```
- *
- * @param from The starting [LocalDateTime] of the interval.
- * @param to The ending [LocalDateTime] of the interval.
- * @param format The [DateTimeFormat] to use for formatting the interval.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
- * @return A string representing the formatted time interval.
- */
-fun formatInterval(
-    from: LocalDateTime,
-    to: LocalDateTime,
-    format: DateTimeFormat,
-    locale: AppLocale = getCurrentLocale()
-): String {
-    // Ensure that 'start' is always before or equal to 'end'
-    val start = if (from <= to) from else to
-    val end = if (from <= to) to else from
+data class IntervalInput(
+    val from: Instant,
+    val to: Instant,
+    val format: DateTimeFormat,
+    val timeZone: TimeZone,
+    val locale: AppLocale
+)
 
-    // If the interval is a single point in time, format it as a single date-time
-    if (start == end) {
-        return formatDateTime(
-            date = start,
-            locale = locale,
-            format = format
-        )
-    }
-
-    // --- SCENARIO: Same month and year ---
-    if (start.year == end.year && start.month == end.month) {
-
-        // 1. Same day, different time (e.g., "May 19, 2026, 2:00 PM – 4:30 PM")
-        if (start.day == end.day) {
-            val datePart = start.format(locale) {
-                date { from(format) }
-            }
-
-            val timeStartPart = start.format(locale) {
-                time { from(format) }
-            }
-
-            val timeEndPart = end.format {
-                time { from(format) }
-            }
-
-            return if (datePart.isEmpty()) {
-                "$timeStartPart – $timeEndPart"
-            } else {
-                "$datePart, $timeStartPart – $timeEndPart"
-            }
-        }
-
-        val endPart = end.format(
-            format = format,
-            locale = locale
-        )
-
-        var startPart = start.format(locale) {
-            date {
-                day = format.day
-                weekDay = format.weekDay
-                month = null // Omit month and year to avoid repetition
-                year = null
-            }
-        }.trim()
-
-        // Add a period if the day format is 'Normal' and the last character is a digit
-        if (startPart.isNotEmpty() && startPart.last().isDigit() && format.day == DayFormat.Numeric) {
-            startPart += "."
-        }
-
-        return "$startPart – $endPart"
-
-    }
-
-    // --- SCENARIO: Different months or years ---
-    // In this case, repetition is unavoidable. The safest approach is to format both dates fully.
-    val startFull = start.format(
-        format = format,
-        locale = locale
-    )
-    val endFull = end.format(
-        format = format,
-        locale = locale
-    )
-
-    return "$startFull – $endFull"
+fun interface SameDayCombiner {
+    fun combine(input: IntervalInput, date: LocalDate, startTime: LocalTime, endTime: LocalTime): String
 }
+
+fun interface DifferentDateCombiner {
+    fun combine(input: IntervalInput, start: LocalDate, end: LocalDate): String
+}
+
+fun interface DifferentDateTimeCombiner {
+    fun combine(input: IntervalInput, start: LocalDateTime, end: LocalDateTime): String
+}
+
+fun defaultSameDayCombiner() = SameDayCombiner { interval, _, _, _ ->
+    interval.format()
+}
+
+fun defaultDifferentDateCombiner() = DifferentDateCombiner { interval, _, _ ->
+    interval.format()
+}
+
+fun defaultDifferentDateTimeCombiner() = DifferentDateTimeCombiner { interval, _, _ ->
+    interval.format()
+}
+
+
+fun IntervalInput.format() = platformIntervalFormat(
+    from = from,
+    to = to,
+    format = format,
+    locale = locale,
+)
+
+fun intervalFormat(
+    from: Instant,
+    to: Instant,
+    format: DateTimeFormat,
+    locale: AppLocale = getCurrentLocale(),
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    onSameDate: SameDayCombiner = defaultSameDayCombiner(),
+    onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
+): String {
+
+    val startInstant = if (from <= to) from else to
+    val endInstant = if (from <= to) to else from
+
+    val input = IntervalInput(
+        from = startInstant,
+        to = endInstant,
+        locale = locale,
+        timeZone = timeZone,
+        format = format
+    )
+
+    val start = startInstant.toLocalDateTime(timeZone)
+    val end = endInstant.toLocalDateTime(timeZone)
+
+    if (start == end) return start.format(
+        locale = locale,
+        format = format
+    )
+
+    val emptyTime = LocalTime(0, 0)
+
+    val isAllDay = (start.time == emptyTime && end.time == emptyTime) || format.isTimeFormatEmpty()
+
+    return when {
+        // Scénář A: Úplně stejný den. Tady čas nevadí, naopak – combiner dostává startTime a endTime,
+        // takže si s tím poradí, i když to není celodenní (např. 12.5. v 10:00 - 12:00)
+        start.date == end.date -> {
+            onSameDate.combine(input, start.date, start.time, end.time)
+        }
+
+        !isAllDay -> {
+            onDifferentDate.combine(input, start, end)
+        }
+
+        // Scénář B: Stejný měsíc a rok, ale POZOR – pouze pokud je to celodenní!
+        // Pokud se časy liší od půlnoci, padá to do 'else' (plnotučné datumočasy)
+        start.year == end.year && start.month == end.month -> {
+            onSameMonth.combine(input, start.date, end.date)
+        }
+
+        // Scénář C: Stejný rok, ale opět pouze pro celodenní události
+        start.year == end.year -> {
+            onSameYear.combine(input, start.date, end.date)
+        }
+
+        // Scénář D: Různé roky, NEBO události přes více dní, které v sobě mají konkrétní časy
+        else -> {
+            onDifferentDate.combine(input, start, end)
+        }
+    }
+}
+
+internal expect fun platformIntervalFormat(
+    from: Instant,
+    to: Instant,
+    format: DateTimeFormat,
+    locale: AppLocale
+): String

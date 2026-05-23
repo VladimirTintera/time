@@ -3,7 +3,7 @@ package eu.tintera.time.format
 import java.util.*
 import kotlin.time.Instant
 
-internal actual fun formatRelativeTime(
+internal actual fun platformRelativeTimeFormat(
     target: Instant,
     now: Instant,
     style: RelativeUnitStyle,

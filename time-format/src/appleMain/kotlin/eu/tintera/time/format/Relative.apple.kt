@@ -7,7 +7,7 @@ import platform.Foundation.*
 import kotlin.time.Instant
 
 @OptIn(ExperimentalForeignApi::class, UnsafeNumber::class)
-internal actual fun formatRelativeTime(
+internal actual fun platformRelativeTimeFormat(
     target: Instant,
     now: Instant,
     style: RelativeUnitStyle,

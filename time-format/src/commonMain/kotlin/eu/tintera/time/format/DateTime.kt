@@ -13,7 +13,7 @@ import kotlinx.datetime.LocalDateTime
  * @param format The [DateTimeFormat] configuration to apply.
  * @return The formatted date-time string.
  */
-internal expect fun formatDateTime(
+internal expect fun platformDateTimeFormat(
     date: LocalDateTime,
     locale: AppLocale,
     format: DateTimeFormat

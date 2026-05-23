@@ -2,7 +2,9 @@ package eu.tintera.time.format
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
+import kotlinx.datetime.toInstant
 
 /**
  * Formats this [LocalDate] into a string representation using the specified format.
@@ -25,7 +27,7 @@ import kotlinx.datetime.number
 fun LocalDate.format(
     format: DateFormat,
     locale: AppLocale = getCurrentLocale()
-): String = formatDateTime(
+): String = platformDateTimeFormat(
     LocalDateTime(
         year = year,
         month = month.number,
@@ -149,29 +151,39 @@ fun LocalDate.formatWeekDayName(
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted interval string.
  */
-fun LocalDate.formatInterval(
+fun LocalDate.intervalFormat(
     to: LocalDate,
     format: DateFormat,
-    locale: AppLocale = getCurrentLocale()
-) = formatInterval(
+    locale: AppLocale = getCurrentLocale(),
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    onSameDate: SameDayCombiner = defaultSameDayCombiner(),
+    onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner()
+) = intervalFormat(
     from = LocalDateTime(
         year = year,
         month = month.number,
         day = day,
         hour = 0, minute = 0, second = 0, nanosecond = 0
-    ),
+    ).toInstant(timeZone),
     to = LocalDateTime(
         year = to.year,
         month = to.month.number,
         day = to.day,
         hour = 0, minute = 0, second = 0, nanosecond = 0
-    ),
+    ).toInstant(timeZone),
     format = dateTimeFormat {
         date {
             from(format)
         }
     },
-    locale = locale
+    locale = locale,
+    timeZone = timeZone,
+    onSameDate = onSameDate,
+    onSameMonth = onSameMonth,
+    onSameYear = onSameYear,
+    onDifferentDate = onDifferentDate,
 )
 
 /**
@@ -196,14 +208,24 @@ fun LocalDate.formatInterval(
  * @param block The DSL block for configuring the [DateFormat].
  * @return The formatted interval string.
  */
-fun LocalDate.formatInterval(
+fun LocalDate.intervalFormat(
     to: LocalDate,
     locale: AppLocale = getCurrentLocale(),
-    block: DateFormatBuilder.() -> Unit
-) = formatInterval(
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    onSameDate: SameDayCombiner = defaultSameDayCombiner(),
+    onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
+    block: DateTimeFormatBuilder.() -> Unit
+) = intervalFormat(
     to = to,
-    format = dateFormat(
+    format = dateTimeFormat(
         block = block
     ),
-    locale = locale
+    locale = locale,
+    timeZone = timeZone,
+    onSameDate = onSameDate,
+    onSameMonth = onSameMonth,
+    onSameYear = onSameYear,
+    onDifferentDate = onDifferentDate,
 )

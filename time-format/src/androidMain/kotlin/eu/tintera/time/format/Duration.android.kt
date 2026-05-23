@@ -5,7 +5,7 @@ import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import kotlin.time.Duration
 
-internal actual fun formatDuration(
+internal actual fun platformDurationFormat(
     duration: Duration,
     format: DurationFormat,
     locale: AppLocale

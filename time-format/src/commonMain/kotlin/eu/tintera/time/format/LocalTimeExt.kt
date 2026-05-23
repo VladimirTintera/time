@@ -24,7 +24,7 @@ import kotlinx.datetime.LocalTime
 fun LocalTime.format(
     format: TimeFormat,
     locale: AppLocale = getCurrentLocale()
-): String = formatDateTime(
+): String = platformDateTimeFormat(
     date = LocalDateTime(
         year = 1970,
         month = 1,

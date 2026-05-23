@@ -24,7 +24,7 @@ fun LocalDateTime.format(
     format: DateTimeFormat,
     locale: AppLocale = getCurrentLocale()
 ): String {
-    return formatDateTime(
+    return platformDateTimeFormat(
         date = this,
         format = format,
         locale = locale
@@ -54,7 +54,7 @@ fun LocalDateTime.format(
 fun LocalDateTime.format(
     locale: AppLocale = getCurrentLocale(),
     block: DateTimeFormatBuilder.() -> Unit
-) = formatDateTime(
+) = platformDateTimeFormat(
     date = this,
     format = dateTimeFormat(base = null, block = block),
     locale = locale
@@ -85,7 +85,7 @@ fun LocalDateTime.formatRelative(
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     style: RelativeUnitStyle = RelativeUnitStyle.FULL,
     locale: AppLocale = getCurrentLocale()
-): String = formatRelativeTime(
+): String = platformRelativeTimeFormat(
     target = this.toInstant(timeZone),
     now = now.toInstant(timeZone),
     style = style,
@@ -111,15 +111,25 @@ fun LocalDateTime.formatRelative(
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted interval string.
  */
-fun LocalDateTime.formatInterval(
+fun LocalDateTime.intervalFormat(
     to: LocalDateTime,
     format: DateTimeFormat,
-    locale: AppLocale = getCurrentLocale()
-) = formatInterval(
-    from = this,
-    to = to,
+    locale: AppLocale = getCurrentLocale(),
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    onSameDate: SameDayCombiner = defaultSameDayCombiner(),
+    onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner()
+) = intervalFormat(
+    from = this.toInstant(timeZone),
+    to = to.toInstant(timeZone),
     format = format,
-    locale = locale
+    locale = locale,
+    timeZone = timeZone,
+    onSameDate = onSameDate,
+    onSameMonth = onSameMonth,
+    onSameYear = onSameYear,
+    onDifferentDate = onDifferentDate,
 )
 
 /**
@@ -143,13 +153,23 @@ fun LocalDateTime.formatInterval(
  * @param block The DSL block for configuring the [DateTimeFormat].
  * @return The formatted interval string.
  */
-fun LocalDateTime.formatInterval(
+fun LocalDateTime.intervalFormat(
     to: LocalDateTime,
     locale: AppLocale = getCurrentLocale(),
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    onSameDate: SameDayCombiner = defaultSameDayCombiner(),
+    onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
     block: DateTimeFormatBuilder.() -> Unit
-) = formatInterval(
-    from = this,
-    to = to,
+) = intervalFormat(
+    from = this.toInstant(timeZone),
+    to = to.toInstant(timeZone),
     format = dateTimeFormat(base = null, block = block),
-    locale = locale
+    locale = locale,
+    timeZone = timeZone,
+    onSameDate = onSameDate,
+    onSameMonth = onSameMonth,
+    onSameYear = onSameYear,
+    onDifferentDate = onDifferentDate,
 )

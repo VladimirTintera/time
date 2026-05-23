@@ -5,7 +5,7 @@ import platform.Foundation.*
 import kotlin.time.Duration
 
 @OptIn(UnsafeNumber::class)
-internal actual fun formatDuration(
+internal actual fun platformDurationFormat(
     duration: Duration,
     format: DurationFormat,
     locale: AppLocale

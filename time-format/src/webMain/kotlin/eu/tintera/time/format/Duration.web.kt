@@ -12,7 +12,7 @@ import kotlin.time.Duration
 import eu.tintera.time.format.DurationFormat as LibDurationFormat
 
 @OptIn(ExperimentalWasmJsInterop::class)
-internal actual fun formatDuration(
+internal actual fun platformDurationFormat(
     duration: Duration,
     format: LibDurationFormat,
     locale: AppLocale
