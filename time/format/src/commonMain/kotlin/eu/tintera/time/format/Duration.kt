@@ -50,11 +50,7 @@ private fun digitalFormat(
         format.day?.takeIf { days > 0 }?.also { dayStyle ->
             val formattedDays = duration.format(locale) {
                 style = dayStyle
-                includeDays = true
-                includeHours = false
-                includeMinutes = false
-                includeSeconds = false
-                includeMilliseconds = false
+                this.days = TimeUnitStyle.Required
             }
             add(formattedDays)
         }
@@ -77,3 +73,13 @@ internal expect fun platformDurationFormat(
     format: DurationFormat,
     locale: AppLocale
 ): String
+
+internal fun TimeUnitStyle?.ifAvailable(isAutoValid: () -> Boolean, action: () -> Unit) {
+    val isValid = when (this) {
+        TimeUnitStyle.Auto -> isAutoValid()
+        TimeUnitStyle.Required -> true
+        null -> false
+    }
+
+    if (isValid) action()
+}

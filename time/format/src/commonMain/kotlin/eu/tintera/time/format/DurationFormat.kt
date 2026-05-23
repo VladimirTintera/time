@@ -1,59 +1,65 @@
 package eu.tintera.time.format
 
+
+enum class TimeUnitStyle {
+    Auto,
+    Required
+}
+
 interface DurationFormat {
     val style: DurationFormatStyle
 
-    val includeDays: Boolean
-    val includeHours: Boolean
-    val includeMinutes: Boolean
-    val includeSeconds: Boolean
-    val includeMilliseconds: Boolean
+    val days: TimeUnitStyle?
+    val hours: TimeUnitStyle?
+    val minutes: TimeUnitStyle?
+    val seconds: TimeUnitStyle?
+    val fractionalSeconds: TimeUnitStyle?
 }
 
 internal data class DurationFormatImpl(
     override val style: DurationFormatStyle,
-    override val includeDays: Boolean,
-    override val includeHours: Boolean,
-    override val includeMinutes: Boolean,
-    override val includeSeconds: Boolean,
-    override val includeMilliseconds: Boolean
+    override val days: TimeUnitStyle?,
+    override val hours: TimeUnitStyle?,
+    override val minutes: TimeUnitStyle?,
+    override val seconds: TimeUnitStyle?,
+    override val fractionalSeconds: TimeUnitStyle?
 ) : DurationFormat
 
 @FormatDslMarker
 class DurationFormatBuilder {
     var style: DurationFormatStyle? = null
 
-    var includeDays: Boolean = false
-    var includeHours: Boolean = false
-    var includeMinutes: Boolean = false
-    var includeSeconds: Boolean = false
-    var includeMilliseconds: Boolean = false
+    var days: TimeUnitStyle? = null
+    var hours: TimeUnitStyle? = null
+    var minutes: TimeUnitStyle? = null
+    var seconds: TimeUnitStyle? = null
+    var fractionalSeconds: TimeUnitStyle? = null
 
     fun full() {
         style = DurationFormatStyle.FULL
-        includeDays = true
-        includeHours = true
-        includeMinutes = true
-        includeSeconds = false
-        includeMilliseconds = false
+        days = TimeUnitStyle.Auto
+        hours = TimeUnitStyle.Auto
+        minutes = TimeUnitStyle.Auto
+        seconds = null
+        fractionalSeconds = null
     }
 
     fun short() {
         style = DurationFormatStyle.SHORT
-        includeDays = true
-        includeHours = true
-        includeMinutes = true
-        includeSeconds = false
-        includeMilliseconds = false
+        days = TimeUnitStyle.Auto
+        hours = TimeUnitStyle.Auto
+        minutes = TimeUnitStyle.Auto
+        seconds = null
+        fractionalSeconds = null
     }
 
     fun build(): DurationFormat = DurationFormatImpl(
         style = style ?: DurationFormatStyle.FULL,
-        includeDays = includeDays,
-        includeHours = includeHours,
-        includeMinutes = includeMinutes,
-        includeSeconds = includeSeconds,
-        includeMilliseconds = includeMilliseconds
+        days = days,
+        hours = hours,
+        minutes = minutes,
+        seconds = seconds,
+        fractionalSeconds = fractionalSeconds
     )
 }
 

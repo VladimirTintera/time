@@ -31,11 +31,7 @@ internal actual fun platformDateTimeFormat(
     }
     val nsDate = utcCalendar?.dateFromComponents(components) ?: NSDate()
 
-    val nsTemplate = NSDateFormatter.dateFormatFromTemplate(
-        tmplate = format.toDateTimeCldrSkeleton(),
-        options = 0u,
-        locale = locale
-    )
+    val nsTemplate = format.toDateTimeCldrSkeleton().toDateTimeTemplate(locale)
 
     val formatter = NSDateFormatter().apply {
         this.locale = locale

@@ -43,6 +43,7 @@ fun IntervalInput.format() = platformIntervalFormat(
     to = to,
     format = format,
     locale = locale,
+    timeZone = timeZone
 )
 
 fun intervalFormat(
@@ -113,5 +114,6 @@ internal expect fun platformIntervalFormat(
     from: Instant,
     to: Instant,
     format: DateTimeFormat,
-    locale: AppLocale
+    locale: AppLocale,
+    timeZone: TimeZone
 ): String

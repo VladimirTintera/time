@@ -12,14 +12,17 @@ internal actual fun platformDurationFormat(
     locale: AppLocale
 ): String {
 
-    val measures = mutableListOf<Measure>()
+    val measures = buildList {
 
-    duration.toComponents { days, hours, minutes, seconds, millis ->
-        if (format.includeDays && days > 0) measures.add(Measure(days, MeasureUnit.DAY))
-        if (format.includeHours && hours > 0) measures.add(Measure(hours, MeasureUnit.HOUR))
-        if (format.includeMinutes && minutes > 0) measures.add(Measure(minutes, MeasureUnit.MINUTE))
-        if (format.includeSeconds && seconds > 0) measures.add(Measure(seconds, MeasureUnit.SECOND))
-        if (format.includeMilliseconds && millis > 0) measures.add(Measure(millis, MeasureUnit.MILLISECOND))
+        duration.toComponents { days, hours, minutes, seconds, millis ->
+            format.days.ifAvailable({ days > 0 }) {
+                add(Measure(days, MeasureUnit.DAY))
+            }
+            format.hours.ifAvailable({ hours > 0 }) { add(Measure(hours, MeasureUnit.HOUR)) }
+            format.minutes.ifAvailable({ minutes > 0 }) { add(Measure(minutes, MeasureUnit.MINUTE)) }
+            format.seconds.ifAvailable({ seconds > 0 }) { add(Measure(seconds, MeasureUnit.SECOND)) }
+            format.fractionalSeconds.ifAvailable({ millis > 0 }) { add(Measure(millis, MeasureUnit.MILLISECOND)) }
+        }
     }
 
     val androidWidth = when (format.style) {
