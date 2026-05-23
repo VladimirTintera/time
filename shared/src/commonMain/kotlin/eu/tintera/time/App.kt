@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.tintera.locale.languageCode
+import eu.tintera.locale.localeForLangCode
 import eu.tintera.time.format.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted

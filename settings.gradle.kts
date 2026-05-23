@@ -1,4 +1,4 @@
-rootProject.name = "TimeLib"
+rootProject.name = "Ecosystem"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
@@ -36,4 +36,5 @@ include(":androidApp")
 include(":desktopApp")
 include(":shared")
 include(":webApp")
-include(":time-format")
+include(":locale")
+include(":time:format")
