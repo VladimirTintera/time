@@ -1,21 +1,24 @@
 package eu.tintera.time.format
 
-interface DatePeriodFormat {
-    val style: PeriodFormatStyle?
+interface DatePeriodFormat : CalendarComponents {
+    val style: FormatStyle
 }
 
 internal data class DatePeriodFormatImpl(
-    override val style: PeriodFormatStyle?
-) : DatePeriodFormat
+    override val style: FormatStyle,
+    private val calendar: CalendarComponents
+) : DatePeriodFormat, CalendarComponents by calendar
 
-class DatePeriodFormatBuilder {
-    var style: PeriodFormatStyle? = null
+@FormatDslMarker
+class DatePeriodFormatBuilder : CalendarComponentsBuilder() {
+    private var width: FormatStyle = FormatStyle.Full
 
-    fun build(): DatePeriodFormat = DatePeriodFormatImpl(
-        style = style
+    override fun build(): DatePeriodFormat = DatePeriodFormatImpl(
+        style = width,
+        calendar = super.build()
     )
 }
 
-fun periodFormat(
+fun DatePeriodFormat(
     block: DatePeriodFormatBuilder.() -> Unit
 ): DatePeriodFormat = DatePeriodFormatBuilder().apply(block).build()

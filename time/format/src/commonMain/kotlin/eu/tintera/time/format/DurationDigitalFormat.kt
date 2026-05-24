@@ -1,7 +1,7 @@
 package eu.tintera.time.format
 
 interface DurationDigitalFormat {
-    val day: DurationFormatStyle?
+    val day: FormatStyle?
     val hour: HourFormat.Digital24h?
     val minute: MinuteFormat?
     val second: SecondFormat?
@@ -10,7 +10,7 @@ interface DurationDigitalFormat {
 }
 
 internal class DurationDigitalFormatImpl(
-    override val day: DurationFormatStyle?,
+    override val day: FormatStyle?,
     override val hour: HourFormat.Digital24h?,
     override val minute: MinuteFormat?,
     override val second: SecondFormat?,
@@ -20,7 +20,7 @@ internal class DurationDigitalFormatImpl(
 
 @FormatDslMarker
 class DurationDigitalFormatBuilder {
-    var day: DurationFormatStyle? = null
+    var day: FormatStyle? = null
     var hour: HourFormat.Digital24h? = null
     var minute: MinuteFormat? = null
     var second: SecondFormat? = null

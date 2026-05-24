@@ -161,7 +161,7 @@ class TimeFormatBuilder {
  * @param block The configuration block for the [TimeFormatBuilder].
  * @return The newly created [TimeFormat].
  */
-fun timeFormat(
+fun TimeFormat(
     base: TimeFormat? = null,
     block: TimeFormatBuilder.() -> Unit
 ): TimeFormat {

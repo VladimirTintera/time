@@ -15,9 +15,9 @@ internal actual fun platformDurationFormat(
     val formatter = NSMeasurementFormatter().apply {
         this.locale = locale
         unitStyle = when (format.style) {
-            DurationFormatStyle.FULL -> NSFormattingUnitStyleLong
-            DurationFormatStyle.SHORT -> NSFormattingUnitStyleMedium
-            DurationFormatStyle.NARROW -> NSFormattingUnitStyleShort
+            FormatStyle.Full -> NSFormattingUnitStyleLong
+            FormatStyle.Short -> NSFormattingUnitStyleMedium
+            FormatStyle.Narrow -> NSFormattingUnitStyleShort
         }
         // Vypneme automatické převody (nechceme, aby z 60 minut udělal 1 hodinu, pokud hodiny nechceme)
         unitOptions = NSMeasurementFormatterUnitOptionsProvidedUnit
@@ -30,9 +30,9 @@ internal actual fun platformDurationFormat(
             format.days.ifAvailable({days > 0}) {
                 val dayFormatter = NSDateComponentsFormatter().apply {
                     unitsStyle = when (format.style) {
-                        DurationFormatStyle.FULL -> NSDateComponentsFormatterUnitsStyleFull
-                        DurationFormatStyle.SHORT -> NSDateComponentsFormatterUnitsStyleShort
-                        DurationFormatStyle.NARROW -> NSDateComponentsFormatterUnitsStyleAbbreviated
+                        FormatStyle.Full -> NSDateComponentsFormatterUnitsStyleFull
+                        FormatStyle.Short -> NSDateComponentsFormatterUnitsStyleShort
+                        FormatStyle.Narrow -> NSDateComponentsFormatterUnitsStyleAbbreviated
                     }
                     allowedUnits = NSCalendarUnitDay
                     calendar = (NSCalendar.currentCalendar.copy() as? NSCalendar)?.apply {

@@ -19,7 +19,7 @@ fun Duration.format(
     block: DurationFormatBuilder.() -> Unit
 ) = platformDurationFormat(
     duration = this,
-    format = durationFormat(block),
+    format = DurationFormat(block),
     locale = locale
 )
 
@@ -49,8 +49,8 @@ private fun digitalFormat(
     buildList {
         format.day?.takeIf { days > 0 }?.also { dayStyle ->
             val formattedDays = duration.format(locale) {
-                style = dayStyle
-                this.days = TimeUnitStyle.Required
+                width = dayStyle
+                this.days = UnitVisibility.Required
             }
             add(formattedDays)
         }
@@ -74,10 +74,10 @@ internal expect fun platformDurationFormat(
     locale: AppLocale
 ): String
 
-internal fun TimeUnitStyle?.ifAvailable(isAutoValid: () -> Boolean, action: () -> Unit) {
+internal fun UnitVisibility?.ifAvailable(isAutoValid: () -> Boolean, action: () -> Unit) {
     val isValid = when (this) {
-        TimeUnitStyle.Auto -> isAutoValid()
-        TimeUnitStyle.Required -> true
+        UnitVisibility.Auto -> isAutoValid()
+        UnitVisibility.Required -> true
         null -> false
     }
 

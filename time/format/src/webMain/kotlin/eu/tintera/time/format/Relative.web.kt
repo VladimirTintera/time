@@ -2,7 +2,6 @@ package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
 import js.intl.*
-import web.navigator.navigator
 import kotlin.js.toJsString
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
@@ -12,7 +11,7 @@ import kotlin.time.Instant
 internal actual fun platformRelativeTimeFormat(
     target: Instant,
     now: Instant,
-    style: RelativeUnitStyle,
+    style: FormatStyle,
     locale: AppLocale
 ): String {
     val diff = target - now
@@ -33,9 +32,9 @@ internal actual fun platformRelativeTimeFormat(
         options = jsObject {
             numeric = RelativeTimeFormatNumeric.auto
             this.style = when (style) {
-                RelativeUnitStyle.FULL -> RelativeTimeFormatStyle.long
-                RelativeUnitStyle.SHORT -> RelativeTimeFormatStyle.short
-                RelativeUnitStyle.NARROW -> RelativeTimeFormatStyle.narrow
+                FormatStyle.Full -> RelativeTimeFormatStyle.long
+                FormatStyle.Short -> RelativeTimeFormatStyle.short
+                FormatStyle.Narrow -> RelativeTimeFormatStyle.narrow
             }
         }
     ).format(value.toDouble(), unit)

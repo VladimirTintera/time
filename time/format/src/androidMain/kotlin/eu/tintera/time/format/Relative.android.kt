@@ -11,14 +11,14 @@ import kotlin.time.Instant
 internal actual fun platformRelativeTimeFormat(
     target: Instant,
     now: Instant,
-    style: RelativeUnitStyle,
+    style: FormatStyle,
     locale: AppLocale
 ): String {
 
     val icuStyle = when (style) {
-        RelativeUnitStyle.FULL -> RelativeDateTimeFormatter.Style.LONG
-        RelativeUnitStyle.SHORT -> RelativeDateTimeFormatter.Style.SHORT
-        RelativeUnitStyle.NARROW -> RelativeDateTimeFormatter.Style.NARROW
+        FormatStyle.Full -> RelativeDateTimeFormatter.Style.LONG
+        FormatStyle.Short -> RelativeDateTimeFormatter.Style.SHORT
+        FormatStyle.Narrow -> RelativeDateTimeFormatter.Style.NARROW
     }
 
     val formatter = RelativeDateTimeFormatter.getInstance(locale, null, icuStyle, DisplayContext.CAPITALIZATION_NONE)

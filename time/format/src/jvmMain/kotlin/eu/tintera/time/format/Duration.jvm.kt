@@ -26,9 +26,9 @@ internal actual fun platformDurationFormat(
     }
 
     val androidWidth = when (format.style) {
-        DurationFormatStyle.FULL -> MeasureFormat.FormatWidth.WIDE
-        DurationFormatStyle.SHORT -> MeasureFormat.FormatWidth.SHORT
-        DurationFormatStyle.NARROW -> MeasureFormat.FormatWidth.NARROW
+        FormatStyle.Full -> MeasureFormat.FormatWidth.WIDE
+        FormatStyle.Short -> MeasureFormat.FormatWidth.SHORT
+        FormatStyle.Narrow -> MeasureFormat.FormatWidth.NARROW
     }
 
     val formatter = MeasureFormat.getInstance(locale, androidWidth)

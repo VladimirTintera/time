@@ -11,7 +11,7 @@ import kotlin.time.Instant
 internal actual fun platformRelativeTimeFormat(
     target: Instant,
     now: Instant,
-    style: RelativeUnitStyle,
+    style: FormatStyle,
     locale: AppLocale
 ): String {
 
@@ -20,9 +20,9 @@ internal actual fun platformRelativeTimeFormat(
 
         // 1. Nastavení délky slov (Full, Short, Narrow)
         unitsStyle = when (style) {
-            RelativeUnitStyle.FULL -> NSRelativeDateTimeFormatterUnitsStyleFull
-            RelativeUnitStyle.SHORT -> NSRelativeDateTimeFormatterUnitsStyleShort
-            RelativeUnitStyle.NARROW -> NSRelativeDateTimeFormatterUnitsStyleAbbreviated // iOS používá název Abbreviated
+            FormatStyle.Full -> NSRelativeDateTimeFormatterUnitsStyleFull
+            FormatStyle.Short -> NSRelativeDateTimeFormatterUnitsStyleShort
+            FormatStyle.Narrow -> NSRelativeDateTimeFormatterUnitsStyleAbbreviated // iOS používá název Abbreviated
         }
 
         // 2. Nastavení magických slov jako "včera" / "dnes"

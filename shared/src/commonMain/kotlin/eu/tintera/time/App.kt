@@ -114,7 +114,7 @@ fun App() {
                 )
 
                 Text(
-                    (time - 1000.days).formatRelative(style = RelativeUnitStyle.SHORT)
+                    (time - 1000.days).formatRelative(style = FormatStyle.Short)
                 )
 
                 Text(
@@ -122,7 +122,7 @@ fun App() {
                 )
 
                 Text(
-                    (time + 5.minutes).formatRelative(style = RelativeUnitStyle.SHORT)
+                    (time + 5.minutes).formatRelative(style = FormatStyle.Short)
                 )
 
                 Text(
@@ -150,7 +150,7 @@ fun App() {
                     (10.days + 5.hours + 10.minutes).formatDigital(
                         locale = localeForLangCode("cs")
                     ) {
-                        day = DurationFormatStyle.FULL
+                        day = FormatStyle.Full
                         hour = HourFormat.Digital24h.Padded
                         minute = MinuteFormat.Padded
                         second = SecondFormat.Padded

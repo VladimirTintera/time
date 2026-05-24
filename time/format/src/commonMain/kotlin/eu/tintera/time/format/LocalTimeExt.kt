@@ -66,5 +66,5 @@ fun LocalTime.format(
     block: TimeFormatBuilder.() -> Unit
 ) = format(
     locale = locale,
-    format = timeFormat(block = block)
+    format = TimeFormat(block = block)
 )

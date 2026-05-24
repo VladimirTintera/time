@@ -22,9 +22,9 @@ internal actual fun platformDurationFormat(
         locales = locale.toJsString(),
         options = jsObject {
             style = when (format.style) {
-                eu.tintera.time.format.DurationFormatStyle.FULL -> DurationFormatStyle.long
-                eu.tintera.time.format.DurationFormatStyle.SHORT -> DurationFormatStyle.short
-                eu.tintera.time.format.DurationFormatStyle.NARROW -> DurationFormatStyle.narrow
+                eu.tintera.time.format.FormatStyle.Full -> DurationFormatStyle.long
+                eu.tintera.time.format.FormatStyle.Short -> DurationFormatStyle.short
+                eu.tintera.time.format.FormatStyle.Narrow -> DurationFormatStyle.narrow
             }
         }
     )

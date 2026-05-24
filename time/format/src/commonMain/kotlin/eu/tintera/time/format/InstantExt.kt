@@ -87,7 +87,7 @@ fun Instant.format(
  */
 fun Instant.formatRelative(
     now: Instant = Clock.System.now(),
-    style: RelativeUnitStyle = RelativeUnitStyle.FULL,
+    style: FormatStyle = FormatStyle.Full,
     locale: AppLocale = getCurrentLocale()
 ): String = platformRelativeTimeFormat(
     target = this,

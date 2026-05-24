@@ -7,7 +7,7 @@ import kotlin.time.Instant
 internal actual fun platformRelativeTimeFormat(
     target: Instant,
     now: Instant,
-    style: RelativeUnitStyle,
+    style: FormatStyle,
     locale: AppLocale
 ): String {
     val p = org.ocpsoft.prettytime.PrettyTime(locale)

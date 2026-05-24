@@ -1,68 +1,52 @@
 package eu.tintera.time.format
 
 
-enum class TimeUnitStyle {
-    Auto,
-    Required
-}
-
-interface DurationFormat {
-    val style: DurationFormatStyle
-
-    val days: TimeUnitStyle?
-    val hours: TimeUnitStyle?
-    val minutes: TimeUnitStyle?
-    val seconds: TimeUnitStyle?
-    val fractionalSeconds: TimeUnitStyle?
+interface DurationFormat : ClockComponents {
+    val style: FormatStyle
+    val days: UnitVisibility?
+    val fractionalSeconds: UnitVisibility?
 }
 
 internal data class DurationFormatImpl(
-    override val style: DurationFormatStyle,
-    override val days: TimeUnitStyle?,
-    override val hours: TimeUnitStyle?,
-    override val minutes: TimeUnitStyle?,
-    override val seconds: TimeUnitStyle?,
-    override val fractionalSeconds: TimeUnitStyle?
-) : DurationFormat
+    override val style: FormatStyle,
+    private val clock: ClockComponents,
+    override val days: UnitVisibility?,
+    override val fractionalSeconds: UnitVisibility?
+) : DurationFormat, ClockComponents by clock
 
 @FormatDslMarker
-class DurationFormatBuilder {
-    var style: DurationFormatStyle? = null
+class DurationFormatBuilder : ClockComponentsBuilder() {
 
-    var days: TimeUnitStyle? = null
-    var hours: TimeUnitStyle? = null
-    var minutes: TimeUnitStyle? = null
-    var seconds: TimeUnitStyle? = null
-    var fractionalSeconds: TimeUnitStyle? = null
+    var width: FormatStyle = FormatStyle.Full
+    var days: UnitVisibility? = null
+    var fractionalSeconds: UnitVisibility? = null
 
     fun full() {
-        style = DurationFormatStyle.FULL
-        days = TimeUnitStyle.Auto
-        hours = TimeUnitStyle.Auto
-        minutes = TimeUnitStyle.Auto
+        width = FormatStyle.Full
+        days = UnitVisibility.Auto
+        hours = UnitVisibility.Auto
+        minutes = UnitVisibility.Auto
         seconds = null
         fractionalSeconds = null
     }
 
     fun short() {
-        style = DurationFormatStyle.SHORT
-        days = TimeUnitStyle.Auto
-        hours = TimeUnitStyle.Auto
-        minutes = TimeUnitStyle.Auto
+        width = FormatStyle.Short
+        days = UnitVisibility.Auto
+        hours = UnitVisibility.Auto
+        minutes = UnitVisibility.Auto
         seconds = null
         fractionalSeconds = null
     }
 
-    fun build(): DurationFormat = DurationFormatImpl(
-        style = style ?: DurationFormatStyle.FULL,
+    override fun build(): DurationFormat = DurationFormatImpl(
+        style = width,
+        clock = super.build(),
         days = days,
-        hours = hours,
-        minutes = minutes,
-        seconds = seconds,
         fractionalSeconds = fractionalSeconds
     )
 }
 
-fun durationFormat(
+fun DurationFormat(
     block: DurationFormatBuilder.() -> Unit
 ) = DurationFormatBuilder().apply(block).build()
