@@ -14,3 +14,11 @@ fun DateTimePeriod.format(
     locale = locale,
     style = format.style
 )
+
+fun DateTimePeriod.format(
+    locale: AppLocale = getCurrentLocale(),
+    block: DateTimePeriodFormatBuilder.() -> Unit
+) = format(
+    format = DateTimePeriodFormat(block),
+    locale = locale,
+)

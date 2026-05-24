@@ -220,10 +220,25 @@ fun App() {
                 )
 
                 Text(
-                    text = DatePeriod(0, 3, 8).format {
+                    text = DatePeriod(0, 3, 8).formatCalendar {
                         years = UnitVisibility.Auto
                         months = UnitVisibility.Required
                         days = UnitVisibility.Required
+                    }
+                )
+
+                Text(
+                    text = DateTimePeriod(0, 3, 8).format {
+                        calendar {
+                            years = UnitVisibility.Auto
+                            months = UnitVisibility.Required
+                            days = UnitVisibility.Required
+                        }
+                        clock {
+                            hours = UnitVisibility.Auto
+                            minutes = UnitVisibility.Required
+                            seconds = UnitVisibility.Auto
+                        }
                     }
                 )
             }

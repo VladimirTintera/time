@@ -17,11 +17,11 @@ class DateTimePeriodFormatBuilder {
     private var calendar: CalendarComponents? = null
     private var clock: ClockComponents? = null
 
-    fun date(block: CalendarComponentsBuilder.() -> Unit) {
+    fun calendar(block: CalendarComponentsBuilder.() -> Unit) {
         calendar = CalendarComponents(block)
     }
 
-    fun time(block: ClockComponentsBuilder.() -> Unit) {
+    fun clock(block: ClockComponentsBuilder.() -> Unit) {
         clock = ClockComponents(block)
     }
 

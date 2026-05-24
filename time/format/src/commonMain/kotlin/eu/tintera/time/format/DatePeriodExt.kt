@@ -24,7 +24,7 @@ fun DatePeriod.format(
     locale = locale
 )
 
-fun DatePeriod.format(
+fun DatePeriod.formatCalendar(
     locale: AppLocale = getCurrentLocale(),
     block: DatePeriodFormatBuilder.() -> Unit
 ) = format(
