@@ -27,7 +27,7 @@ internal actual fun platformDurationFormat(
         duration.toComponents { days, hours, minutes, seconds, nanoseconds ->
             val millis = nanoseconds / 1_000_000
 
-            format.days.ifAvailable({days > 0}) {
+            format.days.ifAvailable({ days > 0 }) {
                 val dayFormatter = NSDateComponentsFormatter().apply {
                     unitsStyle = when (format.style) {
                         FormatStyle.Full -> NSDateComponentsFormatterUnitsStyleFull

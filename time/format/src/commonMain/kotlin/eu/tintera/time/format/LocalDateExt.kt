@@ -37,7 +37,7 @@ fun LocalDate.format(
         hour = 0, minute = 0, second = 0, nanosecond = 0
     ),
     locale = locale,
-    format = dateTimeFormat {
+    format = DateTimeFormat {
         date { from(format) }
     }
 )
@@ -175,7 +175,7 @@ fun LocalDate.intervalFormat(
         day = to.day,
         hour = 0, minute = 0, second = 0, nanosecond = 0
     ).toInstant(timeZone),
-    format = dateTimeFormat {
+    format = DateTimeFormat {
         date {
             from(format)
         }
@@ -221,7 +221,7 @@ fun LocalDate.intervalFormat(
     block: DateTimeFormatBuilder.() -> Unit
 ) = intervalFormat(
     to = to,
-    format = dateTimeFormat(
+    format = DateTimeFormat(
         block = block
     ),
     locale = locale,

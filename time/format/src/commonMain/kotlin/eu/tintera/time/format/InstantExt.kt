@@ -64,7 +64,7 @@ fun Instant.format(
 ) = platformDateTimeFormat(
     date = toLocalDateTime(timeZone),
     locale = locale,
-    format = dateTimeFormat(base = null, block = block)
+    format = DateTimeFormat(base = null, block = block)
 )
 
 /**
@@ -159,7 +159,7 @@ fun Instant.intervalFormat(
 ) = intervalFormat(
     from = this,
     to = to,
-    format = dateTimeFormat(base = null, block = block),
+    format = DateTimeFormat(base = null, block = block),
     locale = locale,
     timeZone = timeZone
 )

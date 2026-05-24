@@ -12,6 +12,6 @@ internal actual fun platformIntervalFormat(
     locale: AppLocale,
     timeZone: TimeZone
 ): String {
-    val formatter = js.intl.DateTimeFormat(locales = locale, options = format.dateTimeFormatOptions(timeZone.id))
+    val formatter = js.intl.DateTimeFormat(locales = locale, options = format.dateTimeFormatOptions(timeZone.toJsTimeZoneString()))
     return formatter.formatRange(Date(from.toEpochMilliseconds().toDouble()), Date(to.toEpochMilliseconds().toDouble()))
 }

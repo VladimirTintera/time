@@ -1,29 +1,34 @@
 package eu.tintera.time.format
 
 interface CalendarComponents {
-    val year: UnitVisibility?
-    val month: UnitVisibility?
-    val day: UnitVisibility?
+    val years: UnitVisibility?
+    val months: UnitVisibility?
+    val days: UnitVisibility?
 }
 
 internal data class CalendarComponentsImpl(
-    override val year: UnitVisibility? = null,
-    override val month: UnitVisibility? = null,
-    override val day: UnitVisibility? = null,
+    override val years: UnitVisibility? = null,
+    override val months: UnitVisibility? = null,
+    override val days: UnitVisibility? = null,
 ) : CalendarComponents
 
 @FormatDslMarker
 open class CalendarComponentsBuilder {
 
-    var style: FormatStyle? = null
-    var year: UnitVisibility? = null
-    var month: UnitVisibility? = null
-    var day: UnitVisibility? = null
+    var years: UnitVisibility? = null
+    var months: UnitVisibility? = null
+    var days: UnitVisibility? = null
+
+    fun from(components: CalendarComponents) {
+        years = components.years
+        months = components.months
+        days = components.days
+    }
 
     open fun build(): CalendarComponents = CalendarComponentsImpl(
-        year = year,
-        month = month,
-        day = day
+        years = years,
+        months = months,
+        days = days
     )
 }
 

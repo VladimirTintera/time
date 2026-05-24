@@ -9,7 +9,7 @@ internal fun <T : JsAny> jsObject(): T = js("({})")
 internal fun <T : JsAny> jsObject(block: T.() -> Unit): T = jsObject<T>().apply(block)
 
 internal fun DateTimeFormat.dateTimeFormatOptions(
-    timeZone: String?
+    timeZone: String
 ): DateTimeFormatOptions = jsObject {
     when (this@dateTimeFormatOptions.year) {
         YearFormat.FourDigits -> js.intl.YearFormat.numeric
@@ -70,7 +70,5 @@ internal fun DateTimeFormat.dateTimeFormatOptions(
         else -> null
     }?.also { hour12 = it }
 
-    timeZone?.also {
-        this.timeZone = it
-    }
+    this.timeZone = timeZone
 }

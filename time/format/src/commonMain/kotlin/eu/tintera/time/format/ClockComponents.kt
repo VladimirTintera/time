@@ -18,6 +18,12 @@ open class ClockComponentsBuilder {
     var minutes: UnitVisibility? = null
     var seconds: UnitVisibility? = null
 
+    fun from(clock: ClockComponents) {
+        hours = clock.hours
+        minutes = clock.minutes
+        seconds = clock.seconds
+    }
+
     open fun build(): ClockComponents = ClockComponentsImpl(
         hours = hours,
         minutes = minutes,

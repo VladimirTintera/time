@@ -95,7 +95,7 @@ class DateTimeFormatBuilder {
  * @param block The configuration block for the [DateTimeFormatBuilder].
  * @return The newly created [DateTimeFormat].
  */
-fun dateTimeFormat(
+fun DateTimeFormat(
     base: DateTimeFormat? = null,
     block: DateTimeFormatBuilder.() -> Unit = {}
 ): DateTimeFormat = DateTimeFormatBuilder().apply {

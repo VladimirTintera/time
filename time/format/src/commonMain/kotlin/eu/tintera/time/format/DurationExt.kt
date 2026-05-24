@@ -74,7 +74,7 @@ internal expect fun platformDurationFormat(
     locale: AppLocale
 ): String
 
-internal fun UnitVisibility?.ifAvailable(isAutoValid: () -> Boolean, action: () -> Unit) {
+internal  fun <T> UnitVisibility?.ifAvailable(isAutoValid: () -> Boolean, action: () -> T) {
     val isValid = when (this) {
         UnitVisibility.Auto -> isAutoValid()
         UnitVisibility.Required -> true

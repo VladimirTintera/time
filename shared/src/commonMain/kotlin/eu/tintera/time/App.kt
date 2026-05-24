@@ -218,6 +218,14 @@ fun App() {
                             }
                     }
                 )
+
+                Text(
+                    text = DatePeriod(0, 3, 8).format {
+                        years = UnitVisibility.Auto
+                        months = UnitVisibility.Required
+                        days = UnitVisibility.Required
+                    }
+                )
             }
         }
     }

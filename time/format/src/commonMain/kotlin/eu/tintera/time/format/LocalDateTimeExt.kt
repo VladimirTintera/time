@@ -58,7 +58,7 @@ fun LocalDateTime.format(
     block: DateTimeFormatBuilder.() -> Unit
 ) = platformDateTimeFormat(
     date = this,
-    format = dateTimeFormat(base = null, block = block),
+    format = DateTimeFormat(base = null, block = block),
     locale = locale
 )
 
@@ -167,7 +167,7 @@ fun LocalDateTime.intervalFormat(
 ) = intervalFormat(
     from = this.toInstant(timeZone),
     to = to.toInstant(timeZone),
-    format = dateTimeFormat(base = null, block = block),
+    format = DateTimeFormat(base = null, block = block),
     locale = locale,
     timeZone = timeZone,
     onSameDate = onSameDate,

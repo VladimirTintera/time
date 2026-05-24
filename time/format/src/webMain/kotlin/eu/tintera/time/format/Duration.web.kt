@@ -3,7 +3,6 @@ package eu.tintera.time.format
 import eu.tintera.locale.AppLocale
 import js.intl.*
 import js.intl.DurationFormat
-import js.intl.DurationFormatStyle
 import js.numbers.JsNumbers.toJsInt
 import js.objects.buildReadonlyRecord
 import kotlin.js.ExperimentalWasmJsInterop
@@ -22,9 +21,9 @@ internal actual fun platformDurationFormat(
         locales = locale.toJsString(),
         options = jsObject {
             style = when (format.style) {
-                eu.tintera.time.format.FormatStyle.Full -> DurationFormatStyle.long
-                eu.tintera.time.format.FormatStyle.Short -> DurationFormatStyle.short
-                eu.tintera.time.format.FormatStyle.Narrow -> DurationFormatStyle.narrow
+                FormatStyle.Full -> DurationFormatStyle.long
+                FormatStyle.Short -> DurationFormatStyle.short
+                FormatStyle.Narrow -> DurationFormatStyle.narrow
             }
         }
     )

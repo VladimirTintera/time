@@ -27,6 +27,12 @@ class DurationDigitalFormatBuilder {
     var fractionalSecond: FractionalSecondFormat? = null
     var separator: String = " "
 
+    fun stopwatch() {
+        hour = HourFormat.Digital24h.Padded
+        minute = MinuteFormat.Padded
+        second = SecondFormat.Padded
+    }
+
     fun build(): DurationDigitalFormat = DurationDigitalFormatImpl(
         day = day,
         hour = hour,
