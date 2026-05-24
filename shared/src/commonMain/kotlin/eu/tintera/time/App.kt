@@ -228,7 +228,8 @@ fun App() {
                 )
 
                 Text(
-                    text = DateTimePeriod(0, 3, 8).format {
+                    text = DateTimePeriod(0, 3, 8, hours = 10, minutes = 5).format {
+                        maxUnitsCount = null
                         calendar {
                             years = UnitVisibility.Auto
                             months = UnitVisibility.Required

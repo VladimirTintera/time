@@ -12,7 +12,8 @@ fun DateTimePeriod.format(
     clock = format,
     calendar = format,
     locale = locale,
-    style = format.style
+    style = format.style,
+    maxUnitsCount = format.maxUnitsCount
 )
 
 fun DateTimePeriod.format(

@@ -2,20 +2,24 @@ package eu.tintera.time.format
 
 interface DatePeriodFormat : CalendarComponents {
     val style: FormatStyle
+    val maxUnitsCount: Int?
 }
 
 internal data class DatePeriodFormatImpl(
     override val style: FormatStyle,
-    private val calendar: CalendarComponents
+    private val calendar: CalendarComponents,
+    override val maxUnitsCount: Int?
 ) : DatePeriodFormat, CalendarComponents by calendar
 
 @FormatDslMarker
 class DatePeriodFormatBuilder : CalendarComponentsBuilder() {
-    private var width: FormatStyle = FormatStyle.Full
+    private var style: FormatStyle = FormatStyle.Full
+    var maxUnitsCount: Int? = null
 
     override fun build(): DatePeriodFormat = DatePeriodFormatImpl(
-        style = width,
-        calendar = super.build()
+        style = style,
+        calendar = super.build(),
+        maxUnitsCount = maxUnitsCount
     )
 }
 

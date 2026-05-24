@@ -10,6 +10,7 @@ internal enum class MeasureUnit {
 internal fun platformPeriodFormat(
     period: DateTimePeriod,
     style: FormatStyle,
+    maxUnitsCount: Int?,
     calendar: CalendarComponents?,
     clock: ClockComponents?,
     locale: AppLocale
@@ -25,7 +26,9 @@ internal fun platformPeriodFormat(
 
     return platformPeriodFormat(
         style = style,
-        items = list,
+        items = maxUnitsCount?.let {
+            list.take(it)
+        } ?: list,
         locale = locale
     )
 }
