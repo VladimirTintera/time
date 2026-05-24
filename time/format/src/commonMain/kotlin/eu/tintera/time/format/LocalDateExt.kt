@@ -153,7 +153,7 @@ fun LocalDate.formatWeekDayName(
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted interval string.
  */
-fun LocalDate.intervalFormat(
+fun LocalDate.formatInterval(
     to: LocalDate,
     format: DateFormat,
     locale: AppLocale = getCurrentLocale(),
@@ -210,7 +210,7 @@ fun LocalDate.intervalFormat(
  * @param block The DSL block for configuring the [DateFormat].
  * @return The formatted interval string.
  */
-fun LocalDate.intervalFormat(
+fun LocalDate.formatInterval(
     to: LocalDate,
     locale: AppLocale = getCurrentLocale(),
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
@@ -219,7 +219,7 @@ fun LocalDate.intervalFormat(
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
     block: DateTimeFormatBuilder.() -> Unit
-) = intervalFormat(
+) = formatInterval(
     to = to,
     format = DateTimeFormat(
         block = block

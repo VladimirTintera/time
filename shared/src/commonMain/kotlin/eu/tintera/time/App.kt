@@ -126,7 +126,7 @@ fun App() {
                 )
 
                 Text(
-                    time.intervalFormat(
+                    time.formatInterval(
                         to = time - 5.hours
                     ) {
                         date {
@@ -165,7 +165,7 @@ fun App() {
                 Text(
                     time.toLocalDateTime(TimeZone.currentSystemDefault()).date.let { date ->
                         date.atTime(time.toLocalDateTime(timeZone = TimeZone.currentSystemDefault()).time)
-                            .intervalFormat(
+                            .formatInterval(
                                 to = date.minus(10, DateTimeUnit.DAY)
                                     .atTime(time.toLocalDateTime(timeZone = TimeZone.currentSystemDefault()).time),
                                 locale = localeForLangCode("cs"),
@@ -206,7 +206,7 @@ fun App() {
                 Text(
                     time.toLocalDateTime(TimeZone.currentSystemDefault()).date.let { date ->
                         date.atTime(time.toLocalDateTime(timeZone = TimeZone.currentSystemDefault()).time)
-                            .intervalFormat(
+                            .formatInterval(
                                 to = date.minus(10, DateTimeUnit.DAY)
                                     .atTime(time.toLocalDateTime(timeZone = TimeZone.currentSystemDefault()).time),
                                 locale = localeForLangCode("en")

@@ -116,7 +116,7 @@ fun Instant.formatRelative(
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted interval string.
  */
-fun Instant.intervalFormat(
+fun Instant.formatInterval(
     to: Instant,
     format: DateTimeFormat,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
@@ -151,7 +151,7 @@ fun Instant.intervalFormat(
  * @param block The DSL block for configuring the [DateTimeFormat].
  * @return The formatted interval string.
  */
-fun Instant.intervalFormat(
+fun Instant.formatInterval(
     to: Instant,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     locale: AppLocale = getCurrentLocale(),

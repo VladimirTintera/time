@@ -113,7 +113,7 @@ fun LocalDateTime.formatRelative(
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted interval string.
  */
-fun LocalDateTime.intervalFormat(
+fun LocalDateTime.formatInterval(
     to: LocalDateTime,
     format: DateTimeFormat,
     locale: AppLocale = getCurrentLocale(),
@@ -155,7 +155,7 @@ fun LocalDateTime.intervalFormat(
  * @param block The DSL block for configuring the [DateTimeFormat].
  * @return The formatted interval string.
  */
-fun LocalDateTime.intervalFormat(
+fun LocalDateTime.formatInterval(
     to: LocalDateTime,
     locale: AppLocale = getCurrentLocale(),
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
