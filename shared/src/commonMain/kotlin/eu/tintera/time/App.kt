@@ -110,19 +110,29 @@ fun App() {
                 Text(
                     (time - 5.hours).formatRelative(
                         locale = localeForLangCode("cs")
-                    )
+                    ) {
+
+                    }
                 )
 
                 Text(
-                    (time - 1000.days).formatRelative(style = FormatStyle.Short)
+                    "xxxx" + (time - 1000.days).formatRelative {
+                        style = FormatStyle.Full
+                        years(5)
+                        months(100)
+                    }
                 )
 
                 Text(
-                    (time + 5.minutes).formatRelative()
+                    (time + 5.minutes).formatRelative {
+
+                    }
                 )
 
                 Text(
-                    (time + 5.minutes).formatRelative(style = FormatStyle.Short)
+                    (time + 5.minutes).formatRelative {
+                        style = FormatStyle.Short
+                    }
                 )
 
                 Text(

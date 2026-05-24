@@ -4,16 +4,14 @@ import android.icu.text.DisplayContext
 import android.icu.text.RelativeDateTimeFormatter
 import eu.tintera.locale.AppLocale
 import kotlin.math.absoluteValue
-import kotlin.math.roundToInt
-import kotlin.time.DurationUnit
-import kotlin.time.Instant
 
 internal actual fun platformRelativeTimeFormat(
-    target: Instant,
-    now: Instant,
+    unit: MeasureUnit?,
+    value: Int?,
     style: FormatStyle,
     locale: AppLocale
 ): String {
+
 
     val icuStyle = when (style) {
         FormatStyle.Full -> RelativeDateTimeFormatter.Style.LONG
@@ -23,32 +21,20 @@ internal actual fun platformRelativeTimeFormat(
 
     val formatter = RelativeDateTimeFormatter.getInstance(locale, null, icuStyle, DisplayContext.CAPITALIZATION_NONE)
 
+    if (unit == null || value == null)
+        return formatter.format(RelativeDateTimeFormatter.Direction.THIS, RelativeDateTimeFormatter.AbsoluteUnit.NOW)
 
-    val diff = target - now
     val direction =
-        if (diff.isNegative()) RelativeDateTimeFormatter.Direction.LAST else RelativeDateTimeFormatter.Direction.NEXT
+        if (value < 0) RelativeDateTimeFormatter.Direction.LAST else RelativeDateTimeFormatter.Direction.NEXT
 
-    val days = diff.toDouble(DurationUnit.DAYS).absoluteValue.roundToInt()
-    val hours = diff.toDouble(DurationUnit.HOURS).absoluteValue.roundToInt()
-    val minutes = diff.toDouble(DurationUnit.MINUTES).absoluteValue.roundToInt()
-
-
-    return when {
-        days > 0 -> {
-            formatter.format(days.toDouble(), direction, RelativeDateTimeFormatter.RelativeUnit.DAYS)
+    return formatter.format(
+        value.toDouble().absoluteValue, direction, when (unit) {
+            MeasureUnit.YEARS -> RelativeDateTimeFormatter.RelativeUnit.YEARS
+            MeasureUnit.MONTHS -> RelativeDateTimeFormatter.RelativeUnit.MONTHS
+            MeasureUnit.DAYS -> RelativeDateTimeFormatter.RelativeUnit.DAYS
+            MeasureUnit.HOURS -> RelativeDateTimeFormatter.RelativeUnit.HOURS
+            MeasureUnit.MINUTES -> RelativeDateTimeFormatter.RelativeUnit.MINUTES
+            MeasureUnit.SECOND -> RelativeDateTimeFormatter.RelativeUnit.SECONDS
         }
-
-        hours > 0 -> {
-            formatter.format(hours.toDouble(), direction, RelativeDateTimeFormatter.RelativeUnit.HOURS)
-        }
-
-        minutes > 0 -> {
-            formatter.format(minutes.toDouble(), direction, RelativeDateTimeFormatter.RelativeUnit.MINUTES)
-        }
-
-        else -> {
-            // Pokud nemáme ani minuty, vypíšeme "teď" (Direction.NOW)
-            formatter.format(RelativeDateTimeFormatter.Direction.THIS, RelativeDateTimeFormatter.AbsoluteUnit.NOW)
-        }
-    }
+    )
 }

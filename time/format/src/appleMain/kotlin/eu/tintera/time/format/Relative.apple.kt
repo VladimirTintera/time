@@ -5,15 +5,27 @@ import eu.tintera.locale.AppLocale
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.UnsafeNumber
 import platform.Foundation.*
-import kotlin.time.Instant
 
 @OptIn(ExperimentalForeignApi::class, UnsafeNumber::class)
 internal actual fun platformRelativeTimeFormat(
-    target: Instant,
-    now: Instant,
+    unit: MeasureUnit?,
+    value: Int?,
     style: FormatStyle,
     locale: AppLocale
 ): String {
+
+    val components = NSDateComponents()
+
+    if (unit != null && value != null) {
+        when (unit) {
+            MeasureUnit.YEARS -> components.year = value.toLong()
+            MeasureUnit.MONTHS -> components.month = value.toLong()
+            MeasureUnit.DAYS -> components.day = value.toLong()
+            MeasureUnit.HOURS -> components.hour = value.toLong()
+            MeasureUnit.MINUTES -> components.minute = value.toLong()
+            MeasureUnit.SECOND -> components.second = value.toLong()
+        }
+    }
 
     val formatter = NSRelativeDateTimeFormatter().apply {
         this.locale = locale
@@ -31,8 +43,5 @@ internal actual fun platformRelativeTimeFormat(
         dateTimeStyle = NSRelativeDateTimeFormatterStyleNamed
     }
 
-    // Spočítáme rozdíl v sekundách (převod na Double pro NSTimeInterval)
-    val timeInterval = (target.toEpochMilliseconds() - now.toEpochMilliseconds()) / 1000.0
-
-    return formatter.localizedStringFromTimeInterval(timeInterval)
+    return formatter.localizedStringFromDateComponents(dateComponents = components)
 }

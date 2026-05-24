@@ -87,13 +87,27 @@ fun Instant.format(
  */
 fun Instant.formatRelative(
     now: Instant = Clock.System.now(),
-    style: FormatStyle = FormatStyle.Full,
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    format: RelativeDateTimeFormat,
     locale: AppLocale = getCurrentLocale()
 ): String = platformRelativeTimeFormat(
     target = this,
     now = now,
-    style = style,
-    locale = locale
+    format = format,
+    locale = locale,
+    timeZone = timeZone
+)
+
+fun Instant.formatRelative(
+    now: Instant = Clock.System.now(),
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    locale: AppLocale = getCurrentLocale(),
+    block: RealRelativeDateTimeFormatBuilder.() -> Unit
+) = formatRelative(
+    now = now,
+    timeZone = timeZone,
+    format = RelativeDateTimeFormat(block),
+    locale = locale,
 )
 
 /**

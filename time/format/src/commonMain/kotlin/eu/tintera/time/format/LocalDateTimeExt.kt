@@ -85,12 +85,26 @@ fun LocalDateTime.format(
 fun LocalDateTime.formatRelative(
     now: LocalDateTime,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    style: FormatStyle = FormatStyle.Full,
+    format: RelativeDateTimeFormat,
     locale: AppLocale = getCurrentLocale()
 ): String = platformRelativeTimeFormat(
     target = this.toInstant(timeZone),
     now = now.toInstant(timeZone),
-    style = style,
+    timeZone = timeZone,
+    format = format,
+    locale = locale
+)
+
+fun LocalDateTime.formatRelative(
+    now: LocalDateTime,
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    locale: AppLocale = getCurrentLocale(),
+    block: RealRelativeDateTimeFormatBuilder.() -> Unit
+): String = platformRelativeTimeFormat(
+    target = this.toInstant(timeZone),
+    now = now.toInstant(timeZone),
+    timeZone = timeZone,
+    format = RelativeDateTimeFormat(block),
     locale = locale
 )
 
