@@ -22,13 +22,6 @@ interface DateFormat {
 
 internal fun DateFormat.isDateFormatEmpty() = weekDay == null && day == null && month == null && year == null
 
-internal data class DateFormatImpl(
-    override val weekDay: WeekDayFormat? = null,
-    override val day: DayFormat? = null,
-    override val month: MonthFormat? = null,
-    override val year: YearFormat? = null
-) : DateFormat
-
 internal fun DateFormat.toDateCldrSkeleton() = buildString {
     weekDay?.let { append(it.pattern) }
     day?.let { append(it.pattern) }
@@ -44,18 +37,18 @@ internal fun DateFormat.toDateCldrSkeleton() = buildString {
  * for convenience.
  */
 @FormatDslMarker
-class DateFormatBuilder {
+class DateFormatBuilder internal constructor() : DateFormat {
     /** The format style for the day of the week, or null if omitted. */
-    var weekDay: WeekDayFormat? = null
+    override var weekDay: WeekDayFormat? = null
 
     /** The format style for the day of the month, or null if omitted. */
-    var day: DayFormat? = null
+    override var day: DayFormat? = null
 
     /** The format style for the month, or null if omitted. */
-    var month: MonthFormat? = null
+    override var month: MonthFormat? = null
 
     /** The format style for the year, or null if omitted. */
-    var year: YearFormat? = null
+    override var year: YearFormat? = null
 
     /**
      * Copies the configuration from an existing [DateFormat].
@@ -125,22 +118,8 @@ class DateFormatBuilder {
      * @return The configured [DateFormat].
      * @throws IllegalArgumentException if no date components have been configured.
      */
-    fun build(): DateFormat {
-        val format = DateFormatImpl(
-            weekDay = weekDay,
-            day = day,
-            month = month,
-            year = year
-        )
-
-        if (format.isDateFormatEmpty()) {
-            throw IllegalArgumentException(
-                "TimeFormat cannot be empty. You must configure at least one date component"
-            )
-        }
-
-        return format
-    }
+    //"TimeFormat cannot be empty. You must configure at least one date component"
+    fun build(): DateFormat = this
 }
 
 /**
@@ -149,19 +128,9 @@ class DateFormatBuilder {
  * This function provides a convenient way to construct a [DateFormat] instance
  * by applying a configuration block to a [DateFormatBuilder].
  *
- * @param base An optional base [DateFormat] to build upon.
  * @param block The configuration block for the [DateFormatBuilder].
  * @return The newly created [DateFormat].
  */
-fun dateFormat(
-    base: DateFormat? = null,
+fun DateFormat(
     block: DateFormatBuilder.() -> Unit
-): DateFormat {
-
-    val builder = DateFormatBuilder()
-    base?.also {
-        builder.from(it)
-    }
-
-    return builder.apply(block).build()
-}
+): DateFormat = DateFormatBuilder().apply(block).build()

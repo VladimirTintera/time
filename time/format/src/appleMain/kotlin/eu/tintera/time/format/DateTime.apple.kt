@@ -8,7 +8,7 @@ import kotlinx.datetime.number
 import platform.Foundation.*
 
 @OptIn(ExperimentalForeignApi::class, UnsafeNumber::class)
-internal actual fun platformDateTimeFormat(
+internal actual fun nativeDateTimeFormat(
     date: LocalDateTime,
     locale: AppLocale,
     format: DateTimeFormat

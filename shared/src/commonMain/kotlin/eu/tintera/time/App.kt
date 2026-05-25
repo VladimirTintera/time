@@ -168,10 +168,6 @@ fun App() {
                     }
                 )
 
-
-
-
-
                 Text(
                     time.toLocalDateTime(TimeZone.currentSystemDefault()).date.let { date ->
                         date.atTime(time.toLocalDateTime(timeZone = TimeZone.currentSystemDefault()).time)
@@ -250,6 +246,15 @@ fun App() {
                             minutes = UnitVisibility.Required
                             seconds = UnitVisibility.Auto
                         }
+                    }
+                )
+
+                Text(
+                    (time - 3.seconds).formatRelative {
+                        style = FormatStyle.Full
+                        years(5)
+                        months(100)
+                        seconds(10)
                     }
                 )
             }

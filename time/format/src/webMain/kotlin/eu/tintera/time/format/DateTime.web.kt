@@ -22,7 +22,7 @@ import eu.tintera.time.format.SecondFormat as LibSecondFormat
 import eu.tintera.time.format.YearFormat as LibYearFormat
 
 @OptIn(ExperimentalWasmJsInterop::class)
-internal actual fun platformDateTimeFormat(
+internal actual fun nativeDateTimeFormat(
     date: LocalDateTime,
     locale: AppLocale,
     format: DateTimeFormat

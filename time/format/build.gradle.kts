@@ -60,7 +60,6 @@ kotlin {
 
         jvmMain.dependencies {
             implementation(libs.icu4j)
-            implementation("org.ocpsoft.prettytime:prettytime:5.0.4.Final")
         }
     }
 }

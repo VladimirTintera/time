@@ -28,9 +28,9 @@ internal fun DateTimeFormat.toDateTimeCldrSkeleton(): String = buildString {
  * independently configuring its date and time components.
  */
 @FormatDslMarker
-class DateTimeFormatBuilder {
-    internal var dateFormat: DateFormat? = null
-    internal var timeFormat: TimeFormat? = null
+class DateTimeFormatBuilder internal constructor() {
+    internal var dateFormat: DateFormat = DateFormatBuilder()
+    internal var timeFormat: TimeFormat = TimeFormatBuilder()
 
     /**
      * Configures the date portion of the format using a DSL.
@@ -70,8 +70,8 @@ class DateTimeFormatBuilder {
      */
     fun build(): DateTimeFormat {
         val format = DateTimeFormatImpl(
-            dateFormat = dateFormat ?: DateFormatImpl(),
-            timeFormat = timeFormat ?: TimeFormatImpl()
+            dateFormat = dateFormat,
+            timeFormat = timeFormat
         )
 
         if (format.isDateTimeFormatEmpty()) {
@@ -91,14 +91,9 @@ class DateTimeFormatBuilder {
  * This function provides a convenient way to construct a [DateTimeFormat] instance
  * by applying a configuration block to a [DateTimeFormatBuilder].
  *
- * @param base An optional base [DateTimeFormat] to build upon.
  * @param block The configuration block for the [DateTimeFormatBuilder].
  * @return The newly created [DateTimeFormat].
  */
 fun DateTimeFormat(
-    base: DateTimeFormat? = null,
     block: DateTimeFormatBuilder.() -> Unit = {}
-): DateTimeFormat = DateTimeFormatBuilder().apply {
-    base?.also { from(it) }
-    block()
-}.build()
+): DateTimeFormat = DateTimeFormatBuilder().apply(block).build()

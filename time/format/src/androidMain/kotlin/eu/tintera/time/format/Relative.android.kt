@@ -5,7 +5,7 @@ import android.icu.text.RelativeDateTimeFormatter
 import eu.tintera.locale.AppLocale
 import kotlin.math.absoluteValue
 
-internal actual fun platformRelativeTimeFormat(
+internal actual fun nativeRelativeTimeFormat(
     unit: MeasureUnit?,
     value: Int?,
     style: FormatStyle,

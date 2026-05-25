@@ -25,14 +25,6 @@ interface TimeFormat {
 
 internal fun TimeFormat.isTimeFormatEmpty() = hour == null && minute == null && second == null
 
-internal data class TimeFormatImpl(
-    override val hour: HourFormat? = null,
-    override val minute: MinuteFormat? = null,
-    override val second: SecondFormat? = null,
-    override val fractionalSecond: FractionalSecondFormat? = null,
-    override val periodStyle: DayPeriodStyle? = null
-) : TimeFormat
-
 internal fun TimeFormat.toTimeCldrSkeleton(): String = buildString {
 
     when (periodStyle) {
@@ -74,21 +66,21 @@ internal fun TimeFormat.toTimeCldrSkeleton(): String = buildString {
  * for convenience.
  */
 @FormatDslMarker
-class TimeFormatBuilder {
+class TimeFormatBuilder internal constructor() : TimeFormat {
     /** The format style for the hour component, or null if omitted. */
-    var hour: HourFormat? = null
+    override var hour: HourFormat? = null
 
     /** The format style for the minute component, or null if omitted. */
-    var minute: MinuteFormat? = null
+    override var minute: MinuteFormat? = null
 
     /** The format style for the second component, or null if omitted. */
-    var second: SecondFormat? = null
+    override var second: SecondFormat? = null
 
     /** The format style for the fractional second component, or null if omitted. */
-    var fractionalSecond: FractionalSecondFormat? = null
+    override var fractionalSecond: FractionalSecondFormat? = null
 
     /** Indicates whether to include the AM/PM marker in the formatted output. */
-    var periodStyle: DayPeriodStyle? = null
+    override var periodStyle: DayPeriodStyle? = null
 
     /**
      * Builds and returns a [TimeFormat] instance.
@@ -96,23 +88,8 @@ class TimeFormatBuilder {
      * @return The configured [TimeFormat].
      * @throws IllegalArgumentException if no time components have been configured.
      */
-    fun build(): TimeFormat {
-        val format = TimeFormatImpl(
-            hour = hour,
-            minute = minute,
-            second = second,
-            fractionalSecond = fractionalSecond,
-            periodStyle = periodStyle
-        )
-
-        if (format.isTimeFormatEmpty()) {
-            throw IllegalArgumentException(
-                "TimeFormat cannot be empty. You must configure at least one time component "
-            )
-        }
-
-        return format
-    }
+    //"TimeFormat cannot be empty. You must configure at least one time component "
+    fun build(): TimeFormat = this
 
     /**
      * Copies the configuration from an existing [TimeFormat].
@@ -157,15 +134,9 @@ class TimeFormatBuilder {
  * This function provides a convenient way to construct a [TimeFormat] instance
  * by applying a configuration block to a [TimeFormatBuilder].
  *
- * @param base An optional base [TimeFormat] to build upon.
  * @param block The configuration block for the [TimeFormatBuilder].
  * @return The newly created [TimeFormat].
  */
 fun TimeFormat(
-    base: TimeFormat? = null,
     block: TimeFormatBuilder.() -> Unit
-): TimeFormat {
-    val builder = TimeFormatBuilder()
-    base?.also { builder.from(it) }
-    return builder.apply(block).build()
-}
+): TimeFormat = TimeFormatBuilder().apply(block).build()

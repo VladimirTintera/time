@@ -9,23 +9,14 @@ interface DurationDigitalFormat {
     val separator: String
 }
 
-internal class DurationDigitalFormatImpl(
-    override val day: FormatStyle?,
-    override val hour: HourFormat.Digital24h?,
-    override val minute: MinuteFormat?,
-    override val second: SecondFormat?,
-    override val fractionalSecond: FractionalSecondFormat?,
-    override val separator: String = " "
-) : DurationDigitalFormat
-
 @FormatDslMarker
-class DurationDigitalFormatBuilder {
-    var day: FormatStyle? = null
-    var hour: HourFormat.Digital24h? = null
-    var minute: MinuteFormat? = null
-    var second: SecondFormat? = null
-    var fractionalSecond: FractionalSecondFormat? = null
-    var separator: String = " "
+class DurationDigitalFormatBuilder internal constructor() : DurationDigitalFormat {
+    override var day: FormatStyle? = null
+    override var hour: HourFormat.Digital24h? = null
+    override var minute: MinuteFormat? = null
+    override var second: SecondFormat? = null
+    override var fractionalSecond: FractionalSecondFormat? = null
+    override var separator: String = " "
 
     fun stopwatch() {
         hour = HourFormat.Digital24h.Padded
@@ -33,11 +24,5 @@ class DurationDigitalFormatBuilder {
         second = SecondFormat.Padded
     }
 
-    fun build(): DurationDigitalFormat = DurationDigitalFormatImpl(
-        day = day,
-        hour = hour,
-        minute = minute,
-        second = second,
-        fractionalSecond = fractionalSecond
-    )
+    fun build(): DurationDigitalFormat = this
 }

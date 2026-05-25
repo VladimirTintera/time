@@ -7,7 +7,7 @@ import kotlinx.cinterop.UnsafeNumber
 import platform.Foundation.*
 
 @OptIn(ExperimentalForeignApi::class, UnsafeNumber::class)
-internal actual fun platformRelativeTimeFormat(
+internal actual fun nativeRelativeTimeFormat(
     unit: MeasureUnit?,
     value: Int?,
     style: FormatStyle,
@@ -29,17 +29,12 @@ internal actual fun platformRelativeTimeFormat(
 
     val formatter = NSRelativeDateTimeFormatter().apply {
         this.locale = locale
-
-        // 1. Nastavení délky slov (Full, Short, Narrow)
         unitsStyle = when (style) {
             FormatStyle.Full -> NSRelativeDateTimeFormatterUnitsStyleFull
             FormatStyle.Short -> NSRelativeDateTimeFormatterUnitsStyleShort
-            FormatStyle.Narrow -> NSRelativeDateTimeFormatterUnitsStyleAbbreviated // iOS používá název Abbreviated
+            FormatStyle.Narrow -> NSRelativeDateTimeFormatterUnitsStyleAbbreviated
         }
 
-        // 2. Nastavení magických slov jako "včera" / "dnes"
-        // Většinou chceme 'Named', aby to psalo "yesterday" místo "1 day ago".
-        // Pokud bys chtěl striktně jen čísla, dal bys NSRelativeDateTimeFormatterStyleNumeric.
         dateTimeStyle = NSRelativeDateTimeFormatterStyleNamed
     }
 

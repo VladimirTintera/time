@@ -8,63 +8,54 @@ interface RelativeDateTimeFormat {
     val days: UnitThreshold?
     val hours: UnitThreshold?
     val minutes: UnitThreshold?
-    val seconds: Boolean
+    val seconds: UnitThreshold?
 }
 
 interface UnitThreshold {
-    val lowerBound: Int
+    val min: Int
 }
 
-internal data class RelativeDateTimeFormatImpl(
-    override val style: FormatStyle,
-    override val years: UnitThreshold?,
-    override val months: UnitThreshold?,
-    override val days: UnitThreshold?,
-    override val hours: UnitThreshold?,
-    override val minutes: UnitThreshold?,
-    override val seconds: Boolean
-) : RelativeDateTimeFormat
+fun UnitThreshold(min: Int): UnitThreshold = UnitThresholdImpl(min = min)
 
 internal data class UnitThresholdImpl(
-    override val lowerBound: Int = 1
-
+    override val min: Int = 1
 ) : UnitThreshold
 
 @FormatDslMarker
-class RealRelativeDateTimeFormatBuilder internal constructor() {
-    var style: FormatStyle = FormatStyle.Full
-    private var years: UnitThreshold? = UnitThresholdImpl()
-    private var months: UnitThreshold? = UnitThresholdImpl()
-    private var days: UnitThreshold? = UnitThresholdImpl()
-    private var hours: UnitThreshold? = UnitThresholdImpl()
-    private var minutes: UnitThreshold? = UnitThresholdImpl()
-    var seconds: Boolean = false
+class RealRelativeDateTimeFormatBuilder internal constructor() : RelativeDateTimeFormat {
+    override var style: FormatStyle = FormatStyle.Full
+    override var years: UnitThreshold? = UnitThreshold(1)
+    override var months: UnitThreshold? = UnitThreshold(1)
+    override var days: UnitThreshold? = UnitThreshold(1)
+    override var hours: UnitThreshold? = UnitThreshold(1)
+    override var minutes: UnitThreshold? = UnitThreshold(1)
+    override var seconds: UnitThreshold? = null
 
-    fun years(lowerBound: Int = 1) {
-        years = UnitThresholdImpl(lowerBound)
-    }
-    fun months(lowerBound: Int = 1) {
-        months = UnitThresholdImpl(lowerBound)
-    }
-    fun days(lowerBound: Int = 1) {
-        days = UnitThresholdImpl(lowerBound)
-    }
-    fun hours(lowerBound: Int = 1) {
-        hours = UnitThresholdImpl(lowerBound)
-    }
-    fun minutes(lowerBound: Int = 1) {
-        minutes = UnitThresholdImpl(lowerBound)
+    fun years(min: Int? = 1) {
+        years = min?.let { UnitThresholdImpl(min) }
     }
 
-    fun build(): RelativeDateTimeFormat = RelativeDateTimeFormatImpl(
-        style = style,
-        years = years,
-        months = months,
-        days = days,
-        hours = hours,
-        minutes = minutes,
-        seconds = seconds
-    )
+    fun months(min: Int? = 1) {
+        months = min?.let { UnitThresholdImpl(min) }
+    }
+
+    fun days(min: Int? = 1) {
+        days = min?.let { UnitThresholdImpl(min) }
+    }
+
+    fun hours(min: Int? = 1) {
+        hours = min?.let { UnitThresholdImpl(min) }
+    }
+
+    fun minutes(min: Int? = 1) {
+        minutes = min?.let { UnitThresholdImpl(min) }
+    }
+
+    fun seconds(min: Int? = 1) {
+        seconds = min?.let { UnitThresholdImpl(min) }
+    }
+
+    fun build(): RelativeDateTimeFormat = this
 }
 
 fun RelativeDateTimeFormat(

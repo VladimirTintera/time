@@ -2,11 +2,7 @@ package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
 import eu.tintera.locale.getCurrentLocale
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.number
-import kotlinx.datetime.toInstant
+import kotlinx.datetime.*
 
 /**
  * Formats this [LocalDate] into a string representation using the specified format.
@@ -39,7 +35,9 @@ fun LocalDate.format(
     locale = locale,
     format = DateTimeFormat {
         date { from(format) }
-    }
+    },
+    dateFormat = format,
+    timeFormat = null
 )
 
 /**
@@ -67,7 +65,7 @@ fun LocalDate.format(
     locale: AppLocale = getCurrentLocale(),
     block: DateFormatBuilder.() -> Unit
 ) = format(
-    format = dateFormat(
+    format = DateFormat(
         block = block
     ),
     locale = locale
@@ -125,7 +123,7 @@ fun LocalDate.formatWeekDayName(
     format: WeekDayFormat = WeekDayFormat.FullName,
     locale: AppLocale = getCurrentLocale()
 ): String = format(
-    dateFormat {
+    DateFormat {
         day = null
         year = null
         month = null
