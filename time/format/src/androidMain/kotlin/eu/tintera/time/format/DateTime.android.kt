@@ -10,10 +10,12 @@ import java.time.format.DateTimeFormatter
 internal actual fun nativeDateTimeFormat(
     date: LocalDateTime,
     locale: AppLocale,
-    format: DateTimeFormat,
+    dateFormat: eu.tintera.time.format.DateFormat?,
+    timeFormat: TimeFormat?,
+    skeleton: String
 ): String {
     val currentLocale = locale.toLocale()
-    val pattern = DateFormat.getBestDateTimePattern(currentLocale, format.toDateTimeCldrSkeleton())
+    val pattern = DateFormat.getBestDateTimePattern(currentLocale, skeleton)
     val formatter = DateTimeFormatter.ofPattern(pattern, currentLocale)
     return date.toJavaLocalDateTime().format(formatter)
 }

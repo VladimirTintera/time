@@ -11,7 +11,9 @@ import platform.Foundation.*
 internal actual fun nativeDateTimeFormat(
     date: LocalDateTime,
     locale: AppLocale,
-    format: DateTimeFormat
+    dateFormat: DateFormat?,
+    timeFormat: TimeFormat?,
+    skeleton: String
 ): String {
 
     // 1. Vytvoříme surové komponenty
@@ -31,7 +33,7 @@ internal actual fun nativeDateTimeFormat(
     }
     val nsDate = utcCalendar?.dateFromComponents(components) ?: NSDate()
 
-    val nsTemplate = format.toDateTimeCldrSkeleton().toDateTimeTemplate(locale)
+    val nsTemplate = skeleton.toDateTimeTemplate(locale)
 
     val formatter = NSDateFormatter().apply {
         this.locale = locale

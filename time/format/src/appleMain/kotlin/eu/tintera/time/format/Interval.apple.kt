@@ -10,17 +10,19 @@ import platform.Foundation.NSDateIntervalFormatter
 import kotlin.time.Instant
 
 @OptIn(UnsafeNumber::class)
-internal actual fun platformIntervalFormat(
+internal actual fun nativeIntervalFormat(
     from: Instant,
     to: Instant,
-    format: DateTimeFormat,
+    dateFormat: DateFormat,
+    timeFormat: TimeFormat?,
+    skeleton: String,
     locale: AppLocale,
     timeZone: TimeZone
 ): String {
 
     val formatter = NSDateIntervalFormatter().apply {
         this.locale = locale
-        dateTemplate = format.toDateTimeCldrSkeleton()
+        dateTemplate = skeleton
         this.timeZone = timeZone.toNSTimeZone()
     }
 

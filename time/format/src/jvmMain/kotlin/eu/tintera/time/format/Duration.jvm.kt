@@ -6,7 +6,7 @@ import com.ibm.icu.util.MeasureUnit
 import eu.tintera.locale.AppLocale
 import kotlin.time.Duration
 
-internal actual fun platformDurationFormat(
+internal actual fun nativeDurationFormat(
     duration: Duration,
     format: DurationFormat,
     locale: AppLocale

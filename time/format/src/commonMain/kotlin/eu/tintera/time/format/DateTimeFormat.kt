@@ -3,7 +3,13 @@ package eu.tintera.time.format
 
 interface DateTimeFormat : DateFormat, TimeFormat
 
-internal fun DateTimeFormat.isDateTimeFormatEmpty() = isDateFormatEmpty() && isTimeFormatEmpty()
+internal fun cldrSkeleton(
+    dateFormat: DateFormat?,
+    timeFormat: TimeFormat?
+): String = buildString {
+    dateFormat?.toDateCldrSkeleton()?.takeIf { it.isNotEmpty() }?.also { append(it) }
+    timeFormat?.toTimeCldrSkeleton()?.takeIf { it.isNotEmpty() }?.also { append(it) }
+}
 
 /**
  * Implementation of [DateTimeFormat].
@@ -12,14 +18,6 @@ internal data class DateTimeFormatImpl(
     val dateFormat: DateFormat,
     val timeFormat: TimeFormat
 ) : DateTimeFormat, DateFormat by dateFormat, TimeFormat by timeFormat
-
-/**
- * Converts the format to a CLDR skeleton string.
- */
-internal fun DateTimeFormat.toDateTimeCldrSkeleton(): String = buildString {
-    toDateCldrSkeleton().takeIf { it.isNotEmpty() }?.also { append(it) }
-    toTimeCldrSkeleton().takeIf { it.isNotEmpty() }?.also { append(it) }
-}
 
 /**
  * Builder for creating [DateTimeFormat] instances using a DSL.
@@ -73,13 +71,6 @@ class DateTimeFormatBuilder internal constructor() {
             dateFormat = dateFormat,
             timeFormat = timeFormat
         )
-
-        if (format.isDateTimeFormatEmpty()) {
-            throw IllegalArgumentException(
-                "DateTimeFormat cannot be empty. You must configure at least one date or time component " +
-                        "(e.g., call dateFormat { ... } or timeFormat { ... } with valid properties)."
-            )
-        }
 
         return format
     }

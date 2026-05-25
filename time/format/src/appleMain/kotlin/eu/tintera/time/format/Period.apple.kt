@@ -5,44 +5,44 @@ import kotlinx.cinterop.UnsafeNumber
 import platform.Foundation.*
 
 @OptIn(UnsafeNumber::class)
-internal actual fun platformPeriodFormat(
+internal actual fun nativePeriodFormat(
     style: FormatStyle,
-    items: List<Pair<MeasureUnit, Int>>,
+    items: List<Measurable>,
     locale: AppLocale
 ): String {
     val components = NSDateComponents()
     var allowedUnitsMask = 0u
 
-    items.forEach { (unit, value) ->
-        when (unit) {
+    items.forEach {
+        when (it.unit) {
             MeasureUnit.YEARS -> {
                 allowedUnitsMask = allowedUnitsMask or NSCalendarUnitYear.toUInt()
-                components.year = value.toLong()
+                components.year = it.value.toLong()
             }
 
             MeasureUnit.MONTHS -> {
                 allowedUnitsMask = allowedUnitsMask or NSCalendarUnitMonth.toUInt()
-                components.month = value.toLong()
+                components.month = it.value.toLong()
             }
 
             MeasureUnit.DAYS -> {
                 allowedUnitsMask = allowedUnitsMask or NSCalendarUnitDay.toUInt()
-                components.day = value.toLong()
+                components.day = it.value.toLong()
             }
 
             MeasureUnit.HOURS -> {
                 allowedUnitsMask = allowedUnitsMask or NSCalendarUnitHour.toUInt()
-                components.hour = value.toLong()
+                components.hour = it.value.toLong()
             }
 
             MeasureUnit.MINUTES -> {
                 allowedUnitsMask = allowedUnitsMask or NSCalendarUnitMinute.toUInt()
-                components.minute = value.toLong()
+                components.minute = it.value.toLong()
             }
 
             MeasureUnit.SECOND -> {
                 allowedUnitsMask = allowedUnitsMask or NSCalendarUnitSecond.toUInt()
-                components.second = value.toLong()
+                components.second = it.value.toLong()
             }
         }
     }

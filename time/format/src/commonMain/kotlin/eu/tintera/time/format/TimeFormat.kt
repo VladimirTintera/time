@@ -23,7 +23,7 @@ interface TimeFormat {
     val periodStyle: DayPeriodStyle?
 }
 
-internal fun TimeFormat.isTimeFormatEmpty() = hour == null && minute == null && second == null
+internal fun TimeFormat.isEmpty() = hour == null && minute == null && second == null
 
 internal fun TimeFormat.toTimeCldrSkeleton(): String = buildString {
 

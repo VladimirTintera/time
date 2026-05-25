@@ -5,13 +5,13 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.monthsUntil
 import kotlinx.datetime.yearsUntil
-import kotlin.math.abs
+import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 import kotlin.time.DurationUnit
 import kotlin.time.Instant
 
 
-internal fun relativeTimeFormat(
+internal fun platformRelativeTimeFormat(
     target: Instant,
     now: Instant,
     timeZone: TimeZone,
@@ -23,7 +23,7 @@ internal fun relativeTimeFormat(
         throw EmptyFormatConfigurationException("RelativeDateTimeFormat cannot be empty.")
     }
 
-    val unit = computeRelativeUnit(
+    val measurable = computeRelativeUnit(
         target = target,
         now = now,
         zone = timeZone,
@@ -31,16 +31,14 @@ internal fun relativeTimeFormat(
     )
 
     return nativeRelativeTimeFormat(
-        unit = unit?.first,
-        value = unit?.second,
+        measurable = measurable,
         style = format.style,
         locale = locale
     )
 }
 
 internal expect fun nativeRelativeTimeFormat(
-    unit: MeasureUnit?,
-    value: Int?,
+    measurable: Measurable?,
     style: FormatStyle,
     locale: AppLocale
 ): String
@@ -50,45 +48,38 @@ internal fun computeRelativeUnit(
     now: Instant,
     zone: TimeZone,
     format: RelativeDateTimeFormat
-): Pair<MeasureUnit, Int>? {
+): Measurable? {
 
-    // 1. ROKY
     format.years?.let { threshold ->
         val years = now.yearsUntil(target, zone)
-        // Pokud napočítáme dost let na to, abychom překročili práh (např. 1 rok)
-        if (abs(years) >= threshold.min) return MeasureUnit.YEARS to years
+        if (years.absoluteValue >= threshold.min) return Measurable(MeasureUnit.YEARS, years)
     }
 
-    // 2. MĚSÍCE
     format.months?.let { threshold ->
         val months = now.monthsUntil(target, zone)
-        if (abs(months) >= threshold.min) return MeasureUnit.MONTHS to months
+        if (months.absoluteValue >= threshold.min) return Measurable(MeasureUnit.MONTHS, months)
     }
 
-    // 3. DNY
     format.days?.let { threshold ->
         val days = now.daysUntil(target, zone)
-        if (abs(days) >= threshold.min) return MeasureUnit.DAYS to days
+        if (days.absoluteValue >= threshold.min) return Measurable(MeasureUnit.DAYS, days)
     }
 
-    // Pro časové složky už můžeme bezpečně použít Duration
     val duration = target - now
 
-    // 4. HODINY
     format.hours?.let { threshold ->
         val hours = duration.toDouble(DurationUnit.HOURS).roundToInt()
-        if (abs(hours) >= threshold.min) return MeasureUnit.HOURS to hours
+        if (hours.absoluteValue >= threshold.min) return Measurable(MeasureUnit.HOURS, hours)
     }
 
-    // 5. MINUTY
     format.minutes?.let { threshold ->
         val minutes = duration.toDouble(DurationUnit.MINUTES).roundToInt()
-        if (abs(minutes) >= threshold.min) return MeasureUnit.MINUTES to minutes
+        if (minutes.absoluteValue >= threshold.min) return Measurable(MeasureUnit.MINUTES, minutes)
     }
 
     format.seconds?.let { threshold ->
         val seconds = duration.toDouble(DurationUnit.SECONDS).roundToInt()
-        if (abs(seconds) >= threshold.min) return MeasureUnit.SECOND to seconds
+        if (seconds.absoluteValue >= threshold.min) return Measurable(MeasureUnit.SECOND, seconds)
     }
 
     return null

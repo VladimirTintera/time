@@ -2,30 +2,18 @@ package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
 import js.date.Date
-import js.intl.*
-import js.intl.DayFormat
-import js.intl.HourFormat
-import js.intl.MinuteFormat
-import js.intl.MonthFormat
-import js.intl.SecondFormat
-import js.intl.YearFormat
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.number
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.toJsString
 
-import eu.tintera.time.format.DayFormat as LibDayFormat
-import eu.tintera.time.format.HourFormat as LibHourFormat
-import eu.tintera.time.format.MinuteFormat as LibMinuteFormat
-import eu.tintera.time.format.MonthFormat as LibMonthFormat
-import eu.tintera.time.format.SecondFormat as LibSecondFormat
-import eu.tintera.time.format.YearFormat as LibYearFormat
-
 @OptIn(ExperimentalWasmJsInterop::class)
 internal actual fun nativeDateTimeFormat(
     date: LocalDateTime,
     locale: AppLocale,
-    format: DateTimeFormat
+    dateFormat: DateFormat?,
+    timeFormat: TimeFormat?,
+    skeleton: String
 ): String = Date(
     Date.UTC(
         date.year,
@@ -38,6 +26,10 @@ internal actual fun nativeDateTimeFormat(
     )
 ).toLocaleString(
     locale.toJsString(),
-    format.dateTimeFormatOptions("UTC")
+    dateTimeFormatOptions(
+        dateFormat = dateFormat,
+        timeFormat = timeFormat,
+        timeZone = "UTC"
+    )
 )
 

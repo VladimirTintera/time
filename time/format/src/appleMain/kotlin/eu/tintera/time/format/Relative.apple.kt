@@ -8,22 +8,21 @@ import platform.Foundation.*
 
 @OptIn(ExperimentalForeignApi::class, UnsafeNumber::class)
 internal actual fun nativeRelativeTimeFormat(
-    unit: MeasureUnit?,
-    value: Int?,
+    measurable: Measurable?,
     style: FormatStyle,
     locale: AppLocale
 ): String {
 
     val components = NSDateComponents()
 
-    if (unit != null && value != null) {
-        when (unit) {
-            MeasureUnit.YEARS -> components.year = value.toLong()
-            MeasureUnit.MONTHS -> components.month = value.toLong()
-            MeasureUnit.DAYS -> components.day = value.toLong()
-            MeasureUnit.HOURS -> components.hour = value.toLong()
-            MeasureUnit.MINUTES -> components.minute = value.toLong()
-            MeasureUnit.SECOND -> components.second = value.toLong()
+    if (measurable != null) {
+        when (measurable.unit) {
+            MeasureUnit.YEARS -> components.year = measurable.value.toLong()
+            MeasureUnit.MONTHS -> components.month = measurable.value.toLong()
+            MeasureUnit.DAYS -> components.day = measurable.value.toLong()
+            MeasureUnit.HOURS -> components.hour = measurable.value.toLong()
+            MeasureUnit.MINUTES -> components.minute = measurable.value.toLong()
+            MeasureUnit.SECOND -> components.second = measurable.value.toLong()
         }
     }
 

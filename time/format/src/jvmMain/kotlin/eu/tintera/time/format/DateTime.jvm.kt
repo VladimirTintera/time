@@ -1,7 +1,6 @@
 package eu.tintera.time.format
 
 import com.ibm.icu.text.DateTimePatternGenerator
-import com.ibm.icu.util.ULocale
 import eu.tintera.locale.AppLocale
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toJavaLocalDateTime
@@ -10,10 +9,10 @@ import java.time.format.DateTimeFormatter
 internal actual fun nativeDateTimeFormat(
     date: LocalDateTime,
     locale: AppLocale,
-    format: DateTimeFormat
+    dateFormat: DateFormat?,
+    timeFormat: TimeFormat?,
+    skeleton: String
 ): String {
-
-    val skeleton = format.toDateTimeCldrSkeleton()
 
     val generator = DateTimePatternGenerator.getInstance(locale)
     val localizedPattern = generator.getBestPattern(skeleton)

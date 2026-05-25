@@ -7,8 +7,7 @@ import eu.tintera.locale.AppLocale
 import kotlin.math.absoluteValue
 
 internal actual fun nativeRelativeTimeFormat(
-    unit: MeasureUnit?,
-    value: Int?,
+    measurable: Measurable?,
     style: FormatStyle,
     locale: AppLocale
 ): String {
@@ -25,14 +24,14 @@ internal actual fun nativeRelativeTimeFormat(
         DisplayContext.CAPITALIZATION_NONE
     )
 
-    if (unit == null || value == null)
-        return formatter.format(RelativeDateTimeFormatter.Direction.THIS, RelativeDateTimeFormatter.AbsoluteUnit.NOW)
+    if (measurable == null)
+        return formatter.format(RelativeDateTimeFormatter.Direction.PLAIN, RelativeDateTimeFormatter.AbsoluteUnit.NOW)
 
     val direction =
-        if (value < 0) RelativeDateTimeFormatter.Direction.LAST else RelativeDateTimeFormatter.Direction.NEXT
+        if (measurable.value < 0) RelativeDateTimeFormatter.Direction.LAST else RelativeDateTimeFormatter.Direction.NEXT
 
     return formatter.format(
-        value.toDouble().absoluteValue, direction, when (unit) {
+        measurable.value.absoluteValue.toDouble(), direction, when (measurable.unit) {
             MeasureUnit.YEARS -> RelativeDateTimeFormatter.RelativeUnit.YEARS
             MeasureUnit.MONTHS -> RelativeDateTimeFormatter.RelativeUnit.MONTHS
             MeasureUnit.DAYS -> RelativeDateTimeFormatter.RelativeUnit.DAYS

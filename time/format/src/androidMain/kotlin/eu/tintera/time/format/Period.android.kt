@@ -5,9 +5,9 @@ import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import eu.tintera.locale.AppLocale
 
-internal actual fun platformPeriodFormat(
+internal actual fun nativePeriodFormat(
     style: FormatStyle,
-    items: List<Pair<eu.tintera.time.format.MeasureUnit, Int>>,
+    items: List<Measurable>,
     locale: AppLocale
 ): String {
 
@@ -19,9 +19,9 @@ internal actual fun platformPeriodFormat(
 
     val formatter = MeasureFormat.getInstance(locale, androidWidth)
 
-    return formatter.formatMeasures(*items.map { (unit, value) ->
+    return formatter.formatMeasures(*items.map {
         Measure(
-            value, when (unit) {
+            it.value, when (it.unit) {
                 eu.tintera.time.format.MeasureUnit.YEARS -> MeasureUnit.YEAR
                 eu.tintera.time.format.MeasureUnit.MONTHS -> MeasureUnit.MONTH
                 eu.tintera.time.format.MeasureUnit.DAYS -> MeasureUnit.DAY

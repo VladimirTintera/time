@@ -26,3 +26,7 @@ class DurationDigitalFormatBuilder internal constructor() : DurationDigitalForma
 
     fun build(): DurationDigitalFormat = this
 }
+
+fun DurationDigitalFormat(
+    block: DurationDigitalFormatBuilder.() -> Unit
+) = DurationDigitalFormatBuilder().apply(block).build()

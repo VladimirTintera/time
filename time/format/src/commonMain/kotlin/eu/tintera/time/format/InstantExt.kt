@@ -33,10 +33,9 @@ fun Instant.format(
     locale: AppLocale = getCurrentLocale()
 ) = platformDateTimeFormat(
     date = toLocalDateTime(timeZone),
-    format = format,
     locale = locale,
-    dateFormat = null,
-    timeFormat = null
+    dateFormat = format,
+    timeFormat = format
 )
 
 /**
@@ -63,12 +62,10 @@ fun Instant.format(
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     locale: AppLocale = getCurrentLocale(),
     block: DateTimeFormatBuilder.() -> Unit
-) = platformDateTimeFormat(
-    date = toLocalDateTime(timeZone),
+) = format(
     locale = locale,
+    timeZone = timeZone,
     format = DateTimeFormat(block),
-    dateFormat = null,
-    timeFormat = null
 )
 
 /**
@@ -94,7 +91,7 @@ fun Instant.formatRelative(
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     format: RelativeDateTimeFormat,
     locale: AppLocale = getCurrentLocale()
-): String = relativeTimeFormat(
+): String = platformRelativeTimeFormat(
     target = this,
     now = now,
     format = format,
@@ -139,7 +136,7 @@ fun Instant.formatInterval(
     format: DateTimeFormat,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     locale: AppLocale = getCurrentLocale()
-) = intervalFormat(
+) = formatInterval(
     from = this,
     to = to,
     format = format,
@@ -174,7 +171,7 @@ fun Instant.formatInterval(
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     locale: AppLocale = getCurrentLocale(),
     block: DateTimeFormatBuilder.() -> Unit
-) = intervalFormat(
+) = formatInterval(
     from = this,
     to = to,
     format = DateTimeFormat(block),

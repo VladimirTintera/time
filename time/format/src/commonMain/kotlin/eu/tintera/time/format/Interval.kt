@@ -5,24 +5,34 @@ import eu.tintera.locale.getCurrentLocale
 import kotlinx.datetime.*
 import kotlin.time.Instant
 
-data class IntervalInput(
+class Interval internal constructor(
     val from: Instant,
     val to: Instant,
-    val format: DateTimeFormat,
+    private val dateFormat: DateFormat,
+    private val timeFormat: TimeFormat?,
     val timeZone: TimeZone,
     val locale: AppLocale
-)
+) {
+    fun format() = platformIntervalFormat(
+        from = from,
+        to = to,
+        dateFormat = dateFormat,
+        timeFormat = timeFormat,
+        locale = locale,
+        timeZone = timeZone
+    )
+}
 
 fun interface SameDayCombiner {
-    fun combine(input: IntervalInput, date: LocalDate, startTime: LocalTime, endTime: LocalTime): String
+    fun combine(input: Interval, date: LocalDate, startTime: LocalTime, endTime: LocalTime): String
 }
 
 fun interface DifferentDateCombiner {
-    fun combine(input: IntervalInput, start: LocalDate, end: LocalDate): String
+    fun combine(input: Interval, start: LocalDate, end: LocalDate): String
 }
 
 fun interface DifferentDateTimeCombiner {
-    fun combine(input: IntervalInput, start: LocalDateTime, end: LocalDateTime): String
+    fun combine(input: Interval, start: LocalDateTime, end: LocalDateTime): String
 }
 
 fun defaultSameDayCombiner() = SameDayCombiner { interval, _, _, _ ->
@@ -37,49 +47,44 @@ fun defaultDifferentDateTimeCombiner() = DifferentDateTimeCombiner { interval, _
     interval.format()
 }
 
-
-fun IntervalInput.format() = platformIntervalFormat(
-    from = from,
-    to = to,
-    format = format,
-    locale = locale,
-    timeZone = timeZone
-)
-
-fun intervalFormat(
+internal fun formatInterval(
     from: Instant,
     to: Instant,
-    format: DateTimeFormat,
-    locale: AppLocale = getCurrentLocale(),
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    onSameDate: SameDayCombiner = defaultSameDayCombiner(),
-    onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
-    onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
-    onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
+    dateFormat: DateFormat,
+    timeFormat: TimeFormat?,
+    locale: AppLocale,
+    timeZone: TimeZone,
+    onSameDate: SameDayCombiner,
+    onSameMonth: DifferentDateCombiner,
+    onSameYear: DifferentDateCombiner,
+    onDifferentDate: DifferentDateTimeCombiner,
 ): String {
 
     val startInstant = if (from <= to) from else to
     val endInstant = if (from <= to) to else from
 
-    val input = IntervalInput(
+    val input = Interval(
         from = startInstant,
         to = endInstant,
         locale = locale,
         timeZone = timeZone,
-        format = format
+        dateFormat = dateFormat,
+        timeFormat = timeFormat
     )
 
     val start = startInstant.toLocalDateTime(timeZone)
     val end = endInstant.toLocalDateTime(timeZone)
 
-    if (start == end) return start.format(
+    if (start == end) return platformDateTimeFormat(
+        date = start,
+        dateFormat = dateFormat,
+        timeFormat = timeFormat,
         locale = locale,
-        format = format
     )
 
     val emptyTime = LocalTime(0, 0)
 
-    val isAllDay = (start.time == emptyTime && end.time == emptyTime) || format.isTimeFormatEmpty()
+    val isAllDay = (start.time == emptyTime && end.time == emptyTime) || (timeFormat == null || timeFormat.isEmpty())
 
     return when {
         // Scénář A: Úplně stejný den. Tady čas nevadí, naopak – combiner dostává startTime a endTime,
@@ -110,10 +115,55 @@ fun intervalFormat(
     }
 }
 
-internal expect fun platformIntervalFormat(
+fun formatInterval(
     from: Instant,
     to: Instant,
     format: DateTimeFormat,
+    locale: AppLocale = getCurrentLocale(),
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    onSameDate: SameDayCombiner = defaultSameDayCombiner(),
+    onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
+): String = formatInterval(
+    from = from,
+    to = to,
+    dateFormat = format,
+    timeFormat = format,
+    locale = locale,
+    timeZone = timeZone,
+    onSameDate = onSameDate,
+    onSameMonth = onSameMonth,
+    onSameYear = onSameYear,
+    onDifferentDate = onDifferentDate
+)
+
+internal fun platformIntervalFormat(
+    from: Instant,
+    to: Instant,
+    dateFormat: DateFormat,
+    timeFormat: TimeFormat?,
+    locale: AppLocale,
+    timeZone: TimeZone
+): String {
+
+    return nativeIntervalFormat(
+        from = from,
+        to = to,
+        dateFormat = dateFormat,
+        timeFormat = timeFormat,
+        locale = locale,
+        timeZone = timeZone,
+        skeleton = cldrSkeleton(dateFormat, timeFormat)
+    )
+}
+
+internal expect fun nativeIntervalFormat(
+    from: Instant,
+    to: Instant,
+    dateFormat: DateFormat,
+    timeFormat: TimeFormat?,
+    skeleton: String,
     locale: AppLocale,
     timeZone: TimeZone
 ): String

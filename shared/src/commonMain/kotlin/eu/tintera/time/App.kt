@@ -179,32 +179,21 @@ fun App() {
                                     if (interval.locale.languageCode == "cs") {
 
                                         val endPart = end.format(
-                                            format = interval.format,
                                             locale = interval.locale
-                                        )
+                                        ) { medium() }
 
                                         var startPart = start.format(interval.locale) {
-                                            day = interval.format.day
-                                            weekDay = interval.format.weekDay
-                                            month = null // Omit month and year to avoid repetition
-                                            year = null
+                                            day = DayFormat.Numeric
                                         }.trim()
 
-                                        // Add a period if the day format is 'Normal' and the last character is a digit
-                                        if (startPart.isNotEmpty() && startPart.last()
-                                                .isDigit() && interval.format.day == DayFormat.Numeric
-                                        ) {
-                                            startPart += "."
-                                        }
+                                        startPart += "."
 
                                         "$startPart – $endPart"
 
                                     } else interval.format()
                                 }
                             ) {
-                                date {
-                                    medium()
-                                }
+                                date { medium() }
                             }
                     }
                 )

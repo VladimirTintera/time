@@ -20,8 +20,6 @@ interface DateFormat {
     val year: YearFormat?
 }
 
-internal fun DateFormat.isDateFormatEmpty() = weekDay == null && day == null && month == null && year == null
-
 internal fun DateFormat.toDateCldrSkeleton() = buildString {
     weekDay?.let { append(it.pattern) }
     day?.let { append(it.pattern) }

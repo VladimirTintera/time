@@ -37,9 +37,6 @@ fun LocalTime.format(
         nanosecond = nanosecond
     ),
     locale = locale,
-    format = DateTimeFormat {
-        time { from(format) }
-    },
     timeFormat = format,
     dateFormat = null
 )

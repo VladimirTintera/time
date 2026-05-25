@@ -5,8 +5,7 @@ import js.intl.*
 import kotlin.js.toJsString
 
 internal actual fun nativeRelativeTimeFormat(
-    unit: MeasureUnit?,
-    value: Int?,
+    measurable: Measurable?,
     style: FormatStyle,
     locale: AppLocale
 ): String = RelativeTimeFormat(
@@ -20,8 +19,8 @@ internal actual fun nativeRelativeTimeFormat(
         }
     }
 ).format(
-    value = value?.toDouble() ?: 0.0,
-    unit = when (unit) {
+    value = measurable?.value?.toDouble() ?: 0.0,
+    unit = when (measurable?.unit) {
         MeasureUnit.YEARS -> RelativeTimeFormatUnit.years
         MeasureUnit.MONTHS -> RelativeTimeFormatUnit.months
         MeasureUnit.DAYS -> RelativeTimeFormatUnit.days

@@ -17,8 +17,7 @@ fun Duration.format(
 fun Duration.format(
     locale: AppLocale = getCurrentLocale(),
     block: DurationFormatBuilder.() -> Unit
-) = platformDurationFormat(
-    duration = this,
+) = format(
     format = DurationFormat(block),
     locale = locale
 )
@@ -37,7 +36,7 @@ fun Duration.formatDigital(
     block: DurationDigitalFormatBuilder.() -> Unit
 ) = digitalFormat(
     duration = this,
-    format = DurationDigitalFormatBuilder().apply(block).build(),
+    format = DurationDigitalFormat(block),
     locale = locale
 )
 
@@ -45,36 +44,58 @@ private fun digitalFormat(
     duration: Duration,
     format: DurationDigitalFormat,
     locale: AppLocale
-): String = duration.toComponents { days, hours, minutes, seconds, nanoseconds ->
-    buildList {
-        format.day?.takeIf { days > 0 }?.also { dayStyle ->
-            val formattedDays = duration.format(locale) {
-                width = dayStyle
-                this.days = UnitVisibility.Required
-            }
-            add(formattedDays)
-        }
+): String {
 
-        val time = LocalTime(hours, minutes, seconds, nanoseconds)
+    if (format.day == null && format.hour == null && format.minute == null && format.second == null)
+        throw EmptyFormatConfigurationException("Duration format cannot be empty. At least one duration component must be configured.")
 
-        add(
-            time.format {
-                hour = format.hour
-                minute = format.minute
-                second = format.second
-                fractionalSecond = format.fractionalSecond
+    return duration.toComponents { days, hours, minutes, seconds, nanoseconds ->
+        buildList {
+            format.day?.takeIf { days > 0 }?.also { dayStyle ->
+                val formattedDays = duration.format(locale) {
+                    width = dayStyle
+                    this.days = UnitVisibility.Required
+                }
+                add(formattedDays)
             }
-        )
-    }.joinToString(separator = format.separator)
+
+            val time = LocalTime(hours, minutes, seconds, nanoseconds)
+
+            add(
+                time.format {
+                    hour = format.hour
+                    minute = format.minute
+                    second = format.second
+                    fractionalSecond = format.fractionalSecond
+                }
+            )
+        }.joinToString(separator = format.separator)
+    }
 }
 
-internal expect fun platformDurationFormat(
+internal fun platformDurationFormat(
+    duration: Duration,
+    format: DurationFormat,
+    locale: AppLocale
+): String {
+
+    if (format.days == null && format.hours == null && format.minutes == null && format.seconds == null)
+        throw EmptyFormatConfigurationException("Duration format cannot be empty. At least one duration component must be configured.")
+
+    return nativeDurationFormat(
+        duration = duration,
+        format = format,
+        locale = locale
+    )
+}
+
+internal expect fun nativeDurationFormat(
     duration: Duration,
     format: DurationFormat,
     locale: AppLocale
 ): String
 
-internal  fun <T> UnitVisibility?.ifAvailable(isAutoValid: () -> Boolean, action: () -> T) {
+internal fun <T> UnitVisibility?.ifAvailable(isAutoValid: () -> Boolean, action: () -> T) {
     val isValid = when (this) {
         UnitVisibility.Auto -> isAutoValid()
         UnitVisibility.Required -> true

@@ -5,13 +5,22 @@ import js.date.Date
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
-internal actual fun platformIntervalFormat(
+internal actual fun nativeIntervalFormat(
     from: Instant,
     to: Instant,
-    format: DateTimeFormat,
+    dateFormat: DateFormat,
+    timeFormat: TimeFormat?,
+    skeleton: String,
     locale: AppLocale,
     timeZone: TimeZone
-): String {
-    val formatter = js.intl.DateTimeFormat(locales = locale, options = format.dateTimeFormatOptions(timeZone.toJsTimeZoneString()))
-    return formatter.formatRange(Date(from.toEpochMilliseconds().toDouble()), Date(to.toEpochMilliseconds().toDouble()))
-}
+): String = js.intl.DateTimeFormat(
+    locales = locale,
+    options = dateTimeFormatOptions(
+        timeFormat = timeFormat,
+        dateFormat = dateFormat,
+        timeZone = timeZone.toJsTimeZoneString()
+    )
+).formatRange(
+    startDate = Date(from.toEpochMilliseconds().toDouble()),
+    endDate = Date(to.toEpochMilliseconds().toDouble())
+)
