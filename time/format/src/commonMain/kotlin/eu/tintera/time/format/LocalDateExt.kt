@@ -13,9 +13,13 @@ import kotlinx.datetime.*
  * Example:
  * ```kotlin
  * val date = LocalDate(2024, 1, 1)
- * val format = date { year = YearFormat.FourDigits; month = MonthFormat.FullName; day = DayFormat.Normal }
+ * val format = DateFormat {
+ *     year = YearFormat.FourDigits
+ *     month = MonthFormat.Name.Full
+ *     day = DayFormat.Numeric
+ * }
  * val formatted = date.format(format)
- * // formatted will be "January 1, 2024"
+ * // formatted will be "January 1, 2024" (depending on locale)
  * ```
  *
  * @param format The [DateFormat] configuration to apply.
@@ -48,10 +52,10 @@ fun LocalDate.format(
  * val date = LocalDate(2024, 1, 1)
  * val formatted = date.format {
  *     year = YearFormat.TwoDigits
- *     month = MonthFormat.PaddedNumber
+ *     month = MonthFormat.Digital.Padded
  *     day = DayFormat.Padded
  * }
- * // formatted will be "01/01/24"
+ * // formatted will be "01/01/24" (depending on locale)
  * ```
  *
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
@@ -69,19 +73,16 @@ fun LocalDate.format(
 /**
  * Formats this [LocalDate] to return just the localized name of its month.
  *
- * By default, it returns the full month name (e.g., "April", "duben").
- * If `abbrev` is true, it returns the abbreviated name (e.g., "Apr", "dub").
- *
  * Example:
  * ```kotlin
  * val date = LocalDate(2024, 4, 1)
- * val monthName = date.formatMonthName()
+ * val monthName = date.formatMonthName(MonthFormat.Name.Full)
  * // monthName will be "April"
- * val monthNameAbbr = date.formatMonthName(abbrev = true)
+ * val monthNameAbbr = date.formatMonthName(MonthFormat.Name.Short)
  * // monthNameAbbr will be "Apr"
  * ```
  *
- * @param abbrev Whether to return the abbreviated month name. Defaults to false.
+ * @param format The desired [MonthFormat.Name] style.
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted month name string.
  */
@@ -98,34 +99,28 @@ fun LocalDate.formatMonthName(
 /**
  * Formats this [LocalDate] to return just the localized name of its day of the week.
  *
- * By default, it returns the full weekday name (e.g., "Wednesday", "středa").
- * If `abbrev` is true, it returns the abbreviated name (e.g., "Wed", "st").
- *
  * Example:
  * ```kotlin
  * val date = LocalDate(2024, 1, 1) // A Monday
  * val dayName = date.formatWeekDayName()
  * // dayName will be "Monday"
- * val dayNameAbbr = date.formatWeekDayName(abbrev = true)
+ * val dayNameAbbr = date.formatWeekDayName(WeekDayFormat.ShortName)
  * // dayNameAbbr will be "Mon"
  * ```
  *
- * @param abbrev Whether to return the abbreviated weekday name. Defaults to false.
+ * @param format The desired [WeekDayFormat] style. Defaults to [WeekDayFormat.FullName].
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted weekday name string.
  */
 fun LocalDate.formatWeekDayName(
     format: WeekDayFormat = WeekDayFormat.FullName,
     locale: AppLocale = getCurrentLocale()
-): String = format(
-    DateFormat {
-        day = null
-        year = null
-        month = null
-        weekDay = format
-    },
-    locale = locale
-)
+): String = format(locale = locale) {
+    day = null
+    year = null
+    month = null
+    weekDay = format
+}
 
 /**
  * Formats the interval between this [LocalDate] and another [LocalDate] as a string.
@@ -136,14 +131,22 @@ fun LocalDate.formatWeekDayName(
  * ```kotlin
  * val start = LocalDate(2024, 1, 10)
  * val end = LocalDate(2024, 1, 20)
- * val format = date { month = MonthFormat.ShortName; day = DayFormat.Normal }
+ * val format = DateFormat {
+ *     month = MonthFormat.Name.Short
+ *     day = DayFormat.Numeric
+ * }
  * val formatted = start.formatInterval(end, format)
- * // formatted will be "Jan 10 – 20"
+ * // formatted will be "Jan 10 – 20" (depending on locale)
  * ```
  *
  * @param to The end of the date interval.
  * @param format The [DateFormat] to apply to both the start and end of the interval.
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param timeZone The time zone to use. Defaults to the system's current default time zone.
+ * @param onSameDate Custom combiner for events on the same day.
+ * @param onSameMonth Custom combiner for events in the same month.
+ * @param onSameYear Custom combiner for events in the same year.
+ * @param onDifferentDate Custom combiner for multi-day events.
  * @return The formatted interval string.
  */
 fun LocalDate.formatInterval(
@@ -181,7 +184,7 @@ fun LocalDate.formatInterval(
 /**
  * Formats the interval between this [LocalDate] and another [LocalDate] using a DSL-configured format.
  *
- * This function provides a convenient way to define a [DateFormat] on-the-fly
+ * This function provides a convenient way to define a [DateTimeFormat] on-the-fly
  * using a DSL and apply it to the date interval.
  *
  * Example:
@@ -189,15 +192,20 @@ fun LocalDate.formatInterval(
  * val start = LocalDate(2024, 1, 10)
  * val end = LocalDate(2024, 1, 20)
  * val formatted = start.formatInterval(end) {
- *     month = MonthFormat.ShortName
- *     day = DayFormat.Normal
+ *     month = MonthFormat.Name.Short
+ *     day = DayFormat.Numeric
  * }
- * // formatted will be "Jan 10 – 20"
+ * // formatted will be "Jan 10 – 20" (depending on locale)
  * ```
  *
  * @param to The end of the date interval.
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
- * @param block The DSL block for configuring the [DateFormat].
+ * @param timeZone The time zone to use. Defaults to the system's current default time zone.
+ * @param onSameDate Custom combiner for events on the same day.
+ * @param onSameMonth Custom combiner for events in the same month.
+ * @param onSameYear Custom combiner for events in the same year.
+ * @param onDifferentDate Custom combiner for multi-day events.
+ * @param block The DSL block for configuring the [DateTimeFormat].
  * @return The formatted interval string.
  */
 fun LocalDate.formatInterval(
@@ -208,12 +216,10 @@ fun LocalDate.formatInterval(
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
-    block: DateTimeFormatBuilder.() -> Unit
+    block: DateFormatBuilder.() -> Unit
 ) = formatInterval(
     to = to,
-    format = DateTimeFormat(
-        block = block
-    ),
+    format = DateFormat(block),
     locale = locale,
     timeZone = timeZone,
     onSameDate = onSameDate,

@@ -5,36 +5,101 @@ import eu.tintera.locale.getCurrentLocale
 import kotlinx.datetime.LocalTime
 import kotlin.time.Duration
 
+/**
+ * Formats this [Duration] into a localized text representation.
+ *
+ * Example:
+ * ```kotlin
+ * val duration = 2.hours + 30.minutes
+ * val formatted = duration.format(DurationFormat {
+ *     hours = UnitVisibility.Required
+ *     minutes = UnitVisibility.Required
+ * })
+ * // e.g. "2 hours, 30 minutes"
+ * ```
+ *
+ * @param format The [DurationFormat] configuration specifying style and unit visibility.
+ * @param locale The [AppLocale] to use. Defaults to the current system locale.
+ * @return The formatted duration string.
+ */
 fun Duration.format(
     format: DurationFormat,
     locale: AppLocale = getCurrentLocale()
-) = platformDurationFormat(
+): String = platformDurationFormat(
     duration = this,
     format = format,
     locale = locale
 )
 
+/**
+ * Formats this [Duration] into a localized text representation using a DSL-configured format.
+ *
+ * Example:
+ * ```kotlin
+ * val duration = 2.hours
+ * val formatted = duration.format {
+ *     hours = UnitVisibility.Required
+ * }
+ * // e.g., "2 hours"
+ * ```
+ *
+ * @param locale The [AppLocale] to use. Defaults to the current system locale.
+ * @param block The configuration block applied to the [DurationFormatBuilder].
+ * @return The formatted duration string.
+ */
 fun Duration.format(
     locale: AppLocale = getCurrentLocale(),
     block: DurationFormatBuilder.() -> Unit
-) = format(
+): String = format(
     format = DurationFormat(block),
     locale = locale
 )
 
+/**
+ * Formats this [Duration] into a digital clock-style string representation.
+ *
+ * Example:
+ * ```kotlin
+ * val duration = 1.hours + 23.minutes + 45.seconds
+ * val formatted = duration.formatDigital(DurationDigitalFormat {
+ *     stopwatch()
+ * })
+ * // e.g., "01:23:45"
+ * ```
+ *
+ * @param format The [DurationDigitalFormat] configuration.
+ * @param locale The [AppLocale] to use. Defaults to the current system locale.
+ * @return The formatted digital duration string.
+ */
 fun Duration.formatDigital(
     format: DurationDigitalFormat,
     locale: AppLocale = getCurrentLocale()
-) = digitalFormat(
+): String = digitalFormat(
     duration = this,
     format = format,
     locale = locale
 )
 
+/**
+ * Formats this [Duration] into a digital clock-style string representation using a DSL-configured format.
+ *
+ * Example:
+ * ```kotlin
+ * val duration = 12.minutes + 30.seconds
+ * val formatted = duration.formatDigital {
+ *     stopwatch()
+ * }
+ * // e.g., "12:30" (or "00:12:30" depending on stopwatch config)
+ * ```
+ *
+ * @param locale The [AppLocale] to use. Defaults to the current system locale.
+ * @param block The configuration block applied to the [DurationDigitalFormatBuilder].
+ * @return The formatted digital duration string.
+ */
 fun Duration.formatDigital(
     locale: AppLocale = getCurrentLocale(),
     block: DurationDigitalFormatBuilder.() -> Unit
-) = digitalFormat(
+): String = digitalFormat(
     duration = this,
     format = DurationDigitalFormat(block),
     locale = locale

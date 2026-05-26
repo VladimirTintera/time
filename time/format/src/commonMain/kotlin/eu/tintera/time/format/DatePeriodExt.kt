@@ -6,6 +6,23 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DateTimePeriod
 import kotlin.math.max
 
+/**
+ * Formats this [DatePeriod] into a localized string representation.
+ *
+ * Example:
+ * ```kotlin
+ * val period = DatePeriod(years = 1, months = 2, days = 3)
+ * val formatted = period.format(DatePeriodFormat {
+ *     years = UnitVisibility.Auto
+ *     months = UnitVisibility.Required
+ * })
+ * // e.g. "1 year, 2 months"
+ * ```
+ *
+ * @param format The [DatePeriodFormat] configuration specifying style and unit visibility.
+ * @param locale The [AppLocale] to use. Defaults to the current system locale.
+ * @return The formatted period string.
+ */
 fun DatePeriod.format(
     format: DatePeriodFormat,
     locale: AppLocale = getCurrentLocale()
@@ -26,6 +43,23 @@ fun DatePeriod.format(
     maxUnitsCount = format.maxUnitsCount
 )
 
+/**
+ * Formats this [DatePeriod] into a localized string using a DSL-configured format.
+ *
+ * Example:
+ * ```kotlin
+ * val period = DatePeriod(years = 1, months = 0, days = 5)
+ * val formatted = period.formatCalendar {
+ *     years = UnitVisibility.Auto
+ *     days = UnitVisibility.Required
+ * }
+ * // e.g., "1 year, 5 days"
+ * ```
+ *
+ * @param locale The [AppLocale] to use. Defaults to the current system locale.
+ * @param block The configuration block applied to the [DatePeriodFormatBuilder].
+ * @return The formatted period string.
+ */
 fun DatePeriod.formatCalendar(
     locale: AppLocale = getCurrentLocale(),
     block: DatePeriodFormatBuilder.() -> Unit

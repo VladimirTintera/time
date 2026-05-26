@@ -1,5 +1,7 @@
 package eu.tintera.time.format
 
+import eu.tintera.time.core.TimeDslMarker
+
 /**
  * Represents a configuration for formatting dates.
  *
@@ -34,7 +36,7 @@ internal fun DateFormat.toDateCldrSkeleton() = buildString {
  * the desired format for each date component. It also includes predefined styles
  * for convenience.
  */
-@FormatDslMarker
+@TimeDslMarker
 class DateFormatBuilder internal constructor() : DateFormat {
     /** The format style for the day of the week, or null if omitted. */
     override var weekDay: WeekDayFormat? = null

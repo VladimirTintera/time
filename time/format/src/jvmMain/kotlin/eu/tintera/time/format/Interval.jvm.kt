@@ -3,7 +3,6 @@ package eu.tintera.time.format
 import com.ibm.icu.text.DateIntervalFormat
 import com.ibm.icu.util.DateInterval
 import eu.tintera.locale.AppLocale
-import jdk.jfr.internal.Utils.formatDateTime
 import kotlinx.datetime.TimeZone
 import java.text.FieldPosition
 import kotlin.time.Instant

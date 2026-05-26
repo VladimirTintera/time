@@ -1,5 +1,7 @@
 package eu.tintera.time.format
 
+import eu.tintera.time.core.TimeDslMarker
+
 /**
  * Represents a configuration for formatting times.
  *
@@ -65,7 +67,7 @@ internal fun TimeFormat.toTimeCldrSkeleton(): String = buildString {
  * the desired format for each time component. It also includes predefined styles
  * for convenience.
  */
-@FormatDslMarker
+@TimeDslMarker
 class TimeFormatBuilder internal constructor() : TimeFormat {
     /** The format style for the hour component, or null if omitted. */
     override var hour: HourFormat? = null

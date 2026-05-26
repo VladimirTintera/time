@@ -117,47 +117,94 @@ enum class WeekDayFormat(internal val pattern: String) {
     ShortName("E")
 }
 
+/**
+ * Defines the formatting style for the hour component.
+ */
 sealed class HourFormat {
     internal abstract val pattern: String
 
+    /**
+     * Styles for representing hours in 24-hour clock format.
+     */
     sealed class Digital24h : HourFormat() {
+        /**
+         * Hour number in 24-hour format without a leading zero (0-23).
+         *
+         * Example: 9, 13
+         */
         data object Numeric : Digital24h() {
             override val pattern = "H"
         }
 
+        /**
+         * Hour number in 24-hour format with a leading zero (00-23).
+         *
+         * Example: 09, 13
+         */
         data object Padded : Digital24h() {
             override val pattern = "HH"
         }
     }
 
+    /**
+     * Styles for representing hours in a locale-preferred clock format (12-hour or 24-hour).
+     */
     sealed class Auto : HourFormat() {
+        /**
+         * Hour number without a leading zero.
+         *
+         * Example: 9 AM, 1 PM, or 13:00 depending on the locale.
+         */
         data object Numeric : Auto() {
             override val pattern = "j"
         }
 
+        /**
+         * Hour number with a leading zero.
+         *
+         * Example: 09 AM, 01 PM, or 13:00 depending on the locale.
+         */
         data object Padded : Auto() {
             override val pattern = "jj"
         }
     }
 
+    /**
+     * Styles for representing hours in 12-hour clock format.
+     */
     sealed class Digital12 : HourFormat() {
+        /**
+         * Hour number in 12-hour format without a leading zero (1-12).
+         *
+         * Example: 9
+         */
         data object Numeric : Digital12() {
             override val pattern = "h"
         }
 
+        /**
+         * Hour number in 12-hour format with a leading zero (01-12).
+         *
+         * Example: 09
+         */
         data object Padded : Digital12() {
             override val pattern = "hh"
         }
     }
 }
 
+/**
+ * Defines whether to display the day period marker (AM/PM).
+ */
 enum class DayPeriodStyle {
 
-    /** * Vynutí zobrazení AM/PM markeru (a tím pádem přepne hodiny do 12h režimu).
+    /**
+     * Force-displays the AM/PM marker (which typically switches the hours to a 12-hour format).
      */
     Required,
 
-    /** * Vynutí skrytí AM/PM markeru (pokud to daná platforma v daném locale dovolí).
+    /**
+     * Force-hides the AM/PM marker (where allowed by the platform and locale).
      */
     None
 }

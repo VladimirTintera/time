@@ -13,7 +13,10 @@ import kotlin.time.Instant
  * Example:
  * ```kotlin
  * val dateTime = LocalDateTime(2024, 1, 1, 12, 30)
- * val format = dateTimeFormat { date { short() }; time { short() } }
+ * val format = DateTimeFormat {
+ *     date { short() }
+ *     time { short() }
+ * }
  * val formatted = dateTime.format(format)
  * // formatted will be "1/1/24, 12:30 PM" (depending on locale)
  * ```
@@ -71,13 +74,16 @@ fun LocalDateTime.format(
  * ```kotlin
  * val now = LocalDateTime(2024, 1, 1, 12, 0)
  * val past = LocalDateTime(2024, 1, 1, 11, 0)
- * val formatted = past.formatRelative(now = now)
+ * val formatted = past.formatRelative(
+ *     now = now,
+ *     format = RelativeDateTimeFormat { hours() }
+ * )
  * // formatted will be "1 hour ago"
  * ```
  *
  * @param now The reference point for calculating the relative time.
  * @param timeZone The time zone to use for the conversion to [Instant]. Defaults to the system's current default time zone.
- * @param style The desired style for the relative time units (e.g., "full" or "short").
+ * @param format The [RelativeDateTimeFormat] configuration specifying style and thresholds.
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted relative time string (e.g., "in 5 minutes", "2 hours ago").
  */
@@ -94,6 +100,25 @@ fun LocalDateTime.formatRelative(
     locale = locale
 )
 
+/**
+ * Formats this [LocalDateTime] as a relative time string from another [LocalDateTime] using a DSL-configured format.
+ *
+ * Example:
+ * ```kotlin
+ * val now = LocalDateTime(2024, 1, 1, 12, 0)
+ * val past = LocalDateTime(2024, 1, 1, 11, 0)
+ * val formatted = past.formatRelative(now = now) {
+ *     hours()
+ * }
+ * // formatted will be "1 hour ago"
+ * ```
+ *
+ * @param now The reference point for calculating the relative time.
+ * @param timeZone The time zone to use for the conversion to [Instant]. Defaults to the system's current default time zone.
+ * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param block The DSL block for configuring the [RelativeDateTimeFormat].
+ * @return The formatted relative time string (e.g., "in 5 minutes", "2 hours ago").
+ */
 fun LocalDateTime.formatRelative(
     now: LocalDateTime,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
@@ -116,14 +141,19 @@ fun LocalDateTime.formatRelative(
  * ```kotlin
  * val start = LocalDateTime(2024, 1, 1, 10, 0)
  * val end = LocalDateTime(2024, 1, 1, 12, 0)
- * val format = dateTimeFormat { time { short() } }
+ * val format = DateTimeFormat { time { short() } }
  * val formatted = start.formatInterval(end, format)
- * // formatted will be "10:00 AM – 12:00 PM"
+ * // formatted will be "10:00 AM – 12:00 PM" (depending on locale)
  * ```
  *
  * @param to The end of the time interval.
  * @param format The [DateTimeFormat] to apply to both the start and end of the interval.
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param timeZone The time zone to use. Defaults to the system's current default time zone.
+ * @param onSameDate Custom combiner for events on the same day.
+ * @param onSameMonth Custom combiner for events in the same month.
+ * @param onSameYear Custom combiner for events in the same year.
+ * @param onDifferentDate Custom combiner for multi-day events.
  * @return The formatted interval string.
  */
 fun LocalDateTime.formatInterval(
@@ -160,11 +190,16 @@ fun LocalDateTime.formatInterval(
  * val formatted = start.formatInterval(end) {
  *     time { short() }
  * }
- * // formatted will be "10:00 AM – 12:00 PM"
+ * // formatted will be "10:00 AM – 12:00 PM" (depending on locale)
  * ```
  *
  * @param to The end of the time interval.
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param timeZone The time zone to use. Defaults to the system's current default time zone.
+ * @param onSameDate Custom combiner for events on the same day.
+ * @param onSameMonth Custom combiner for events in the same month.
+ * @param onSameYear Custom combiner for events in the same year.
+ * @param onDifferentDate Custom combiner for multi-day events.
  * @param block The DSL block for configuring the [DateTimeFormat].
  * @return The formatted interval string.
  */

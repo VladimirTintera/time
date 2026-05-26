@@ -60,6 +60,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(projects.time.format)
+            implementation(projects.time.core)
             implementation(projects.locale)
         }
         commonTest.dependencies {

@@ -33,10 +33,10 @@ expect fun getFirstDayOfWeek(): DayOfWeek
  * ```kotlin
  * val month = Month.JANUARY
  * val fullName = month.formatName() // "January"
- * val shortName = month.formatName(abbrev = true) // "Jan"
+ * val shortName = month.formatName(format = MonthFormat.Name.Short) // "Jan"
  * ```
  *
- * @param abbrev Whether to return the abbreviated month name (e.g., "Jan") or the full name (e.g., "January").
+ * @param format The desired [MonthFormat.Name] style. Defaults to [MonthFormat.Name.Full].
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted month name.
  */
@@ -58,10 +58,10 @@ fun Month.formatName(
  * ```kotlin
  * val day = DayOfWeek.MONDAY
  * val fullName = day.formatName() // "Monday"
- * val shortName = day.formatName(abbrev = true) // "Mon"
+ * val shortName = day.formatName(format = WeekDayFormat.ShortName) // "Mon"
  * ```
  *
- * @param abbrev Whether to return the abbreviated day name (e.g., "Mon") or the full name (e.g., "Monday").
+ * @param format The desired [WeekDayFormat] style. Defaults to [WeekDayFormat.FullName].
  * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted day of the week name.
  */
@@ -80,4 +80,10 @@ fun DayOfWeek.formatName(
     )
 }
 
+/**
+ * Returns the localized decimal separator symbol for the specified locale.
+ *
+ * @param locale The [AppLocale] to use. Defaults to the current default locale.
+ * @return The decimal separator character/string (e.g., "." or ",").
+ */
 expect fun getDecimalSeparator(locale: AppLocale = getCurrentLocale()): String

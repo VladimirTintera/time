@@ -12,7 +12,7 @@ internal fun platformPeriodFormat(
     locale: AppLocale
 ): String {
 
-    if (calendar?.days == null && calendar?.months == null && calendar?.days == null && clock?.hours == null && clock?.minutes == null && clock?.seconds == null)
+    if (calendar?.years == null && calendar?.months == null && calendar?.days == null && clock?.hours == null && clock?.minutes == null && clock?.seconds == null)
         throw EmptyFormatConfigurationException("Period format can't be empty.")
 
     val list = buildList {

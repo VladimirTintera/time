@@ -17,6 +17,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.tintera.locale.languageCode
 import eu.tintera.locale.localeForLangCode
+import eu.tintera.time.core.modify
+import eu.tintera.time.core.toLocalDateTime
 import eu.tintera.time.format.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +35,7 @@ import kotlin.time.Duration.Companion.seconds
 @Composable
 @Preview
 fun App() {
+
     SelectionContainer {
         MaterialTheme {
             Column(
@@ -93,18 +96,18 @@ fun App() {
                 )
 
                 Text(
-                    time.toLocalDateTime(TimeZone.currentSystemDefault()).date.format {
+                    time.toLocalDateTime().date.format {
                         full()
                     }
                 )
 
                 Text(
-                    time.toLocalDateTime(TimeZone.currentSystemDefault()).time.format {
+                    time.toLocalDateTime().time.format {
                         full()
                     }
                 )
 
-                Text(time.toLocalDateTime(TimeZone.currentSystemDefault()).date.month.formatName())
+                Text(time.toLocalDateTime().date.month.formatName())
                 Text(getFirstDayOfWeek().formatName())
 
                 Text(
@@ -169,32 +172,32 @@ fun App() {
                 )
 
                 Text(
-                    time.toLocalDateTime(TimeZone.currentSystemDefault()).date.let { date ->
-                        date.atTime(time.toLocalDateTime(timeZone = TimeZone.currentSystemDefault()).time)
-                            .formatInterval(
-                                to = date.minus(10, DateTimeUnit.DAY)
-                                    .atTime(time.toLocalDateTime(timeZone = TimeZone.currentSystemDefault()).time),
-                                locale = localeForLangCode("cs"),
-                                onSameMonth = { interval, start, end ->
-                                    if (interval.locale.languageCode == "cs") {
+                    time.toLocalDateTime().let { dt ->
+                        dt.formatInterval(
+                            to = dt.modify {
+                                minusDays(10)
+                            },
+                            locale = localeForLangCode("cs"),
+                            onSameMonth = { interval, start, end ->
+                                if (interval.locale.languageCode == "cs") {
 
-                                        val endPart = end.format(
-                                            locale = interval.locale
-                                        ) { medium() }
+                                    val endPart = end.format(
+                                        locale = interval.locale
+                                    ) { medium() }
 
-                                        var startPart = start.format(interval.locale) {
-                                            day = DayFormat.Numeric
-                                        }.trim()
+                                    var startPart = start.format(interval.locale) {
+                                        day = DayFormat.Numeric
+                                    }.trim()
 
-                                        startPart += "."
+                                    startPart += "."
 
-                                        "$startPart – $endPart"
+                                    "$startPart – $endPart"
 
-                                    } else interval.format()
-                                }
-                            ) {
-                                date { medium() }
+                                } else interval.format()
                             }
+                        ) {
+                            date { medium() }
+                        }
                     }
                 )
 

@@ -14,9 +14,12 @@ import kotlinx.datetime.LocalTime
  * Example:
  * ```kotlin
  * val time = LocalTime(14, 30)
- * val format = time { hour = HourFormat.TwentyFourHour; minute = MinuteFormat.Padded }
+ * val format = TimeFormat {
+ *     hour = HourFormat.Digital24h.Padded
+ *     minute = MinuteFormat.Padded
+ * }
  * val formatted = time.format(format)
- * // formatted will be "14:30"
+ * // formatted will be "14:30" (depending on locale)
  * ```
  *
  * @param format The [TimeFormat] configuration to apply.

@@ -52,6 +52,7 @@ kotlin {
         commonMain.dependencies {
             api(libs.kotlinx.datetime)
             implementation(projects.locale)
+            implementation(projects.time.core)
         }
 
         webMain.dependencies {

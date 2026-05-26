@@ -1,6 +1,14 @@
 package eu.tintera.time.format
 
+import eu.tintera.time.core.TimeDslMarker
 
+
+/**
+ * Configuration for formatting date-time values.
+ *
+ * Combines [DateFormat] and [TimeFormat] to describe formatting options
+ * for both date and time components.
+ */
 interface DateTimeFormat : DateFormat, TimeFormat
 
 internal fun cldrSkeleton(
@@ -25,7 +33,7 @@ internal data class DateTimeFormatImpl(
  * This builder provides a structured way to construct a [DateTimeFormat] by
  * independently configuring its date and time components.
  */
-@FormatDslMarker
+@TimeDslMarker
 class DateTimeFormatBuilder internal constructor() {
     internal var dateFormat: DateFormat = DateFormatBuilder()
     internal var timeFormat: TimeFormat = TimeFormatBuilder()

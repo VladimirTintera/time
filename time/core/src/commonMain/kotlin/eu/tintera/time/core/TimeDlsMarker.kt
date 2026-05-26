@@ -1,4 +1,4 @@
-package eu.tintera.time.format
+package eu.tintera.time.core
 
 /**
  * A DSL marker for the date-time formatting DSL.
@@ -7,4 +7,4 @@ package eu.tintera.time.format
  * ensuring that the DSL is used in a structured and predictable way.
  */
 @DslMarker
-annotation class FormatDslMarker
+annotation class TimeDslMarker
