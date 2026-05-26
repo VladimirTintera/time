@@ -4,9 +4,17 @@ import kotlinx.datetime.*
 import kotlin.time.Duration
 
 @TimeDslMarker
-class LocalDateTimeModifierBuilder internal constructor(initial: LocalDateTime) {
+class LocalDateTimeModifierBuilder internal constructor(
+    initial: LocalDateTime,
+    timezone: TimeZone = TimeZone.currentSystemDefault()
+) {
+    private var currentTimeZone = timezone
     private var currentDate: LocalDate = initial.date
     private var currentTime: LocalTime = initial.time
+
+    fun timeZone(timeZone: TimeZone) {
+        currentTimeZone = timeZone
+    }
 
     fun plusYears(value: Int) {
         currentDate = currentDate.plus(value, DateTimeUnit.YEAR)
@@ -30,8 +38,8 @@ class LocalDateTimeModifierBuilder internal constructor(initial: LocalDateTime) 
         build().plus(time, timeZone)
     }
 
-    fun plusDuration(duration: Duration, timeZone: TimeZone = TimeZone.currentSystemDefault()) {
-        val nextLdt = build().plus(duration)
+    fun plusDuration(duration: Duration) {
+        val nextLdt = build().plus(duration, currentTimeZone)
         currentDate = nextLdt.date
         currentTime = nextLdt.time
     }
@@ -44,8 +52,8 @@ class LocalDateTimeModifierBuilder internal constructor(initial: LocalDateTime) 
         currentDate = LocalDate(year, month, day)
     }
 
-    fun plus(period: DateTimePeriod, timeZone: TimeZone = TimeZone.currentSystemDefault()) {
-        val nextLdt = build().plus(period, timeZone)
+    fun plus(period: DateTimePeriod) {
+        val nextLdt = build().plus(period, currentTimeZone)
         currentDate = nextLdt.date
         currentTime = nextLdt.time
     }

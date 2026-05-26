@@ -30,7 +30,7 @@ internal data class DatePeriodFormatImpl(
  * Builder for constructing [DatePeriodFormat] instances using a DSL.
  */
 @TimeDslMarker
-class DatePeriodFormatBuilder : CalendarComponentsBuilder() {
+class DatePeriodFormatBuilder internal constructor() : CalendarComponentsBuilder() {
     /**
      * The formatting style to use for unit names. Defaults to [FormatStyle.Full].
      */

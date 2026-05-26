@@ -33,7 +33,7 @@ internal data class CalendarComponentsImpl(
  * Builder for constructing [CalendarComponents] configurations using a DSL style.
  */
 @TimeDslMarker
-open class CalendarComponentsBuilder {
+open class CalendarComponentsBuilder internal constructor() {
 
     /**
      * Visibility setting for the years unit.

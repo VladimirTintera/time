@@ -31,7 +31,7 @@ internal data class DateTimePeriodFormatImpl(
  * Builder for constructing [DateTimePeriodFormat] instances using a DSL.
  */
 @TimeDslMarker
-class DateTimePeriodFormatBuilder {
+class DateTimePeriodFormatBuilder internal constructor() {
 
     /**
      * The formatting style to use for units (full, short, narrow). Defaults to [FormatStyle.Full].

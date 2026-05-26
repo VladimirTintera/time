@@ -33,7 +33,7 @@ internal data class ClockComponentsImpl(
  * Builder for constructing [ClockComponents] configurations using a DSL style.
  */
 @TimeDslMarker
-open class ClockComponentsBuilder {
+open class ClockComponentsBuilder internal constructor() {
     /**
      * Visibility setting for the hours unit.
      */

@@ -36,7 +36,7 @@ internal data class DurationFormatImpl(
  * Builder for constructing [DurationFormat] configurations using a DSL.
  */
 @TimeDslMarker
-class DurationFormatBuilder : ClockComponentsBuilder() {
+class DurationFormatBuilder internal constructor(): ClockComponentsBuilder() {
 
     /**
      * The formatting style to use for unit names. Defaults to [FormatStyle.Full].
