@@ -1,7 +1,6 @@
 package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
-import eu.tintera.locale.getCurrentLocale
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 
@@ -23,12 +22,12 @@ import kotlinx.datetime.LocalTime
  * ```
  *
  * @param format The [TimeFormat] configuration to apply.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @return The formatted time string.
  */
 fun LocalTime.format(
     format: TimeFormat,
-    locale: AppLocale = getCurrentLocale()
+    locale: AppLocale
 ): String = platformDateTimeFormat(
     date = LocalDateTime(
         year = 1970,
@@ -59,12 +58,12 @@ fun LocalTime.format(
  * // formatted will be "2:30 PM" or "14:30" depending on locale
  * ```
  *
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @param block The DSL block for configuring the [TimeFormat].
  * @return The formatted time string.
  */
 fun LocalTime.format(
-    locale: AppLocale = getCurrentLocale(),
+    locale: AppLocale,
     block: TimeFormatBuilder.() -> Unit
 ) = format(
     locale = locale,

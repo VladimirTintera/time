@@ -1,10 +1,8 @@
 package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
-import eu.tintera.locale.getCurrentLocale
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DateTimePeriod
-import kotlin.math.max
 
 /**
  * Formats this [DatePeriod] into a localized string representation.
@@ -20,12 +18,12 @@ import kotlin.math.max
  * ```
  *
  * @param format The [DatePeriodFormat] configuration specifying style and unit visibility.
- * @param locale The [AppLocale] to use. Defaults to the current system locale.
+ * @param locale The [AppLocale] to use.
  * @return The formatted period string.
  */
 fun DatePeriod.format(
     format: DatePeriodFormat,
-    locale: AppLocale = getCurrentLocale()
+    locale: AppLocale
 ): String = platformPeriodFormat(
     period = DateTimePeriod(
         years = this.years,
@@ -61,7 +59,7 @@ fun DatePeriod.format(
  * @return The formatted period string.
  */
 fun DatePeriod.formatCalendar(
-    locale: AppLocale = getCurrentLocale(),
+    locale: AppLocale,
     block: DatePeriodFormatBuilder.() -> Unit
 ) = format(
     locale = locale,

@@ -1,7 +1,6 @@
 package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
-import eu.tintera.locale.getCurrentLocale
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -25,15 +24,15 @@ import kotlin.time.Instant
  * // formatted will be "January 1, 2024 at 7:00 AM" (depending on locale)
  * ```
  *
- * @param format The [DateTimeFormat] configuration to apply.
- * @param timeZone The time zone to use for formatting. Defaults to the system's current default time zone.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param timeZone The time zone to use for formatting.
+ * @param locale An optional [AppLocale] to use for formatting.
+ * * @param format The [DateTimeFormat] configuration to apply.
  * @return The formatted date-time string.
  */
 fun Instant.format(
     format: DateTimeFormat,
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    locale: AppLocale = getCurrentLocale()
+    timeZone: TimeZone,
+    locale: AppLocale,
 ) = platformDateTimeFormat(
     date = toLocalDateTime(timeZone),
     locale = locale,
@@ -56,14 +55,14 @@ fun Instant.format(
  * // formatted will be "Monday, January 1, 2024" (depending on locale)
  * ```
  *
- * @param timeZone The time zone to use for formatting. Defaults to the system's current default time zone.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param timeZone The time zone to use for formatting.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @param block The DSL block for configuring the [DateTimeFormat].
  * @return The formatted date-time string.
  */
 fun Instant.format(
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    locale: AppLocale = getCurrentLocale(),
+    timeZone: TimeZone,
+    locale: AppLocale,
     block: DateTimeFormatBuilder.() -> Unit
 ) = format(
     locale = locale,
@@ -86,17 +85,17 @@ fun Instant.format(
  * // formatted will be "5 minutes ago"
  * ```
  *
- * @param now The reference point for calculating the relative time. Defaults to the current system time.
- * @param timeZone The time zone to use for relative calculations. Defaults to the system's current default time zone.
+ * @param now The reference point for calculating the relative time.
+ * @param timeZone The time zone to use for relative calculations.
  * @param format The [RelativeDateTimeFormat] configuration specifying style and thresholds.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @return The formatted relative time string (e.g., "in 5 minutes", "2 hours ago").
  */
 fun Instant.formatRelative(
-    now: Instant = Clock.System.now(),
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    now: Instant,
+    timeZone: TimeZone,
+    locale: AppLocale,
     format: RelativeDateTimeFormat,
-    locale: AppLocale = getCurrentLocale()
 ): String = platformRelativeTimeFormat(
     target = this,
     now = now,
@@ -117,16 +116,16 @@ fun Instant.formatRelative(
  * // formatted will be "5 minutes ago"
  * ```
  *
- * @param now The reference point for calculating the relative time. Defaults to the current system time.
- * @param timeZone The time zone to use for relative calculations. Defaults to the system's current default time zone.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param now The reference point for calculating the relative time.
+ * @param timeZone The time zone to use for relative calculations.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @param block The DSL block for configuring the [RelativeDateTimeFormat].
  * @return The formatted relative time string (e.g., "in 5 minutes", "2 hours ago").
  */
 fun Instant.formatRelative(
-    now: Instant = Clock.System.now(),
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    locale: AppLocale = getCurrentLocale(),
+    now: Instant,
+    timeZone: TimeZone,
+    locale: AppLocale,
     block: RealRelativeDateTimeFormatBuilder.() -> Unit
 ) = formatRelative(
     now = now,
@@ -151,15 +150,15 @@ fun Instant.formatRelative(
  *
  * @param to The end of the time interval.
  * @param format The [DateTimeFormat] to apply to both the start and end of the interval.
- * @param timeZone The time zone to use for formatting. Defaults to the system's current default time zone.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param timeZone The time zone to use for formatting.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @return The formatted interval string.
  */
 fun Instant.formatInterval(
     to: Instant,
     format: DateTimeFormat,
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    locale: AppLocale = getCurrentLocale()
+    timeZone: TimeZone,
+    locale: AppLocale
 ) = formatInterval(
     from = this,
     to = to,
@@ -188,15 +187,15 @@ fun Instant.formatInterval(
  * ```
  *
  * @param to The end of the time interval.
- * @param timeZone The time zone to use for formatting. Defaults to the system's current default time zone.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param timeZone The time zone to use for formatting.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @param block The DSL block for configuring the [DateTimeFormat].
  * @return The formatted interval string.
  */
 fun Instant.formatInterval(
     to: Instant,
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    locale: AppLocale = getCurrentLocale(),
+    timeZone: TimeZone,
+    locale: AppLocale,
     block: DateTimeFormatBuilder.() -> Unit
 ) = formatInterval(
     from = this,

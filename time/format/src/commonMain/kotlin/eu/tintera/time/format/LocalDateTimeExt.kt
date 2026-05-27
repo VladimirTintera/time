@@ -1,7 +1,6 @@
 package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
-import eu.tintera.locale.getCurrentLocale
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
@@ -22,12 +21,12 @@ import kotlin.time.Instant
  * ```
  *
  * @param format The [DateTimeFormat] configuration to apply.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @return The formatted date-time string.
  */
 fun LocalDateTime.format(
     format: DateTimeFormat,
-    locale: AppLocale = getCurrentLocale()
+    locale: AppLocale
 ): String = platformDateTimeFormat(
     date = this,
     dateFormat = format,
@@ -52,12 +51,12 @@ fun LocalDateTime.format(
  * // formatted will be "Monday, January 1, 2024, 12:30 PM" (depending on locale)
  * ```
  *
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @param block The DSL block for configuring the [DateTimeFormat].
  * @return The formatted date-time string.
  */
 fun LocalDateTime.format(
-    locale: AppLocale = getCurrentLocale(),
+    locale: AppLocale,
     block: DateTimeFormatBuilder.() -> Unit
 ) = format(
     format = DateTimeFormat(block),
@@ -82,16 +81,16 @@ fun LocalDateTime.format(
  * ```
  *
  * @param now The reference point for calculating the relative time.
- * @param timeZone The time zone to use for the conversion to [Instant]. Defaults to the system's current default time zone.
+ * @param timeZone The time zone to use for the conversion to [Instant].
  * @param format The [RelativeDateTimeFormat] configuration specifying style and thresholds.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @return The formatted relative time string (e.g., "in 5 minutes", "2 hours ago").
  */
 fun LocalDateTime.formatRelative(
     now: LocalDateTime,
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    timeZone: TimeZone,
     format: RelativeDateTimeFormat,
-    locale: AppLocale = getCurrentLocale()
+    locale: AppLocale
 ): String = platformRelativeTimeFormat(
     target = this.toInstant(timeZone),
     now = now.toInstant(timeZone),
@@ -114,15 +113,15 @@ fun LocalDateTime.formatRelative(
  * ```
  *
  * @param now The reference point for calculating the relative time.
- * @param timeZone The time zone to use for the conversion to [Instant]. Defaults to the system's current default time zone.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param timeZone The time zone to use for the conversion to [Instant].
+ * @param locale An optional [AppLocale] to use for formatting.
  * @param block The DSL block for configuring the [RelativeDateTimeFormat].
  * @return The formatted relative time string (e.g., "in 5 minutes", "2 hours ago").
  */
 fun LocalDateTime.formatRelative(
     now: LocalDateTime,
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
-    locale: AppLocale = getCurrentLocale(),
+    timeZone: TimeZone,
+    locale: AppLocale,
     block: RealRelativeDateTimeFormatBuilder.() -> Unit
 ): String = platformRelativeTimeFormat(
     target = this.toInstant(timeZone),
@@ -148,8 +147,8 @@ fun LocalDateTime.formatRelative(
  *
  * @param to The end of the time interval.
  * @param format The [DateTimeFormat] to apply to both the start and end of the interval.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
- * @param timeZone The time zone to use. Defaults to the system's current default time zone.
+ * @param locale An optional [AppLocale] to use for formatting.
+ * @param timeZone The time zone to use.
  * @param onSameDate Custom combiner for events on the same day.
  * @param onSameMonth Custom combiner for events in the same month.
  * @param onSameYear Custom combiner for events in the same year.
@@ -159,8 +158,8 @@ fun LocalDateTime.formatRelative(
 fun LocalDateTime.formatInterval(
     to: LocalDateTime,
     format: DateTimeFormat,
-    locale: AppLocale = getCurrentLocale(),
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    locale: AppLocale,
+    timeZone: TimeZone,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
@@ -194,8 +193,8 @@ fun LocalDateTime.formatInterval(
  * ```
  *
  * @param to The end of the time interval.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
- * @param timeZone The time zone to use. Defaults to the system's current default time zone.
+ * @param locale An optional [AppLocale] to use for formatting.
+ * @param timeZone The time zone to use.
  * @param onSameDate Custom combiner for events on the same day.
  * @param onSameMonth Custom combiner for events in the same month.
  * @param onSameYear Custom combiner for events in the same year.
@@ -205,8 +204,8 @@ fun LocalDateTime.formatInterval(
  */
 fun LocalDateTime.formatInterval(
     to: LocalDateTime,
-    locale: AppLocale = getCurrentLocale(),
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    locale: AppLocale,
+    timeZone: TimeZone,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),

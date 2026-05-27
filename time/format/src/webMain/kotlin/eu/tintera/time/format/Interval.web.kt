@@ -18,7 +18,7 @@ internal actual fun nativeIntervalFormat(
     options = dateTimeFormatOptions(
         timeFormat = timeFormat,
         dateFormat = dateFormat,
-        timeZone = timeZone.toJsTimeZoneString()
+        timeZone = timeZone.toJsTimeZoneString(locale)
     )
 ).formatRange(
     startDate = Date(from.toEpochMilliseconds().toDouble()),

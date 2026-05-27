@@ -1,7 +1,6 @@
 package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
-import eu.tintera.locale.getCurrentLocale
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
@@ -35,14 +34,13 @@ expect fun getFirstDayOfWeek(): DayOfWeek
  * val fullName = month.formatName() // "January"
  * val shortName = month.formatName(format = MonthFormat.Name.Short) // "Jan"
  * ```
- *
+ * @param locale An optional [AppLocale] to use for formatting.
  * @param format The desired [MonthFormat.Name] style. Defaults to [MonthFormat.Name.Full].
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted month name.
  */
 fun Month.formatName(
+    locale: AppLocale,
     format: MonthFormat.Name = MonthFormat.Name.Full,
-    locale: AppLocale = getCurrentLocale()
 ): String {
     val dummyDate = LocalDate(year = 2026, month = this, day = 1)
     return dummyDate.formatMonthName(format = format, locale = locale)
@@ -60,14 +58,13 @@ fun Month.formatName(
  * val fullName = day.formatName() // "Monday"
  * val shortName = day.formatName(format = WeekDayFormat.ShortName) // "Mon"
  * ```
- *
+ * @param locale An optional [AppLocale] to use for formatting.
  * @param format The desired [WeekDayFormat] style. Defaults to [WeekDayFormat.FullName].
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
  * @return The formatted day of the week name.
  */
 fun DayOfWeek.formatName(
+    locale: AppLocale,
     format: WeekDayFormat = WeekDayFormat.FullName,
-    locale: AppLocale = getCurrentLocale()
 ): String {
     // January 1, 2026, was a Thursday (DayOfWeek.THURSDAY = 4).
     // We calculate an offset from Thursday to the target day to hit the correct day of the week.
@@ -83,7 +80,7 @@ fun DayOfWeek.formatName(
 /**
  * Returns the localized decimal separator symbol for the specified locale.
  *
- * @param locale The [AppLocale] to use. Defaults to the current default locale.
+ * @param locale The [AppLocale] to use.
  * @return The decimal separator character/string (e.g., "." or ",").
  */
-expect fun getDecimalSeparator(locale: AppLocale = getCurrentLocale()): String
+expect fun getDecimalSeparator(locale: AppLocale): String

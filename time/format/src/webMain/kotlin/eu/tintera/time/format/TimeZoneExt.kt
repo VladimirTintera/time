@@ -1,9 +1,11 @@
 package eu.tintera.time.format
 
-import eu.tintera.locale.getCurrentLocale
+import eu.tintera.locale.AppLocale
 import kotlinx.datetime.TimeZone
 
-internal fun TimeZone.toJsTimeZoneString(): String {
+internal fun TimeZone.toJsTimeZoneString(
+    locale: AppLocale
+): String {
     // 1. Pokud je to UTC, JS striktně vyžaduje "UTC"
     if (this == TimeZone.UTC) return "UTC"
 
@@ -17,7 +19,7 @@ internal fun TimeZone.toJsTimeZoneString(): String {
     }
 
     return try {
-        js.intl.DateTimeFormat(getCurrentLocale(), jsObject { timeZone = rawId })
+        js.intl.DateTimeFormat(locale, jsObject { timeZone = rawId })
         rawId // ID prošlo, můžeme ho bezpečně použít
     } catch (_: Throwable) {
         // Pokud ID selhalo (RangeError), bezpečně spadneme na zónu uživatele v prohlížeči

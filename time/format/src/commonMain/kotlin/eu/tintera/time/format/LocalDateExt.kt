@@ -1,7 +1,6 @@
 package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
-import eu.tintera.locale.getCurrentLocale
 import kotlinx.datetime.*
 
 /**
@@ -23,12 +22,12 @@ import kotlinx.datetime.*
  * ```
  *
  * @param format The [DateFormat] configuration to apply.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @return The formatted date string.
  */
 fun LocalDate.format(
     format: DateFormat,
-    locale: AppLocale = getCurrentLocale()
+    locale: AppLocale
 ): String = platformDateTimeFormat(
     LocalDateTime(
         year = year,
@@ -58,12 +57,12 @@ fun LocalDate.format(
  * // formatted will be "01/01/24" (depending on locale)
  * ```
  *
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @param block The DSL block for configuring the [DateFormat].
  * @return The formatted date string.
  */
 fun LocalDate.format(
-    locale: AppLocale = getCurrentLocale(),
+    locale: AppLocale,
     block: DateFormatBuilder.() -> Unit
 ) = format(
     format = DateFormat(block),
@@ -83,12 +82,12 @@ fun LocalDate.format(
  * ```
  *
  * @param format The desired [MonthFormat.Name] style.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @return The formatted month name string.
  */
 fun LocalDate.formatMonthName(
     format: MonthFormat.Name,
-    locale: AppLocale = getCurrentLocale()
+    locale: AppLocale
 ): String = format(locale) {
     day = null
     year = null
@@ -109,12 +108,12 @@ fun LocalDate.formatMonthName(
  * ```
  *
  * @param format The desired [WeekDayFormat] style. Defaults to [WeekDayFormat.FullName].
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
+ * @param locale An optional [AppLocale] to use for formatting.
  * @return The formatted weekday name string.
  */
 fun LocalDate.formatWeekDayName(
     format: WeekDayFormat = WeekDayFormat.FullName,
-    locale: AppLocale = getCurrentLocale()
+    locale: AppLocale
 ): String = format(locale = locale) {
     day = null
     year = null
@@ -141,8 +140,8 @@ fun LocalDate.formatWeekDayName(
  *
  * @param to The end of the date interval.
  * @param format The [DateFormat] to apply to both the start and end of the interval.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
- * @param timeZone The time zone to use. Defaults to the system's current default time zone.
+ * @param locale An optional [AppLocale] to use for formatting.
+ * @param timeZone The time zone to use.
  * @param onSameDate Custom combiner for events on the same day.
  * @param onSameMonth Custom combiner for events in the same month.
  * @param onSameYear Custom combiner for events in the same year.
@@ -152,8 +151,8 @@ fun LocalDate.formatWeekDayName(
 fun LocalDate.formatInterval(
     to: LocalDate,
     format: DateFormat,
-    locale: AppLocale = getCurrentLocale(),
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    locale: AppLocale,
+    timeZone: TimeZone,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
@@ -199,8 +198,8 @@ fun LocalDate.formatInterval(
  * ```
  *
  * @param to The end of the date interval.
- * @param locale An optional [AppLocale] to use for formatting. If null, the system default locale is used.
- * @param timeZone The time zone to use. Defaults to the system's current default time zone.
+ * @param locale An optional [AppLocale] to use for formatting.
+ * @param timeZone The time zone to use.
  * @param onSameDate Custom combiner for events on the same day.
  * @param onSameMonth Custom combiner for events in the same month.
  * @param onSameYear Custom combiner for events in the same year.
@@ -210,8 +209,8 @@ fun LocalDate.formatInterval(
  */
 fun LocalDate.formatInterval(
     to: LocalDate,
-    locale: AppLocale = getCurrentLocale(),
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    locale: AppLocale,
+    timeZone: TimeZone,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),

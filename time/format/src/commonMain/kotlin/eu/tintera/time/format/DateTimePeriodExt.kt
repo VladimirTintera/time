@@ -1,7 +1,6 @@
 package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
-import eu.tintera.locale.getCurrentLocale
 import kotlinx.datetime.DateTimePeriod
 
 /**
@@ -18,12 +17,12 @@ import kotlinx.datetime.DateTimePeriod
  * ```
  *
  * @param format The [DateTimePeriodFormat] configuration specifying style and component visibility.
- * @param locale The [AppLocale] to use. Defaults to the current system locale.
+ * @param locale The [AppLocale] to use.
  * @return The formatted period string.
  */
 fun DateTimePeriod.format(
     format: DateTimePeriodFormat,
-    locale: AppLocale = getCurrentLocale()
+    locale: AppLocale
 ) = platformPeriodFormat(
     period = this,
     clock = format,
@@ -46,12 +45,12 @@ fun DateTimePeriod.format(
  * // e.g., "2 months, 4 hours"
  * ```
  *
- * @param locale The [AppLocale] to use. Defaults to the current system locale.
+ * @param locale The [AppLocale] to use.
  * @param block The configuration block applied to the [DateTimePeriodFormatBuilder].
  * @return The formatted period string.
  */
 fun DateTimePeriod.format(
-    locale: AppLocale = getCurrentLocale(),
+    locale: AppLocale,
     block: DateTimePeriodFormatBuilder.() -> Unit
 ) = format(
     format = DateTimePeriodFormat(block),

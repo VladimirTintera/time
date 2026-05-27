@@ -6,9 +6,9 @@ import kotlin.time.Duration
 @TimeDslMarker
 class LocalDateTimeModifierBuilder internal constructor(
     initial: LocalDateTime,
-    timezone: TimeZone = TimeZone.currentSystemDefault()
+    timeZone: TimeZone
 ) {
-    private var currentTimeZone = timezone
+    private var currentTimeZone = timeZone
     private var currentDate: LocalDate = initial.date
     private var currentTime: LocalTime = initial.time
 
@@ -63,6 +63,10 @@ class LocalDateTimeModifierBuilder internal constructor(
     }
 }
 
-fun LocalDateTime.modify(block: LocalDateTimeModifierBuilder.() -> Unit): LocalDateTime {
-    return LocalDateTimeModifierBuilder(this).apply(block).build()
-}
+fun LocalDateTime.modify(
+    timeZone: TimeZone,
+    block: LocalDateTimeModifierBuilder.() -> Unit
+): LocalDateTime = LocalDateTimeModifierBuilder(
+    initial = this,
+    timeZone = timeZone
+).apply(block).build()

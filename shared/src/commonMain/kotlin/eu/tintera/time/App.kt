@@ -15,10 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.tintera.locale.getCurrentLocale
 import eu.tintera.locale.languageCode
 import eu.tintera.locale.localeForLangCode
 import eu.tintera.time.core.modify
-import eu.tintera.time.core.toLocalDateTime
 import eu.tintera.time.format.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
@@ -59,7 +59,8 @@ fun App() {
 
                 Text(
                     time.format(
-                        locale = localeForLangCode("cs")
+                        locale = localeForLangCode("cs"),
+                        timeZone = TimeZone.currentSystemDefault()
                     ) {
                         date {
                             full()
@@ -74,7 +75,8 @@ fun App() {
 
                 Text(
                     time.format(
-                        locale = localeForLangCode("cs")
+                        locale = localeForLangCode("cs"),
+                        timeZone = TimeZone.currentSystemDefault()
                     ) {
                         date {
                             full()
@@ -88,7 +90,10 @@ fun App() {
 
 
                 Text(
-                    time.format {
+                    time.format(
+                        locale = getCurrentLocale(),
+                        timeZone = TimeZone.currentSystemDefault()
+                    ) {
                         time {
                             short()
                         }
@@ -96,30 +101,36 @@ fun App() {
                 )
 
                 Text(
-                    time.toLocalDateTime().date.format {
+                    time.toLocalDateTime(TimeZone.currentSystemDefault()).date.format(getCurrentLocale()) {
                         full()
                     }
                 )
 
                 Text(
-                    time.toLocalDateTime().time.format {
+                    time.toLocalDateTime(TimeZone.currentSystemDefault()).time.format(getCurrentLocale()) {
                         full()
                     }
                 )
 
-                Text(time.toLocalDateTime().date.month.formatName())
-                Text(getFirstDayOfWeek().formatName())
+                Text(time.toLocalDateTime(TimeZone.currentSystemDefault()).date.month.formatName(getCurrentLocale()))
+                Text(getFirstDayOfWeek().formatName(getCurrentLocale()))
 
                 Text(
                     (time - 5.hours).formatRelative(
-                        locale = localeForLangCode("cs")
+                        now = Clock.System.now(),
+                        timeZone = TimeZone.currentSystemDefault(),
+                        locale = getCurrentLocale()
                     ) {
 
                     }
                 )
 
                 Text(
-                    "xxxx" + (time - 1000.days).formatRelative {
+                    "xxxx" + (time - 1000.days).formatRelative(
+                        now = Clock.System.now(),
+                        timeZone = TimeZone.currentSystemDefault(),
+                        locale = getCurrentLocale()
+                    ) {
                         style = FormatStyle.Full
                         years(5)
                         months(100)
@@ -127,20 +138,20 @@ fun App() {
                 )
 
                 Text(
-                    (time + 5.minutes).formatRelative {
-
-                    }
-                )
-
-                Text(
-                    (time + 5.minutes).formatRelative {
+                    (time + 5.minutes).formatRelative(
+                        now = Clock.System.now(),
+                        timeZone = TimeZone.currentSystemDefault(),
+                        locale = getCurrentLocale()
+                    ) {
                         style = FormatStyle.Short
                     }
                 )
 
                 Text(
                     time.formatInterval(
-                        to = time - 5.hours
+                        to = time - 5.hours,
+                        locale = getCurrentLocale(),
+                        timeZone = TimeZone.currentSystemDefault()
                     ) {
                         date {
                             short()
@@ -172,12 +183,13 @@ fun App() {
                 )
 
                 Text(
-                    time.toLocalDateTime().let { dt ->
+                    time.toLocalDateTime(TimeZone.currentSystemDefault()).let { dt ->
                         dt.formatInterval(
-                            to = dt.modify {
+                            to = dt.modify(TimeZone.currentSystemDefault()) {
                                 minusDays(10)
                             },
-                            locale = localeForLangCode("cs"),
+                            locale = getCurrentLocale(),
+                            timeZone = TimeZone.currentSystemDefault(),
                             onSameMonth = { interval, start, end ->
                                 if (interval.locale.languageCode == "cs") {
 
@@ -185,11 +197,9 @@ fun App() {
                                         locale = interval.locale
                                     ) { medium() }
 
-                                    var startPart = start.format(interval.locale) {
+                                    val startPart = start.format(interval.locale) {
                                         day = DayFormat.Numeric
                                     }.trim()
-
-                                    startPart += "."
 
                                     "$startPart – $endPart"
 
@@ -207,7 +217,8 @@ fun App() {
                             .formatInterval(
                                 to = date.minus(10, DateTimeUnit.DAY)
                                     .atTime(time.toLocalDateTime(timeZone = TimeZone.currentSystemDefault()).time),
-                                locale = localeForLangCode("en")
+                                locale = getCurrentLocale(),
+                                timeZone = TimeZone.currentSystemDefault()
                             ) {
                                 date {
                                     medium()
@@ -218,7 +229,7 @@ fun App() {
                 )
 
                 Text(
-                    text = DatePeriod(0, 3, 8).formatCalendar {
+                    text = DatePeriod(0, 3, 8).formatCalendar(getCurrentLocale()) {
                         years = UnitVisibility.Auto
                         months = UnitVisibility.Required
                         days = UnitVisibility.Required
@@ -226,7 +237,7 @@ fun App() {
                 )
 
                 Text(
-                    text = DateTimePeriod(0, 3, 8, hours = 10, minutes = 5).format {
+                    text = DateTimePeriod(0, 3, 8, hours = 10, minutes = 5).format(getCurrentLocale()) {
                         maxUnitsCount = null
                         calendar {
                             years = UnitVisibility.Auto
@@ -242,7 +253,11 @@ fun App() {
                 )
 
                 Text(
-                    (time - 3.seconds).formatRelative {
+                    (time - 3.seconds).formatRelative(
+                        now = Clock.System.now(),
+                        timeZone = TimeZone.currentSystemDefault(),
+                        locale = getCurrentLocale()
+                    ) {
                         style = FormatStyle.Full
                         years(5)
                         months(100)

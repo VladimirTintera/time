@@ -1,7 +1,6 @@
 package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
-import eu.tintera.locale.getCurrentLocale
 import kotlinx.datetime.*
 import kotlin.time.Instant
 
@@ -186,8 +185,8 @@ internal fun formatInterval(
  * @param from The start instant of the interval.
  * @param to The end instant of the interval.
  * @param format The [DateTimeFormat] configuration.
- * @param locale The [AppLocale] to use. Defaults to the current system locale.
- * @param timeZone The time zone to use. Defaults to the system's current default time zone.
+ * @param locale The [AppLocale] to use.
+ * @param timeZone The time zone to use.
  * @param onSameDate Custom combiner for events on the same day.
  * @param onSameMonth Custom combiner for events in the same month (all-day only).
  * @param onSameYear Custom combiner for events in the same year (all-day only).
@@ -198,8 +197,8 @@ fun formatInterval(
     from: Instant,
     to: Instant,
     format: DateTimeFormat,
-    locale: AppLocale = getCurrentLocale(),
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    locale: AppLocale,
+    timeZone: TimeZone,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),

@@ -1,7 +1,6 @@
 package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
-import eu.tintera.locale.getCurrentLocale
 import kotlinx.datetime.LocalTime
 import kotlin.time.Duration
 
@@ -19,12 +18,12 @@ import kotlin.time.Duration
  * ```
  *
  * @param format The [DurationFormat] configuration specifying style and unit visibility.
- * @param locale The [AppLocale] to use. Defaults to the current system locale.
+ * @param locale The [AppLocale] to use.
  * @return The formatted duration string.
  */
 fun Duration.format(
     format: DurationFormat,
-    locale: AppLocale = getCurrentLocale()
+    locale: AppLocale
 ): String = platformDurationFormat(
     duration = this,
     format = format,
@@ -43,12 +42,12 @@ fun Duration.format(
  * // e.g., "2 hours"
  * ```
  *
- * @param locale The [AppLocale] to use. Defaults to the current system locale.
+ * @param locale The [AppLocale] to use.
  * @param block The configuration block applied to the [DurationFormatBuilder].
  * @return The formatted duration string.
  */
 fun Duration.format(
-    locale: AppLocale = getCurrentLocale(),
+    locale: AppLocale,
     block: DurationFormatBuilder.() -> Unit
 ): String = format(
     format = DurationFormat(block),
@@ -68,12 +67,12 @@ fun Duration.format(
  * ```
  *
  * @param format The [DurationDigitalFormat] configuration.
- * @param locale The [AppLocale] to use. Defaults to the current system locale.
+ * @param locale The [AppLocale] to use.
  * @return The formatted digital duration string.
  */
 fun Duration.formatDigital(
     format: DurationDigitalFormat,
-    locale: AppLocale = getCurrentLocale()
+    locale: AppLocale
 ): String = digitalFormat(
     duration = this,
     format = format,
@@ -92,12 +91,12 @@ fun Duration.formatDigital(
  * // e.g., "12:30" (or "00:12:30" depending on stopwatch config)
  * ```
  *
- * @param locale The [AppLocale] to use. Defaults to the current system locale.
+ * @param locale The [AppLocale] to use.
  * @param block The configuration block applied to the [DurationDigitalFormatBuilder].
  * @return The formatted digital duration string.
  */
 fun Duration.formatDigital(
-    locale: AppLocale = getCurrentLocale(),
+    locale: AppLocale,
     block: DurationDigitalFormatBuilder.() -> Unit
 ): String = digitalFormat(
     duration = this,
@@ -127,7 +126,7 @@ private fun digitalFormat(
             val time = LocalTime(hours, minutes, seconds, nanoseconds)
 
             add(
-                time.format {
+                time.format(locale) {
                     hour = format.hour
                     minute = format.minute
                     second = format.second
