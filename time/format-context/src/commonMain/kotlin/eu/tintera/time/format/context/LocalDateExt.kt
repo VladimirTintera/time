@@ -1,51 +1,51 @@
 package eu.tintera.time.format.context
 
-import eu.tintera.locale.context.LocaleContext
-import eu.tintera.time.core.context.TimeZoneContext
+import eu.tintera.locale.AppLocale
 import eu.tintera.time.format.*
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /**
  * Formats this [LocalDate] into a string representation using the specified format,
- * resolved using the [LocaleContext] from the context.
+ * resolved using the [AppLocale] from the context.
  */
-context(locale: LocaleContext)
+context(locale: AppLocale)
 fun LocalDate.format(
     format: DateFormat
-): String = format(format, locale.locale)
+): String = format(format, locale)
 
 /**
  * Formats this [LocalDate] into a string representation using a DSL-configured format,
- * resolved using the [LocaleContext] from the context.
+ * resolved using the [AppLocale] from the context.
  */
-context(locale: LocaleContext)
+context(locale: AppLocale)
 fun LocalDate.format(
     block: DateFormatBuilder.() -> Unit
-): String = format(locale.locale, block)
+): String = format(locale, block)
 
 /**
  * Formats this [LocalDate] to return just the localized name of its month,
- * resolved using the [LocaleContext] from the context.
+ * resolved using the [AppLocale] from the context.
  */
-context(locale: LocaleContext)
+context(locale: AppLocale)
 fun LocalDate.formatMonthName(
     format: MonthFormat.Name
-): String = formatMonthName(format, locale.locale)
+): String = formatMonthName(format, locale)
 
 /**
  * Formats this [LocalDate] to return just the localized name of its day of the week,
- * resolved using the [LocaleContext] from the context.
+ * resolved using the [AppLocale] from the context.
  */
-context(locale: LocaleContext)
+context(locale: AppLocale)
 fun LocalDate.formatWeekDayName(
     format: WeekDayFormat = WeekDayFormat.FullName
-): String = formatWeekDayName(format, locale.locale)
+): String = formatWeekDayName(format, locale)
 
 /**
  * Formats the interval between this [LocalDate] and another [LocalDate] as a string,
- * resolved using the [LocaleContext] and [TimeZoneContext] from the context.
+ * resolved using the [AppLocale] and [TimeZone] from the context.
  */
-context(locale: LocaleContext, zone: TimeZoneContext)
+context(locale: AppLocale, timeZone: TimeZone)
 fun LocalDate.formatInterval(
     to: LocalDate,
     format: DateFormat,
@@ -56,8 +56,8 @@ fun LocalDate.formatInterval(
 ): String = formatInterval(
     to = to,
     format = format,
-    locale = locale.locale,
-    timeZone = zone.timeZone,
+    locale = locale,
+    timeZone = timeZone,
     onSameDate = onSameDate,
     onSameMonth = onSameMonth,
     onSameYear = onSameYear,
@@ -66,9 +66,9 @@ fun LocalDate.formatInterval(
 
 /**
  * Formats the interval between this [LocalDate] and another [LocalDate] using a DSL-configured format,
- * resolved using the [LocaleContext] and [TimeZoneContext] from the context.
+ * resolved using the [AppLocale] and [TimeZone] from the context.
  */
-context(locale: LocaleContext, zone: TimeZoneContext)
+context(locale: AppLocale, timeZone: TimeZone)
 fun LocalDate.formatInterval(
     to: LocalDate,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
@@ -78,8 +78,8 @@ fun LocalDate.formatInterval(
     block: DateFormatBuilder.() -> Unit
 ): String = formatInterval(
     to = to,
-    locale = locale.locale,
-    timeZone = zone.timeZone,
+    locale = locale,
+    timeZone = timeZone,
     onSameDate = onSameDate,
     onSameMonth = onSameMonth,
     onSameYear = onSameYear,

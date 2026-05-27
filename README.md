@@ -27,11 +27,11 @@ This library is designed to be **lightweight** and performant across multiple pl
 The library is split into separate modules to keep the core light and allow opt-in support for Kotlin's context parameters:
 
 * **`:locale`**: Mapped to native platform locale types (`AppLocale`).
-* **`:locale-context`**: Provides `LocaleContext` to manage the active locale context.
+* **`:locale-context`**: Provides `AppLocale` to manage the active locale context.
 * **`:time:core`**: Extensions for `kotlinx-datetime` types supporting calendar arithmetic and sequence generation (e.g., `LocalDateTime.plus`, `generateSequence`, `modify` builder).
-* **`:time:core-context`**: Context-receiver extensions for timezone-dependent functions (uses `TimeZoneContext`).
+* **`:time:core-context`**: Context-receiver extensions for timezone-dependent functions (uses `TimeZone`).
 * **`:time:format`**: The main DSL formatting API for formatting dates, times, intervals, and relative times.
-* **`:time:format-context`**: Context-receiver extensions for the formatting APIs. Integrates `LocaleContext` and `TimeZoneContext` to auto-resolve locale and timezone formatting parameters.
+* **`:time:format-context`**: Context-receiver extensions for the formatting APIs. Integrates `AppLocale` and `TimeZone` to auto-resolve locale and timezone formatting parameters.
 
 ---
 
@@ -50,22 +50,22 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 
 // 1. Define the contexts
-val czechLocale = localeContextOf(localeForLangCode("cs-CZ"))
-val pragueTimeZone = timeZoneContextOf(TimeZone.of("Europe/Prague"))
+val czechLocale = AppLocaleOf(localeForLangCode("cs-CZ"))
+val pragueTimeZone = TimeZoneOf(TimeZone.of("Europe/Prague"))
 
 // 2. Execute within the context scope
 context(czechLocale, pragueTimeZone) {
     val instant = Instant.parse("2026-05-27T10:00:00Z")
     
-    // toLocalDateTime resolves the TimeZoneContext automatically
+    // toLocalDateTime resolves the TimeZone automatically
     val localDateTime = instant.toLocalDateTime() 
     
-    // format resolves the LocaleContext automatically
+    // format resolves the AppLocale automatically
     val formattedDate = localDateTime.format {
         full()
     } // "středa 27. května 2026"
     
-    // modify resolves the TimeZoneContext automatically
+    // modify resolves the TimeZone automatically
     val modifiedDateTime = localDateTime.modify {
         plusDays(1)
         plusTime(LocalTime(12, 0))

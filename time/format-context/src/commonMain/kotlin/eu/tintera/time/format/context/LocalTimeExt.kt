@@ -1,6 +1,6 @@
 package eu.tintera.time.format.context
 
-import eu.tintera.locale.context.LocaleContext
+import eu.tintera.locale.AppLocale
 import eu.tintera.time.format.TimeFormat
 import eu.tintera.time.format.TimeFormatBuilder
 import eu.tintera.time.format.format
@@ -8,18 +8,18 @@ import kotlinx.datetime.LocalTime
 
 /**
  * Formats this [LocalTime] into a string representation using the specified format,
- * resolved using the [LocaleContext] from the context.
+ * resolved using the [AppLocale] from the context.
  */
-context(locale: LocaleContext)
+context(locale: AppLocale)
 fun LocalTime.format(
     format: TimeFormat
-): String = format(format, locale.locale)
+): String = format(format, locale)
 
 /**
  * Formats this [LocalTime] into a string representation using a DSL-configured format,
- * resolved using the [LocaleContext] from the context.
+ * resolved using the [AppLocale] from the context.
  */
-context(locale: LocaleContext)
+context(locale: AppLocale)
 fun LocalTime.format(
     block: TimeFormatBuilder.() -> Unit
-): String = format(locale.locale, block)
+): String = format(locale, block)

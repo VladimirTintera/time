@@ -1,53 +1,53 @@
 package eu.tintera.time.format.context
 
-import eu.tintera.locale.context.LocaleContext
-import eu.tintera.time.core.context.TimeZoneContext
+import eu.tintera.locale.AppLocale
 import eu.tintera.time.format.*
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 
 /**
  * Formats this [LocalDateTime] into a string representation using the specified format,
- * resolved using the [LocaleContext] from the context.
+ * resolved using the [AppLocale] from the context.
  */
-context(locale: LocaleContext)
+context(locale: AppLocale)
 fun LocalDateTime.format(
     format: DateTimeFormat
-): String = format(format, locale.locale)
+): String = format(format, locale)
 
 /**
  * Formats this [LocalDateTime] into a string representation using a DSL-configured format,
- * resolved using the [LocaleContext] from the context.
+ * resolved using the [AppLocale] from the context.
  */
-context(locale: LocaleContext)
+context(locale: AppLocale)
 fun LocalDateTime.format(
     block: DateTimeFormatBuilder.() -> Unit
-): String = format(locale.locale, block)
+): String = format(locale, block)
 
 /**
  * Formats this [LocalDateTime] as a relative time string from another [LocalDateTime],
- * resolved using the [LocaleContext] and [TimeZoneContext] from the context.
+ * resolved using the [AppLocale] and [TimeZone] from the context.
  */
-context(locale: LocaleContext, zone: TimeZoneContext)
+context(locale: AppLocale, timeZone: TimeZone)
 fun LocalDateTime.formatRelative(
     now: LocalDateTime,
     format: RelativeDateTimeFormat
-): String = formatRelative(now, zone.timeZone, format, locale.locale)
+): String = formatRelative(now, timeZone, format, locale)
 
 /**
  * Formats this [LocalDateTime] as a relative time string from another [LocalDateTime] using a DSL-configured format,
- * resolved using the [LocaleContext] and [TimeZoneContext] from the context.
+ * resolved using the [AppLocale] and [TimeZone] from the context.
  */
-context(locale: LocaleContext, zone: TimeZoneContext)
+context(locale: AppLocale, timeZone: TimeZone)
 fun LocalDateTime.formatRelative(
     now: LocalDateTime,
     block: RealRelativeDateTimeFormatBuilder.() -> Unit
-): String = formatRelative(now, zone.timeZone, locale.locale, block)
+): String = formatRelative(now, timeZone, locale, block)
 
 /**
  * Formats the interval between this [LocalDateTime] and another [LocalDateTime] as a string,
- * resolved using the [LocaleContext] and [TimeZoneContext] from the context.
+ * resolved using the [AppLocale] and [TimeZone] from the context.
  */
-context(locale: LocaleContext, zone: TimeZoneContext)
+context(locale: AppLocale, timeZone: TimeZone)
 fun LocalDateTime.formatInterval(
     to: LocalDateTime,
     format: DateTimeFormat,
@@ -58,8 +58,8 @@ fun LocalDateTime.formatInterval(
 ): String = formatInterval(
     to = to,
     format = format,
-    locale = locale.locale,
-    timeZone = zone.timeZone,
+    locale = locale,
+    timeZone = timeZone,
     onSameDate = onSameDate,
     onSameMonth = onSameMonth,
     onSameYear = onSameYear,
@@ -68,9 +68,9 @@ fun LocalDateTime.formatInterval(
 
 /**
  * Formats the interval between this [LocalDateTime] and another [LocalDateTime] using a DSL-configured format,
- * resolved using the [LocaleContext] and [TimeZoneContext] from the context.
+ * resolved using the [AppLocale] and [TimeZone] from the context.
  */
-context(locale: LocaleContext, zone: TimeZoneContext)
+context(locale: AppLocale, timeZone: TimeZone)
 fun LocalDateTime.formatInterval(
     to: LocalDateTime,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
@@ -80,8 +80,8 @@ fun LocalDateTime.formatInterval(
     block: DateTimeFormatBuilder.() -> Unit
 ): String = formatInterval(
     to = to,
-    locale = locale.locale,
-    timeZone = zone.timeZone,
+    locale = locale,
+    timeZone = timeZone,
     onSameDate = onSameDate,
     onSameMonth = onSameMonth,
     onSameYear = onSameYear,

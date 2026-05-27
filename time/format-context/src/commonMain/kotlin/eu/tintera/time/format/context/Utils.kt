@@ -1,6 +1,6 @@
 package eu.tintera.time.format.context
 
-import eu.tintera.locale.context.LocaleContext
+import eu.tintera.locale.AppLocale
 import eu.tintera.time.format.MonthFormat
 import eu.tintera.time.format.WeekDayFormat
 import eu.tintera.time.format.formatName
@@ -10,25 +10,25 @@ import kotlinx.datetime.Month
 
 /**
  * Formats the name of this [Month] into a localized string,
- * resolved using the [LocaleContext] from the context.
+ * resolved using the [AppLocale] from the context.
  */
-context(locale: LocaleContext)
+context(locale: AppLocale)
 fun Month.formatName(
     format: MonthFormat.Name = MonthFormat.Name.Full
-): String = formatName(locale.locale, format)
+): String = formatName(locale, format)
 
 /**
  * Formats the name of this [DayOfWeek] into a localized string,
- * resolved using the [LocaleContext] from the context.
+ * resolved using the [AppLocale] from the context.
  */
-context(locale: LocaleContext)
+context(locale: AppLocale)
 fun DayOfWeek.formatName(
     format: WeekDayFormat = WeekDayFormat.FullName
-): String = formatName(locale.locale, format)
+): String = formatName(locale, format)
 
 /**
  * Returns the localized decimal separator symbol for the active locale,
- * resolved using the [LocaleContext] from the context.
+ * resolved using the [AppLocale] from the context.
  */
-context(locale: LocaleContext)
-fun getDecimalSeparator(): String = getDecimalSeparator(locale.locale)
+context(locale: AppLocale)
+fun getDecimalSeparator(): String = getDecimalSeparator(locale)

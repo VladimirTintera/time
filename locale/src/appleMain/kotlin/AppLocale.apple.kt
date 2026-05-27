@@ -10,5 +10,5 @@ actual typealias AppLocale = NSLocale
 actual val AppLocale.languageCode: String
     get() = this.languageCode
 
-actual fun localeForLangCode(code: String): AppLocale = NSLocale.localeWithLocaleIdentifier(code)
+actual fun localeForLangCode(code: String): AppLocale = NSlocaleWithLocaleIdentifier(code)
 actual fun getCurrentLocale() = NSLocale.currentLocale

@@ -6,20 +6,25 @@ import eu.tintera.locale.getCurrentLocale
 /**
  * A context that holds the active [AppLocale] for formatting operations.
  */
-interface LocaleContext {
+interface AppLocale {
     val locale: AppLocale
 }
 
-internal data class LocaleContextImpl(
+internal data class AppLocaleImpl(
     override val locale: AppLocale
-) : LocaleContext
+) : AppLocale
 
 /**
- * Creates a [LocaleContext] instance with the specified [locale].
+ * Creates a [AppLocale] instance with the specified [locale].
  */
-fun localeContextOf(locale: AppLocale): LocaleContext = LocaleContextImpl(locale)
+fun AppLocaleOf(locale: AppLocale): AppLocale = AppLocaleImpl(locale)
 
 /**
- * Creates a [LocaleContext] instance with the current active locale of the system.
+ * Creates a [AppLocale] instance with the current active locale of the system.
  */
-fun currentLocaleContext(): LocaleContext = localeContextOf(getCurrentLocale())
+fun currentAppLocale(): AppLocale = AppLocaleOf(getCurrentLocale())
+
+
+inline fun <R> withCurrentLocale(block: context(AppLocale) () -> R): R {
+    return block(currentAppLocale())
+}

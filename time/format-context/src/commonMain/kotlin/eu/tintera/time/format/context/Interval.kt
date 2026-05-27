@@ -1,15 +1,15 @@
 package eu.tintera.time.format.context
 
-import eu.tintera.locale.context.LocaleContext
-import eu.tintera.time.core.context.TimeZoneContext
+import eu.tintera.locale.AppLocale
 import eu.tintera.time.format.*
-import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlin.time.Instant
 
 /**
  * Formats a time interval between two instants into a localized string using combiners for different date/time scenarios,
- * resolved using the [LocaleContext] and [TimeZoneContext] from the context.
+ * resolved using the [AppLocale] and [TimeZone] from the context.
  */
-context(locale: LocaleContext, zone: TimeZoneContext)
+context(locale: AppLocale, timeZone: TimeZone)
 fun formatInterval(
     from: Instant,
     to: Instant,
@@ -22,8 +22,8 @@ fun formatInterval(
     from = from,
     to = to,
     format = format,
-    locale = locale.locale,
-    timeZone = zone.timeZone,
+    locale = locale,
+    timeZone = timeZone,
     onSameDate = onSameDate,
     onSameMonth = onSameMonth,
     onSameYear = onSameYear,
