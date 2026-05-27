@@ -28,8 +28,8 @@ import kotlin.time.Duration.Companion.seconds
 @Preview
 fun App() {
 
-    SelectionContainer {
-        MaterialTheme {
+    MaterialTheme {
+        SelectionContainer {
 
             val scope = rememberCoroutineScope()
             val time by remember {
@@ -52,7 +52,7 @@ fun App() {
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     items(locales) {
-                        TestItem(
+                        LocaleItem(
                             modifier = Modifier.fillMaxWidth(),
                             locale = it,
                             time = time

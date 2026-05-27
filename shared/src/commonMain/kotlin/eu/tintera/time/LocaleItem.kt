@@ -1,6 +1,8 @@
 package eu.tintera.time
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -9,9 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.tintera.locale.AppLocale
+import eu.tintera.locale.displayName
 import eu.tintera.locale.languageCode
 import eu.tintera.locale.languageTag
-import eu.tintera.locale.localeForLangCode
 import eu.tintera.time.core.context.modify
 import eu.tintera.time.core.context.toLocalDateTime
 import eu.tintera.time.format.*
@@ -25,7 +27,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 @Composable
-fun TestItem(
+fun LocaleItem(
     modifier: Modifier,
     locale: AppLocale,
     time: Instant
@@ -34,7 +36,11 @@ fun TestItem(
         Column(
              modifier = Modifier.padding(16.dp)
         ) {
-            Text(text = locale.languageTag, style = MaterialTheme.typography.headlineSmall)
+            Column {
+                Text(text = locale.displayName, style = MaterialTheme.typography.headlineSmall)
+                Text(text = locale.languageTag, style = MaterialTheme.typography.headlineSmall)
+            }
+            Spacer(Modifier.height(16.dp))
             Text(
                 time.format {
                     date {
@@ -93,7 +99,7 @@ fun TestItem(
             )
 
             Text(
-                "xxxx" + (time - 1000.days).formatRelative(
+                (time - 1000.days).formatRelative(
                     now = Clock.System.now(),
                 ) {
                     style = FormatStyle.Full
@@ -207,9 +213,7 @@ fun TestItem(
 
             Text(
                 (time - 3.seconds).formatRelative(
-                    now = Clock.System.now(),
-                    locale = localeForLangCode("en"),
-                    timeZone = TimeZone.currentSystemDefault()
+                    now = Clock.System.now()
                 ) {
                     style = FormatStyle.Full
                     years(5)

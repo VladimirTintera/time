@@ -24,21 +24,22 @@ expect val AppLocale.languageTag: String
 
 // Volitelný kód země/regionu (např. "US", "CZ") - na platformách může být prázdný
 expect val AppLocale.regionCode: String
+expect val AppLocale.displayName: String
 
 
 /**
  * Creates an [AppLocale] instance for the specified language or locale code.
  *
- * @param code The language code or locale identifier (e.g., "en", "cs", "en_US", "cs-CZ").
+ * @param tag The language code or locale identifier (e.g., "en", "cs", "en_US", "cs-CZ").
  * @return The corresponding [AppLocale].
  */
-expect fun localeForLangCode(code: String): AppLocale
+expect fun localeForLanguageTag(tag: String): AppLocale
 
 /**
  * Returns the current active locale of the system or application.
  *
  * @return The current default [AppLocale].
  */
-expect fun getCurrentLocale(): AppLocale
+expect val currentLocale: AppLocale
 
 expect fun availableLocales(): List<AppLocale>

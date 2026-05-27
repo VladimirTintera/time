@@ -24,7 +24,7 @@ internal actual fun nativeRelativeTimeFormat(
             MeasureUnit.MINUTES -> components.minute = measurable.value.toLong()
             MeasureUnit.SECOND -> components.second = measurable.value.toLong()
         }
-    }
+    } else components.second = 0
 
     val formatter = NSRelativeDateTimeFormatter().apply {
         this.locale = locale
@@ -35,6 +35,7 @@ internal actual fun nativeRelativeTimeFormat(
         }
 
         dateTimeStyle = NSRelativeDateTimeFormatterStyleNamed
+
     }
 
     return formatter.localizedStringFromDateComponents(dateComponents = components)
