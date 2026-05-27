@@ -17,7 +17,7 @@ kotlin {
     }
 
     androidLibrary {
-        namespace = "eu.tintera.time.format"
+        namespace = "eu.tintera.time.core"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
 
