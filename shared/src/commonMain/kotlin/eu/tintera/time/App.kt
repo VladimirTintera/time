@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.tintera.locale.languageCode
+import eu.tintera.locale.localeForLangCode
 import eu.tintera.time.core.context.modify
 import eu.tintera.time.core.context.toLocalDateTime
 import eu.tintera.time.format.*
@@ -37,7 +38,6 @@ import kotlin.time.Duration.Companion.seconds
 fun App() {
 
     withRegionalContext {
-
         SelectionContainer {
             MaterialTheme {
                 Column(
@@ -231,7 +231,9 @@ fun App() {
 
                     Text(
                         (time - 3.seconds).formatRelative(
-                            now = Clock.System.now()
+                            now = Clock.System.now(),
+                            locale = localeForLangCode("en"),
+                            timeZone = TimeZone.currentSystemDefault()
                         ) {
                             style = FormatStyle.Full
                             years(5)
