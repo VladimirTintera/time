@@ -55,5 +55,8 @@ kotlin {
             api(projects.time.coreContext)
             implementation(projects.locale)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
     }
 }
