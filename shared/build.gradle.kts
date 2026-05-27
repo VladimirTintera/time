@@ -70,6 +70,7 @@ kotlin {
             implementation(projects.time.core)
             implementation(projects.time.coreContext)
             implementation(projects.locale)
+            implementation(projects.time.formatContext)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
