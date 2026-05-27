@@ -9,3 +9,4 @@ actual val AppLocale.languageCode: String
 
 actual fun localeForLangCode(code: String): Locale = Locale.of(code)
 actual fun getCurrentLocale(): Locale = Locale.getDefault()
+actual fun availableLocales(): List<AppLocale> = Locale.availableLocales().toList()

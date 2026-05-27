@@ -9,3 +9,8 @@ actual val AppLocale.languageCode: String
 
 actual fun localeForLangCode(code: String): AppLocale = ULocale(code)
 actual fun getCurrentLocale(): AppLocale = ULocale.getDefault()
+actual fun availableLocales(): List<AppLocale> = ULocale.getAvailableLocales().toList()
+actual val AppLocale.languageTag: String
+    get() = this.toLanguageTag()
+actual val AppLocale.regionCode: String
+    get() = this.country

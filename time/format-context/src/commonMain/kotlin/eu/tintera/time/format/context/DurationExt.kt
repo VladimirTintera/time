@@ -1,6 +1,6 @@
 package eu.tintera.time.format.context
 
-import eu.tintera.locale.context.AppLocale
+import eu.tintera.locale.AppLocale
 import eu.tintera.time.format.*
 import kotlin.time.Duration
 
@@ -8,7 +8,7 @@ import kotlin.time.Duration
  * Formats this [Duration] into a localized text representation,
  * resolved using the [AppLocale] from the context.
  */
-context(AppLocale)
+context(locale: AppLocale)
 fun Duration.format(
     format: DurationFormat
 ): String = format(format, locale)
