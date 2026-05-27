@@ -69,16 +69,18 @@ fun OpenEndRange<LocalDateTime>.slice(
 
 fun LocalDateTime.findInterval(
     period: DateTimePeriod,
-    sequence: Sequence<OpenEndRange<LocalDateTime>>,
     timeZone: TimeZone
 ): OpenEndRange<LocalDateTime>? {
 
-    // Pokud je to čistě časová perioda (hodiny/minuty), spočítáme to okamžitě matematicky
     if (period.years == 0 && period.months == 0 && period.days == 0) {
         return findTimeInterval(period.timeDuration, timeZone)
     }
 
-    return findInterval(sequence.toList())
+    return findInterval(
+        generateSequence(period, timeZone).takeWhile { interval ->
+            interval.start <= this
+        }.toList()
+    )
 }
 
 fun LocalDateTime.findInterval(
@@ -86,9 +88,9 @@ fun LocalDateTime.findInterval(
 ): OpenEndRange<LocalDateTime>? {
     val index = intervals.binarySearch { interval ->
         when {
-            this < interval.start -> 1       // Hledaný čas je před bucketem -> hledej vlevo
-            this >= interval.endExclusive -> -1 // Hledaný čas je za bucketem -> hledej vpravo
-            else -> 0                         // Trefa! To je náš bucket
+            this < interval.start -> -1       // Hledaný čas je vlevo od bucketu -> hledej vlevo (záporné číslo)
+            this >= interval.endExclusive -> 1  // Hledaný čas je vpravo od bucketu -> hledej vpravo (kladné číslo)
+            else -> 0                           // Trefa! To je náš bucket
         }
     }
 
@@ -112,3 +114,13 @@ fun LocalDateTime.findTimeInterval(
 
     return startLdt..<endLdt
 }
+
+fun LocalDateTime.floorTo(
+    period: DateTimePeriod,
+    timeZone: TimeZone
+): LocalDateTime = findInterval(period, timeZone)?.start ?: this
+
+fun LocalDateTime.ceilTo(
+    period: DateTimePeriod,
+    timeZone: TimeZone
+) = findInterval(period, timeZone)?.endExclusive ?: this

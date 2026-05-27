@@ -35,8 +35,7 @@ fun LocalDateTime.plus(duration: Duration): LocalDateTime =
 context(timeZone: TimeZone)
 fun LocalDateTime.generateSequence(
     period: DateTimePeriod
-): Sequence<OpenEndRange<LocalDateTime>> =
-    generateSequence(period, timeZone)
+): Sequence<OpenEndRange<LocalDateTime>> = generateSequence(period, timeZone)
 
 /**
  * Slices this range of [LocalDateTime] into smaller intervals of [period] length,
@@ -54,10 +53,9 @@ fun OpenEndRange<LocalDateTime>.slice(
  */
 context(timeZone: TimeZone)
 fun LocalDateTime.findInterval(
-    period: DateTimePeriod,
-    sequence: Sequence<OpenEndRange<LocalDateTime>>
+    period: DateTimePeriod
 ): OpenEndRange<LocalDateTime>? =
-    findInterval(period, sequence, timeZone)
+    findInterval(period, timeZone)
 
 /**
  * Finds the time interval of the given [duration] containing this [LocalDateTime],
@@ -66,5 +64,14 @@ fun LocalDateTime.findInterval(
 context(timeZone: TimeZone)
 fun LocalDateTime.findTimeInterval(
     duration: Duration
-): OpenEndRange<LocalDateTime> =
-    findTimeInterval(duration, timeZone)
+): OpenEndRange<LocalDateTime> = findTimeInterval(duration, timeZone)
+
+context(timeZone: TimeZone)
+fun LocalDateTime.floorTo(period: DateTimePeriod): LocalDateTime {
+    return findInterval(period, timeZone)?.start ?: this
+}
+
+context(timeZone: TimeZone)
+fun LocalDateTime.ceilTo(period: DateTimePeriod): LocalDateTime {
+    return findInterval(period, timeZone)?.endExclusive ?: this
+}
