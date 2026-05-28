@@ -164,20 +164,7 @@ class DateFormatBuilder internal constructor() : DateFormat {
         weekDay = WeekDayFormat.FullName // Tohle dělá "Full" skutečným Fullem
     }
 
-    /**
-     * Builds and returns a [DateFormat] instance.
-     *
-     * Example:
-     * ```kotlin
-     * val builder = DateFormatBuilder().apply {
-     *     year = YearFormat.FourDigits
-     * }
-     * val format = builder.build()
-     * ```
-     *
-     * @return The configured [DateFormat].
-     */
-    fun build(): DateFormat = this
+    internal fun build(): DateFormat = this
 
     companion object {
         val defaultConfig: DateFormatBuilder.() -> Unit = {

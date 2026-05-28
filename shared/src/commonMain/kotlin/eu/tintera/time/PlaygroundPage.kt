@@ -17,194 +17,173 @@ import eu.tintera.time.core.periodDays
 import eu.tintera.time.core.timeDuration
 import eu.tintera.time.format.context.format
 import eu.tintera.time.format.context.formatRelative
-import eu.tintera.time.format.context.withRegionalContext
-import eu.tintera.time.format.format
 import kotlinx.datetime.*
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-val LocalTimeZone = staticCompositionLocalOf<TimeZone> {
-    error("No TimeZone provided")
-}
-val LocalAppLocale = staticCompositionLocalOf<AppLocale> {
-    error("No Locale provided")
-}
 
 context(timeZone: TimeZone, locale: AppLocale)
 @Composable
-fun ProvideRegionalContext(content: @Composable () -> Unit) {
-    CompositionLocalProvider(
-        LocalTimeZone provides timeZone,
-        LocalAppLocale provides locale
-    ) {
-        content()
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
 fun PlaygroundPage(paddingValues: PaddingValues) {
-    withRegionalContext {
-        ProvideRegionalContext {
-            var time by remember {
-                mutableStateOf(Clock.System.now().toLocalDateTime())
-            }
+    var time by remember {
+        mutableStateOf(Clock.System.now().toLocalDateTime())
+    }
 
-            LazyVerticalGrid(
-                modifier = Modifier.padding(paddingValues).consumeWindowInsets(paddingValues).fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                columns = GridCells.Adaptive(minSize = 300.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+    LazyVerticalGrid(
+        modifier = Modifier.padding(paddingValues).consumeWindowInsets(paddingValues).fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        columns = GridCells.Adaptive(minSize = 300.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth()
             ) {
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
+                var period: DateTimePeriod? by remember {
+                    mutableStateOf(null)
+                }
 
-                        var period: DateTimePeriod? by remember {
-                            mutableStateOf(null)
-                        }
-
-                        Row(
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                            horizontalArrangement = Arrangement.spacedBy(24.dp)
-                        ) {
-                            var dateDialog by remember {
-                                mutableStateOf(false)
-                            }
-                            val datePickerState = rememberDatePickerState(
-                                initialSelectedDateMillis = time.date.atStartOfDayIn(TimeZone.UTC)
-                                    .toEpochMilliseconds()
-                            )
-                            if (dateDialog) DatePickerDialog(
-                                onDismissRequest = { dateDialog = false },
-                                confirmButton = {
-                                    Button(
-                                        onClick = {
-                                            datePickerState.selectedDateMillis?.also {
-                                                time = Instant.fromEpochMilliseconds(it)
-                                                    .toLocalDateTime(TimeZone.UTC).date.atTime(time.time)
-                                                dateDialog = false
-                                            }
-                                        }
-                                    ) {
-                                        Text("Ok")
-                                    }
-                                },
-                                dismissButton = {
-                                    TextButton(
-                                        onClick = { dateDialog = false }
-                                    ) {
-                                        Text("Cancel")
+                Row(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp)
+                ) {
+                    var dateDialog by remember {
+                        mutableStateOf(false)
+                    }
+                    val datePickerState = rememberDatePickerState(
+                        initialSelectedDateMillis = time.date.atStartOfDayIn(TimeZone.UTC)
+                            .toEpochMilliseconds()
+                    )
+                    if (dateDialog) DatePickerDialog(
+                        onDismissRequest = { dateDialog = false },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    datePickerState.selectedDateMillis?.also {
+                                        time = Instant.fromEpochMilliseconds(it)
+                                            .toLocalDateTime(TimeZone.UTC).date.atTime(time.time)
+                                        dateDialog = false
                                     }
                                 }
                             ) {
-                                DatePicker(
-                                    state = datePickerState
-                                )
+                                Text("Ok")
                             }
-
-                            var timeDialog by remember {
-                                mutableStateOf(false)
-                            }
-
-                            val timePickerState = rememberTimePickerState(
-                                initialHour = time.time.hour,
-                                initialMinute = time.time.minute
-                            )
-                            if (timeDialog) TimePickerDialog(
-                                onDismissRequest = { timeDialog = false },
-                                confirmButton = {
-                                    Button(
-                                        onClick = {
-                                            time = time.date.atTime(timePickerState.hour, timePickerState.minute)
-                                            timeDialog = false
-                                        }
-                                    ) { Text("Ok") }
-                                },
-                                dismissButton = {
-                                    TextButton(
-                                        onClick = { timeDialog = false }
-                                    ) {
-                                        Text("Cancel")
-                                    }
-                                },
-                                title = { Text("Pick time") }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = { dateDialog = false }
                             ) {
-                                TimePicker(
-                                    state = timePickerState
-                                )
-                            }
-                            TextButton(onClick = { dateDialog = true }) {
-                                Text(time.date.format())
-                            }
-
-                            TextButton(onClick = { timeDialog = true }) {
-                                Text(time.time.format())
+                                Text("Cancel")
                             }
                         }
+                    ) {
+                        DatePicker(
+                            state = datePickerState
+                        )
+                    }
 
-                        period?.also {
-                            EditDateTimePeriodDialog(
-                                it,
-                                onDismissRequest = { period = null },
-                                onPeriodSaved = { period = it })
-                        }
+                    var timeDialog by remember {
+                        mutableStateOf(false)
+                    }
+
+                    val timePickerState = rememberTimePickerState(
+                        initialHour = time.time.hour,
+                        initialMinute = time.time.minute
+                    )
+                    if (timeDialog) TimePickerDialog(
+                        onDismissRequest = { timeDialog = false },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    time = time.date.atTime(timePickerState.hour, timePickerState.minute)
+                                    timeDialog = false
+                                }
+                            ) { Text("Ok") }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = { timeDialog = false }
+                            ) {
+                                Text("Cancel")
+                            }
+                        },
+                        title = { Text("Pick time") }
+                    ) {
+                        TimePicker(
+                            state = timePickerState
+                        )
+                    }
+                    TextButton(onClick = { dateDialog = true }) {
+                        Text(time.date.format())
+                    }
+
+                    TextButton(onClick = { timeDialog = true }) {
+                        Text(time.time.format())
                     }
                 }
 
-                item {
+                period?.also {
+                    EditDateTimePeriodDialog(
+                        it,
+                        onDismissRequest = { period = null },
+                        onPeriodSaved = { period = it })
+                }
+            }
+        }
 
-                    var period by remember { mutableStateOf(1.periodDays) }
+        item {
 
-                    var periodEditDialog by remember { mutableStateOf(false) }
+            var period by remember { mutableStateOf(1.periodDays) }
 
-                    if (periodEditDialog) EditDateTimePeriodDialog(
-                        period,
-                        onDismissRequest = { periodEditDialog = false },
-                        onPeriodSaved = {
-                            period = it
-                            periodEditDialog = false
-                        }
+            var periodEditDialog by remember { mutableStateOf(false) }
+
+            if (periodEditDialog) EditDateTimePeriodDialog(
+                period,
+                onDismissRequest = { periodEditDialog = false },
+                onPeriodSaved = {
+                    period = it
+                    periodEditDialog = false
+                }
+            )
+
+            Card {
+                Column(
+                    modifier = Modifier.padding(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = { periodEditDialog = true }
+                    ) {
+                        Text("Period: ")
+                        Text(period.format())
+                    }
+
+                    val firstDate = time.plus(period)
+
+                    Text(firstDate.format())
+
+                    val diff = time.minus(firstDate)
+
+                    Text(
+                        text = "Total difference from start: ${diff.format()}"
                     )
 
-                    Card {
-                        Column(
-                            modifier = Modifier.padding(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Button(
-                                onClick = { periodEditDialog = true }
-                            ) {
-                                Text("Period: ")
-                                Text(period.format())
-                            }
-
-                            val firstDate = time.plus(period)
-
-                            Text(firstDate.format())
-
-                            val diff = time.minus(firstDate)
-
+                    time.generateSequence(period).take(10).forEach { interval ->
+                        Column {
                             Text(
-                                text = "Total difference from start: ${diff.format()}"
+                                interval.format {
+                                    date { short() }
+                                    if (period.timeDuration != Duration.ZERO)
+                                        time { short() }
+                                }
                             )
 
-                            time.generateSequence(period).take(10).forEach { interval ->
-                                Column {
-                                    Text(
-                                        interval.format(LocalAppLocale.current, LocalTimeZone.current) {
-                                            date { short() }
-                                            if (period.timeDuration != Duration.ZERO)
-                                                time { short() }
-                                        }
-                                    )
-
-                                    Text(interval.start.formatRelative(time), color = LocalContentColor.current.copy(alpha = 0.3f))
-                                }
-                            }
+                            Text(
+                                interval.start.formatRelative(time),
+                                color = LocalContentColor.current.copy(alpha = 0.3f)
+                            )
                         }
                     }
                 }

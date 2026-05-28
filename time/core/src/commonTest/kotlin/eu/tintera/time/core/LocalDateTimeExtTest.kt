@@ -151,4 +151,68 @@ class LocalDateTimeExtTest {
         assertEquals(LocalDateTime(2023, 1, 1, 10, 0, 0, 0), floored)
         assertEquals(LocalDateTime(2023, 1, 1, 11, 0, 0, 0), ceiled)
     }
+
+    @Test
+    fun testMinusDateTimePeriod() {
+        val ldt = LocalDateTime(2023, 3, 4, 14, 0, 0, 0)
+        val period = DateTimePeriod(years = 1, months = 2, days = 3, hours = 4)
+        val result = ldt.minus(period, tz)
+        assertEquals(LocalDateTime(2022, 1, 1, 10, 0, 0, 0), result)
+    }
+
+    @Test
+    fun testRoundTo() {
+        val target = LocalDateTime(2023, 1, 1, 10, 15, 0, 0)
+        val period = DateTimePeriod(hours = 1)
+        val rounded = target.roundTo(period, tz)
+        assertEquals(LocalDateTime(2023, 1, 1, 10, 0, 0, 0), rounded)
+
+        val target2 = LocalDateTime(2023, 1, 1, 10, 45, 0, 0)
+        val rounded2 = target2.roundTo(period, tz)
+        assertEquals(LocalDateTime(2023, 1, 1, 11, 0, 0, 0), rounded2)
+    }
+
+    @Test
+    fun testMinusLocalDateTime() {
+        val start = LocalDateTime(2023, 1, 1, 10, 0)
+        val end = LocalDateTime(2023, 1, 1, 12, 0)
+        val duration = start.minus(end)
+        // Wait, minus computes end - start, so end - start is 2.hours
+        assertEquals(2.hours, duration)
+    }
+
+    @Test
+    fun testGenerateSequenceWithDirection() {
+        val start = LocalDateTime(2023, 1, 1, 0, 0)
+        val period = DateTimePeriod(days = 1)
+        
+        // Forward
+        val seqForward = start.generateSequence(SequenceDirection.Forward, period, tz)
+        val forwardList = seqForward.take(2).toList()
+        assertEquals(LocalDateTime(2023, 1, 1, 0, 0)..<LocalDateTime(2023, 1, 2, 0, 0), forwardList[0])
+        assertEquals(LocalDateTime(2023, 1, 2, 0, 0)..<LocalDateTime(2023, 1, 3, 0, 0), forwardList[1])
+
+        // Backward
+        val seqBackward = start.generateSequence(SequenceDirection.Backward, period, tz)
+        val backwardList = seqBackward.take(2).toList()
+        assertEquals(LocalDateTime(2022, 12, 31, 0, 0)..<LocalDateTime(2023, 1, 1, 0, 0), backwardList[0])
+        assertEquals(LocalDateTime(2022, 12, 30, 0, 0)..<LocalDateTime(2022, 12, 31, 0, 0), backwardList[1])
+    }
+
+    @Test
+    fun testGenerateSequenceWithPeriodSign() {
+        val start = LocalDateTime(2023, 1, 1, 0, 0)
+        
+        // Positive period (Forward)
+        val periodPos = DateTimePeriod(days = 1)
+        val seqPos = start.generateSequence(periodPos, tz)
+        val posList = seqPos.take(2).toList()
+        assertEquals(LocalDateTime(2023, 1, 1, 0, 0)..<LocalDateTime(2023, 1, 2, 0, 0), posList[0])
+
+        // Negative period (Backward)
+        val periodNeg = -DateTimePeriod(days = 1)
+        val seqNeg = start.generateSequence(periodNeg, tz)
+        val negList = seqNeg.take(2).toList()
+        assertEquals(LocalDateTime(2022, 12, 31, 0, 0)..<LocalDateTime(2023, 1, 1, 0, 0), negList[0])
+    }
 }

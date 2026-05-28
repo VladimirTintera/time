@@ -26,6 +26,21 @@ fun LocalDateTime.plus(
     return toInstant(timeZone).plus(period, timeZone).toLocalDateTime(timeZone)
 }
 
+/**
+ * Returns a new [LocalDateTime] with the given [DateTimePeriod] subtracted from this [LocalDateTime] in the specified [TimeZone].
+ *
+ * Example:
+ * ```kotlin
+ * val ldt = LocalDateTime(2025, 4, 15, 12, 0)
+ * val period = DateTimePeriod(days = 1)
+ * val tz = TimeZone.UTC
+ * val result = ldt.minus(period, tz)
+ * ```
+ *
+ * @param period The period to subtract.
+ * @param timeZone The time zone in which the calculation is performed.
+ * @return A [LocalDateTime] representing the difference.
+ */
 fun LocalDateTime.minus(
     period: DateTimePeriod,
     timeZone: TimeZone
@@ -160,6 +175,23 @@ internal fun LocalDateTime.generateDescendingSequence(
     }
 }
 
+/**
+ * Generates an infinite sequence of consecutive, non-overlapping intervals starting from this [LocalDateTime] in a specified direction.
+ *
+ * Example:
+ * ```kotlin
+ * val ldt = LocalDateTime(2025, 4, 15, 12, 0)
+ * val period = DateTimePeriod(days = 1)
+ * val tz = TimeZone.UTC
+ * val seq = ldt.generateSequence(SequenceDirection.Forward, period, tz)
+ * ```
+ *
+ * @param direction The direction of sequence generation (Forward or Backward).
+ * @param period The period of each interval. Must be positive.
+ * @param timeZone The time zone in which the calculation is performed.
+ * @return A sequence of [OpenEndRange] of [LocalDateTime].
+ * @throws IllegalArgumentException if the [period] is not positive.
+ */
 fun LocalDateTime.generateSequence(
     direction: SequenceDirection,
     period: DateTimePeriod,
@@ -178,6 +210,22 @@ fun LocalDateTime.generateSequence(
     }
 }
 
+/**
+ * Generates an infinite sequence of consecutive, non-overlapping intervals starting from this [LocalDateTime] based on the sign of the period.
+ *
+ * Example:
+ * ```kotlin
+ * val ldt = LocalDateTime(2025, 4, 15, 12, 0)
+ * val period = DateTimePeriod(days = 1)
+ * val tz = TimeZone.UTC
+ * val seq = ldt.generateSequence(period, tz)
+ * ```
+ *
+ * @param period The period of each interval. A positive period generates ascending intervals, a negative period generates descending intervals.
+ * @param timeZone The time zone in which the calculation is performed.
+ * @return A sequence of [OpenEndRange] of [LocalDateTime].
+ * @throws IllegalArgumentException if the [period] is zero.
+ */
 fun LocalDateTime.generateSequence(
     period: DateTimePeriod,
     timeZone: TimeZone
@@ -328,7 +376,7 @@ fun LocalDateTime.findTimeInterval(
     timeZone: TimeZone
 ): OpenEndRange<LocalDateTime> {
 
-    require(duration != Duration.ZERO) { "Duration must not be zero" }
+    require(duration > Duration.ZERO) { "Duration must be positive" }
 
     val absoluteDuration = duration.absoluteValue
     val totalDurationMs = absoluteDuration.inWholeMilliseconds
@@ -387,6 +435,21 @@ fun LocalDateTime.ceilTo(
     timeZone: TimeZone
 ) = findInterval(period, timeZone)?.endExclusive ?: this
 
+/**
+ * Rounds this [LocalDateTime] to the nearest interval boundary of [DateTimePeriod] in the specified [TimeZone].
+ *
+ * Example:
+ * ```kotlin
+ * val ldt = LocalDateTime(2025, 4, 15, 12, 15)
+ * val period = DateTimePeriod(hours = 1)
+ * val tz = TimeZone.UTC
+ * val rounded = ldt.roundTo(period, tz)
+ * ```
+ *
+ * @param period The period defining the interval grid.
+ * @param timeZone The time zone in which the calculation is performed.
+ * @return The rounded [LocalDateTime].
+ */
 fun LocalDateTime.roundTo(
     period: DateTimePeriod,
     timeZone: TimeZone
@@ -403,6 +466,19 @@ fun LocalDateTime.roundTo(
     }
 }
 
+/**
+ * Calculates the duration between this [LocalDateTime] and another [LocalDateTime] in UTC.
+ *
+ * Example:
+ * ```kotlin
+ * val start = LocalDateTime(2025, 4, 15, 10, 0)
+ * val end = LocalDateTime(2025, 4, 15, 12, 0)
+ * val duration = start.minus(end)
+ * ```
+ *
+ * @param other The other [LocalDateTime] to subtract.
+ * @return The [Duration] from this [LocalDateTime] to [other] (computed as other - this).
+ */
 fun LocalDateTime.minus(other: LocalDateTime): Duration {
     val thisInstant = this.toInstant(TimeZone.UTC)
     val otherInstant = other.toInstant(TimeZone.UTC)

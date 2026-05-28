@@ -111,16 +111,7 @@ class DateTimePeriodFormatBuilder internal constructor() {
         clock = ClockComponents(block)
     }
 
-    /**
-     * Builds and returns a [DateTimePeriodFormat] instance based on the builder's state.
-     *
-     * Example:
-     * ```kotlin
-     * val builder = DateTimePeriodFormatBuilder()
-     * val format = builder.build()
-     * ```
-     */
-    fun build(): DateTimePeriodFormat = DateTimePeriodFormatImpl(
+    internal fun build(): DateTimePeriodFormat = DateTimePeriodFormatImpl(
         calendarComponents = calendar ?: CalendarComponents {},
         clockComponents = clock ?: ClockComponents {},
         style = style,

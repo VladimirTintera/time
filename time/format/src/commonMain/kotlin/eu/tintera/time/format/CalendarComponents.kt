@@ -96,18 +96,7 @@ open class CalendarComponentsBuilder internal constructor() {
     fun fullAuto() = full(UnitVisibility.Auto)
     fun fullRequired() = full(UnitVisibility.Required)
 
-    /**
-     * Builds and returns a [CalendarComponents] instance based on the current builder state.
-     *
-     * Example:
-     * ```kotlin
-     * val builder = CalendarComponentsBuilder()
-     * val components = builder.build()
-     * ```
-     *
-     * @return The configured [CalendarComponents].
-     */
-    open fun build(): CalendarComponents = CalendarComponentsImpl(
+    internal open fun build(): CalendarComponents = CalendarComponentsImpl(
         years = years,
         months = months,
         days = days

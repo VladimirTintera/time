@@ -41,15 +41,87 @@ val DateTimePeriod.datePeriod: DatePeriod
 val DateTimePeriod.timeDuration: Duration
     get() = hours.hours + minutes.minutes + seconds.seconds + nanoseconds.nanoseconds
 
+/**
+ * Creates a [DateTimePeriod] representing the specified number of years.
+ *
+ * Example:
+ * ```kotlin
+ * val period = 3.periodYears
+ * ```
+ */
 val Int.periodYears: DateTimePeriod get() = DateTimePeriod(years = this)
+
+/**
+ * Creates a [DateTimePeriod] representing the specified number of months.
+ *
+ * Example:
+ * ```kotlin
+ * val period = 6.periodMonths
+ * ```
+ */
 val Int.periodMonths: DateTimePeriod get() = DateTimePeriod(months = this)
+
+/**
+ * Creates a [DateTimePeriod] representing the specified number of days.
+ *
+ * Example:
+ * ```kotlin
+ * val period = 10.periodDays
+ * ```
+ */
 val Int.periodDays: DateTimePeriod get() = DateTimePeriod(days = this)
+
+/**
+ * Creates a [DateTimePeriod] representing the specified number of hours.
+ *
+ * Example:
+ * ```kotlin
+ * val period = 4.periodHours
+ * ```
+ */
 val Int.periodHours: DateTimePeriod get() = DateTimePeriod(hours = this)
+
+/**
+ * Creates a [DateTimePeriod] representing the specified number of minutes.
+ *
+ * Example:
+ * ```kotlin
+ * val period = 30.periodMinutes
+ * ```
+ */
 val Int.periodMinutes: DateTimePeriod get() = DateTimePeriod(minutes = this)
+
+/**
+ * Creates a [DateTimePeriod] representing the specified number of seconds.
+ *
+ * Example:
+ * ```kotlin
+ * val period = 45.periodSeconds
+ * ```
+ */
 val Int.periodSeconds: DateTimePeriod get() = DateTimePeriod(seconds = this)
+
+/**
+ * Creates a [DateTimePeriod] representing the specified number of nanoseconds.
+ *
+ * Example:
+ * ```kotlin
+ * val period = 500L.periodNanoseconds
+ * ```
+ */
 val Long.periodNanoseconds: DateTimePeriod get() = DateTimePeriod(nanoseconds = this)
 
-
+/**
+ * Returns a new [DateTimePeriod] with all components negated.
+ *
+ * Example:
+ * ```kotlin
+ * val period = DateTimePeriod(days = 5)
+ * val negativePeriod = -period
+ * ```
+ *
+ * @return The negated [DateTimePeriod].
+ */
 operator fun DateTimePeriod.unaryMinus(): DateTimePeriod = DateTimePeriod(
     years = -years,
     months = -months,

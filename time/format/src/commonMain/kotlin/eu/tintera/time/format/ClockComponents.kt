@@ -93,18 +93,7 @@ open class ClockComponentsBuilder internal constructor() {
     internal fun fullAuto() = full(UnitVisibility.Auto)
     internal fun fullRequired() = full(UnitVisibility.Required)
 
-    /**
-     * Builds and returns a [ClockComponents] instance based on the current builder state.
-     *
-     * Example:
-     * ```kotlin
-     * val builder = ClockComponentsBuilder()
-     * val components = builder.build()
-     * ```
-     *
-     * @return The configured [ClockComponents].
-     */
-    open fun build(): ClockComponents = ClockComponentsImpl(
+    internal open fun build(): ClockComponents = ClockComponentsImpl(
         hours = hours,
         minutes = minutes,
         seconds = seconds

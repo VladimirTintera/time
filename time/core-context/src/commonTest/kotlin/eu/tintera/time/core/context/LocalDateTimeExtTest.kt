@@ -53,6 +53,23 @@ class LocalDateTimeExtTest {
     }
 
     @Test
+    fun testGenerateSequenceWithDirectionContext() {
+        val start = LocalDateTime(2023, 1, 1, 0, 0, 0, 0)
+        val period = DateTimePeriod(days = 1)
+        val listForward = with(tz) {
+            start.generateSequence(eu.tintera.time.core.SequenceDirection.Forward, period).take(2).toList()
+        }
+        assertEquals(2, listForward.size)
+        assertEquals(start..<LocalDateTime(2023, 1, 2, 0, 0, 0, 0), listForward[0])
+
+        val listBackward = with(tz) {
+            start.generateSequence(eu.tintera.time.core.SequenceDirection.Backward, period).take(2).toList()
+        }
+        assertEquals(2, listBackward.size)
+        assertEquals(LocalDateTime(2022, 12, 31, 0, 0, 0, 0)..<start, listBackward[0])
+    }
+
+    @Test
     fun testSliceContext() {
         val start = LocalDateTime(2023, 1, 1, 0, 0, 0, 0)
         val end = LocalDateTime(2023, 1, 3, 0, 0, 0, 0)
@@ -116,5 +133,27 @@ class LocalDateTimeExtTest {
         val target2 = LocalDateTime(2023, 1, 1, 10, 45, 0, 0)
         val rounded2 = with(tz) { target2.roundTo(period) }
         assertEquals(LocalDateTime(2023, 1, 1, 11, 0, 0, 0), rounded2)
+    }
+
+    @Test
+    fun testModifyContext() {
+        val initial = LocalDateTime(2023, 5, 10, 12, 0)
+        val modified = with(tz) {
+            initial.modify {
+                plusDays(2)
+            }
+        }
+        assertEquals(LocalDateTime(2023, 5, 12, 12, 0), modified)
+    }
+
+    @Test
+    fun testInvokeContext() {
+        val initial = LocalDateTime(2023, 5, 10, 12, 0)
+        val modified = with(tz) {
+            initial {
+                plusDays(2)
+            }
+        }
+        assertEquals(LocalDateTime(2023, 5, 12, 12, 0), modified)
     }
 }

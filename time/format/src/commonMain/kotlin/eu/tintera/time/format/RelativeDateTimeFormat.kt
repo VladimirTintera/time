@@ -216,16 +216,7 @@ class RelativeDateTimeFormatBuilder internal constructor() : RelativeDateTimeFor
         seconds = min?.let { UnitThresholdImpl(min) }
     }
 
-    /**
-     * Builds and returns a [RelativeDateTimeFormat] instance.
-     *
-     * Example:
-     * ```kotlin
-     * val builder = RelativeDateTimeFormatBuilder()
-     * val format = builder.build()
-     * ```
-     */
-    fun build(): RelativeDateTimeFormat = this
+    internal fun build(): RelativeDateTimeFormat = this
 
     companion object {
         val defaultConfig: RelativeDateTimeFormatBuilder.() -> Unit = {

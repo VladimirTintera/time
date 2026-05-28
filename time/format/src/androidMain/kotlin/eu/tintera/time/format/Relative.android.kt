@@ -50,7 +50,7 @@ internal actual fun nativeRelativeTimeFormat(
         val result = formatter.format(direction, absoluteUnit)
         // Pojistka: Pokud by pro nějaký exotický jazyk ICU pro NEXT_2 vrátilo prázdný řetězec,
         // propadneme bezpečně níže do číselného formátu.
-        if (result.isNotEmpty()) return result
+        if (result?.isNotEmpty() == true) return result
     }
 
     // 3. Tvůj stávající dokonalý číselný fallback (upravený na absValue jako Double)

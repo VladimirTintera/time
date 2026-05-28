@@ -154,4 +154,19 @@ class FormatContextTest {
         }
         assertTrue(result.isNotEmpty())
     }
+
+    @Test
+    fun testOpenEndRangeLocalDateTimeFormat() {
+        val start = LocalDateTime(2023, 5, 15, 14, 30)
+        val end = LocalDateTime(2023, 5, 15, 16, 30)
+        val range = start..<end
+        with(locale) {
+            with(tz) {
+                val formatted = range.format {
+                    time { short() }
+                }
+                assertTrue(formatted.isNotEmpty())
+            }
+        }
+    }
 }

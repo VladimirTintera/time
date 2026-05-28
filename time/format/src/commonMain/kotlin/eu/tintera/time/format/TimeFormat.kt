@@ -101,18 +101,7 @@ class TimeFormatBuilder internal constructor() : TimeFormat {
     /** Indicates whether to include the AM/PM marker in the formatted output. */
     override var periodStyle: DayPeriodStyle? = null
 
-    /**
-     * Builds and returns a [TimeFormat] instance.
-     *
-     * Example:
-     * ```kotlin
-     * val builder = TimeFormatBuilder()
-     * val format = builder.build()
-     * ```
-     *
-     * @return The configured [TimeFormat].
-     */
-    fun build(): TimeFormat = this
+    internal fun build(): TimeFormat = this
 
     /**
      * Copies the configuration from an existing [TimeFormat].

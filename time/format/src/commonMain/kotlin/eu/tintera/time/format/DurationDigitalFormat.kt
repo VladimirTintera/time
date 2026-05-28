@@ -80,16 +80,7 @@ class DurationDigitalFormatBuilder internal constructor() : DurationDigitalForma
         second = SecondFormat.Padded
     }
 
-    /**
-     * Builds and returns a [DurationDigitalFormat] instance.
-     *
-     * Example:
-     * ```kotlin
-     * val builder = DurationDigitalFormatBuilder()
-     * val format = builder.build()
-     * ```
-     */
-    fun build(): DurationDigitalFormat = this
+    internal fun build(): DurationDigitalFormat = this
 
     companion object {
         val defaultConfig: DurationDigitalFormatBuilder.() -> Unit = {

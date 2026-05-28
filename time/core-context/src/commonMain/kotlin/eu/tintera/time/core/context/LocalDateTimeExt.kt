@@ -96,6 +96,31 @@ fun LocalDateTime.generateSequence(
 ): Sequence<OpenEndRange<LocalDateTime>> = generateSequence(period, timeZone)
 
 /**
+ * Generates an infinite sequence of consecutive, non-overlapping intervals starting from this [LocalDateTime] in a specified direction.
+ *
+ * This function is context-aware and automatically uses the implicit [TimeZone] context to perform the calculation.
+ *
+ * Example:
+ * ```kotlin
+ * val ldt = LocalDateTime(2025, 4, 15, 12, 0)
+ * val period = DateTimePeriod(days = 1)
+ * with(TimeZone.UTC) {
+ *     val seq = ldt.generateSequence(SequenceDirection.Forward, period)
+ * }
+ * ```
+ *
+ * @param direction The direction of sequence generation (Forward or Backward).
+ * @param period The period of each interval. Must be positive.
+ * @return A sequence of [OpenEndRange] of [LocalDateTime].
+ * @throws IllegalArgumentException if the [period] is not positive.
+ */
+context(timeZone: TimeZone)
+fun LocalDateTime.generateSequence(
+    direction: SequenceDirection,
+    period: DateTimePeriod
+): Sequence<OpenEndRange<LocalDateTime>> = generateSequence(direction, period, timeZone)
+
+/**
  * Slices this range of [LocalDateTime] into smaller consecutive intervals of the specified [DateTimePeriod].
  *
  * This function is context-aware and automatically uses the implicit [TimeZone] context to perform the calculation.
