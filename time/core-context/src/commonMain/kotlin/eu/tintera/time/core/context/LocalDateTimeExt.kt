@@ -25,7 +25,7 @@ import kotlin.time.Duration
  * @return A [LocalDateTime] representing the sum.
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.plus(period: DateTimePeriod): LocalDateTime =
+operator fun LocalDateTime.plus(period: DateTimePeriod): LocalDateTime =
     plus(period, timeZone)
 
 /**
@@ -46,7 +46,7 @@ fun LocalDateTime.plus(period: DateTimePeriod): LocalDateTime =
  * @return A [LocalDateTime] representing the sum.
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.plus(time: LocalTime): LocalDateTime =
+operator fun LocalDateTime.plus(time: LocalTime): LocalDateTime =
     plus(time, timeZone)
 
 /**
@@ -69,7 +69,7 @@ fun LocalDateTime.plus(time: LocalTime): LocalDateTime =
  * @return A [LocalDateTime] representing the sum.
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.plus(duration: Duration): LocalDateTime =
+operator fun LocalDateTime.plus(duration: Duration): LocalDateTime =
     plus(duration, timeZone)
 
 /**
@@ -115,7 +115,7 @@ fun LocalDateTime.generateSequence(
  * @return A sequence of sliced intervals.
  */
 context(timeZone: TimeZone)
-fun OpenEndRange<LocalDateTime>.slice(
+infix fun OpenEndRange<LocalDateTime>.slice(
     period: DateTimePeriod
 ): Sequence<OpenEndRange<LocalDateTime>> =
     slice(period, timeZone)
@@ -186,9 +186,7 @@ fun LocalDateTime.findTimeInterval(
  * @return The floored [LocalDateTime].
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.floorTo(period: DateTimePeriod): LocalDateTime {
-    return findInterval(period, timeZone)?.start ?: this
-}
+fun LocalDateTime.floorTo(period: DateTimePeriod): LocalDateTime = floorTo(period, timeZone)
 
 /**
  * Rounds up (ceils) this [LocalDateTime] to the end (exclusive) of the interval defined by the specified [DateTimePeriod].
@@ -208,7 +206,4 @@ fun LocalDateTime.floorTo(period: DateTimePeriod): LocalDateTime {
  * @return The ceiled [LocalDateTime].
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.ceilTo(period: DateTimePeriod): LocalDateTime {
-    return findInterval(period, timeZone)?.endExclusive ?: this
-}
-
+fun LocalDateTime.ceilTo(period: DateTimePeriod): LocalDateTime = ceilTo(period, timeZone)

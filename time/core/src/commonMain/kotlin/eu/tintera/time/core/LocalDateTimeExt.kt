@@ -295,4 +295,26 @@ fun LocalDateTime.floorTo(
 fun LocalDateTime.ceilTo(
     period: DateTimePeriod,
     timeZone: TimeZone
-) = findInterval(period, timeZone)?.endExclusive ?: this
+) = findInterval(period, timeZone)?.endExclusive ?: this
+
+fun LocalDateTime.roundTo(
+    period: DateTimePeriod,
+    timeZone: TimeZone
+): LocalDateTime {
+    val interval = findInterval(period, timeZone) ?: return this
+
+    val distanceToStart = interval.start.minus(this)
+    val distanceToEnd = this.minus(interval.endExclusive)
+
+    return if (distanceToStart < distanceToEnd) {
+        interval.start
+    } else {
+        interval.endExclusive
+    }
+}
+
+fun LocalDateTime.minus(other: LocalDateTime): Duration {
+    val thisInstant = this.toInstant(TimeZone.UTC)
+    val otherInstant = other.toInstant(TimeZone.UTC)
+    return otherInstant - thisInstant
+}
