@@ -33,13 +33,15 @@ internal fun platformRelativeTimeFormat(
     return nativeRelativeTimeFormat(
         measurable = measurable,
         style = format.style,
-        locale = locale
+        locale = locale,
+        display = format.display,
     )
 }
 
 internal expect fun nativeRelativeTimeFormat(
     measurable: Measurable?,
     style: FormatStyle,
+    display: RelativeDisplay,
     locale: AppLocale
 ): String
 
@@ -79,7 +81,7 @@ internal fun computeRelativeUnit(
 
     format.seconds?.let { threshold ->
         val seconds = duration.toDouble(DurationUnit.SECONDS).roundToInt()
-        if (seconds.absoluteValue >= threshold.min) return Measurable(MeasureUnit.SECOND, seconds)
+        if (seconds.absoluteValue >= threshold.min) return Measurable(MeasureUnit.SECONDS, seconds)
     }
 
     return null

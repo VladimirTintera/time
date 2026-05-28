@@ -66,7 +66,7 @@ fun LocalTime.format(
  */
 fun LocalTime.format(
     locale: AppLocale,
-    block: TimeFormatBuilder.() -> Unit
+    block: TimeFormatBuilder.() -> Unit = TimeFormatBuilder.defaultConfig
 ) = format(
     locale = locale,
     format = TimeFormat(block = block)

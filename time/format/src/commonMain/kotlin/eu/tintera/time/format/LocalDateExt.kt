@@ -65,7 +65,7 @@ fun LocalDate.format(
  */
 fun LocalDate.format(
     locale: AppLocale,
-    block: DateFormatBuilder.() -> Unit
+    block: DateFormatBuilder.() -> Unit = DateFormatBuilder.defaultConfig
 ) = format(
     format = DateFormat(block),
     locale = locale
@@ -230,7 +230,7 @@ fun LocalDate.formatInterval(
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
-    block: DateFormatBuilder.() -> Unit
+    block: DateFormatBuilder.() -> Unit = DateFormatBuilder.defaultConfig
 ) = formatInterval(
     to = to,
     format = DateFormat(block),

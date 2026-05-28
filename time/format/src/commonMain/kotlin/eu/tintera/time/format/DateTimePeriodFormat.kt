@@ -126,6 +126,12 @@ class DateTimePeriodFormatBuilder internal constructor() {
         style = style,
         maxUnitsCount = maxUnitsCount,
     )
+
+    companion object {
+        val defaultConfig: DateTimePeriodFormatBuilder.() -> Unit = {
+            fullAuto()
+        }
+    }
 }
 
 /**
@@ -144,5 +150,5 @@ class DateTimePeriodFormatBuilder internal constructor() {
  * @return The configured [DateTimePeriodFormat].
  */
 fun DateTimePeriodFormat(
-    block: DateTimePeriodFormatBuilder.() -> Unit
+    block: DateTimePeriodFormatBuilder.() -> Unit = DateTimePeriodFormatBuilder.defaultConfig
 ): DateTimePeriodFormat = DateTimePeriodFormatBuilder().apply(block).build()

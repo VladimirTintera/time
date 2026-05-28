@@ -78,17 +78,20 @@ open class ClockComponentsBuilder internal constructor() {
      *
      * @param clock The source clock components configuration to copy.
      */
-    fun from(clock: ClockComponents) {
+    internal fun from(clock: ClockComponents) {
         hours = clock.hours
         minutes = clock.minutes
         seconds = clock.seconds
     }
 
-    fun full(unitVisibility: UnitVisibility = UnitVisibility.Auto) {
+    internal fun full(unitVisibility: UnitVisibility = UnitVisibility.Auto) {
         hours = unitVisibility
         minutes = unitVisibility
         seconds = unitVisibility
     }
+
+    internal fun fullAuto() = full(UnitVisibility.Auto)
+    internal fun fullRequired() = full(UnitVisibility.Required)
 
     /**
      * Builds and returns a [ClockComponents] instance based on the current builder state.
@@ -106,6 +109,12 @@ open class ClockComponentsBuilder internal constructor() {
         minutes = minutes,
         seconds = seconds
     )
+
+    companion object {
+        val defaultConfig: ClockComponentsBuilder.() -> Unit = {
+            fullAuto()
+        }
+    }
 }
 
 /**
@@ -122,5 +131,5 @@ open class ClockComponentsBuilder internal constructor() {
  * @return The configured [ClockComponents] instance.
  */
 fun ClockComponents(
-    block: ClockComponentsBuilder.() -> Unit
+    block: ClockComponentsBuilder.() -> Unit = ClockComponentsBuilder.defaultConfig
 ): ClockComponents = ClockComponentsBuilder().apply(block).build()

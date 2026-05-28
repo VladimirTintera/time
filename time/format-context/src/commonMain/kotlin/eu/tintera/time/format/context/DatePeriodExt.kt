@@ -55,6 +55,6 @@ fun DatePeriod.format(
  */
 context(locale: AppLocale)
 fun DatePeriod.formatCalendar(
-    block: DatePeriodFormatBuilder.() -> Unit
+    block: DatePeriodFormatBuilder.() -> Unit = DatePeriodFormatBuilder.defaultConfig
 ): String = formatCalendar(locale, block)
 

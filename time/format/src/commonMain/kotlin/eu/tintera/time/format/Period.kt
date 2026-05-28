@@ -21,7 +21,7 @@ internal fun platformPeriodFormat(
         calendar?.days?.ifAvailable({ period.days != 0 }) { add(Measurable(MeasureUnit.DAYS, period.days)) }
         clock?.hours?.ifAvailable({ period.hours != 0 }) { add(Measurable(MeasureUnit.HOURS, period.hours)) }
         clock?.minutes?.ifAvailable({ period.minutes != 0 }) { add(Measurable(MeasureUnit.MINUTES, period.minutes)) }
-        clock?.seconds?.ifAvailable({ period.seconds != 0 }) { add(Measurable(MeasureUnit.SECOND, period.seconds)) }
+        clock?.seconds?.ifAvailable({ period.seconds != 0 }) { add(Measurable(MeasureUnit.SECONDS, period.seconds)) }
     }
 
     return nativePeriodFormat(

@@ -72,7 +72,7 @@ class DateTimeFormatBuilder internal constructor() {
      *
      * @param block The configuration block for the [DateFormatBuilder].
      */
-    fun date(block: DateFormatBuilder.() -> Unit) {
+    fun date(block: DateFormatBuilder.() -> Unit = DateFormatBuilder.defaultConfig) {
         dateFormat = DateFormatBuilder().apply(block).build()
     }
 
@@ -90,7 +90,7 @@ class DateTimeFormatBuilder internal constructor() {
      *
      * @param block The configuration block for the [TimeFormatBuilder].
      */
-    fun time(block: TimeFormatBuilder.() -> Unit) {
+    fun time(block: TimeFormatBuilder.() -> Unit = TimeFormatBuilder.defaultConfig) {
         timeFormat = TimeFormatBuilder().apply(block).build()
     }
 
@@ -133,6 +133,13 @@ class DateTimeFormatBuilder internal constructor() {
 
         return format
     }
+
+    companion object {
+        val defaultConfig: DateTimeFormatBuilder.() -> Unit = {
+            date()
+            time()
+        }
+    }
 }
 
 /**
@@ -154,5 +161,5 @@ class DateTimeFormatBuilder internal constructor() {
  * @return The newly created [DateTimeFormat].
  */
 fun DateTimeFormat(
-    block: DateTimeFormatBuilder.() -> Unit = {}
+    block: DateTimeFormatBuilder.() -> Unit = DateTimeFormatBuilder.defaultConfig
 ): DateTimeFormat = DateTimeFormatBuilder().apply(block).build()

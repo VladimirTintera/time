@@ -90,6 +90,12 @@ class DurationDigitalFormatBuilder internal constructor() : DurationDigitalForma
      * ```
      */
     fun build(): DurationDigitalFormat = this
+
+    companion object {
+        val defaultConfig: DurationDigitalFormatBuilder.() -> Unit = {
+            stopwatch()
+        }
+    }
 }
 
 /**
@@ -106,5 +112,5 @@ class DurationDigitalFormatBuilder internal constructor() : DurationDigitalForma
  * @return The configured [DurationDigitalFormat].
  */
 fun DurationDigitalFormat(
-    block: DurationDigitalFormatBuilder.() -> Unit
+    block: DurationDigitalFormatBuilder.() -> Unit = DurationDigitalFormatBuilder.defaultConfig
 ) = DurationDigitalFormatBuilder().apply(block).build()

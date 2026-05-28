@@ -96,9 +96,7 @@ fun LocaleItem(
                 Text(
                     (time - 5.hours).formatRelative(
                         now = Clock.System.now()
-                    ) {
-
-                    }
+                    )
                 )
 
                 Text(
@@ -116,6 +114,7 @@ fun LocaleItem(
                         now = Clock.System.now()
                     ) {
                         style = FormatStyle.Short
+                        full()
                     }
                 )
 

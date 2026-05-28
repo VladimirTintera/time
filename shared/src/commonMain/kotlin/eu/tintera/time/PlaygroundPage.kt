@@ -9,13 +9,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.tintera.locale.AppLocale
+import eu.tintera.time.core.context.generateSequence
 import eu.tintera.time.core.context.plus
 import eu.tintera.time.core.context.toLocalDateTime
-import eu.tintera.time.core.generateSequence
 import eu.tintera.time.core.minus
 import eu.tintera.time.core.periodDays
 import eu.tintera.time.core.timeDuration
 import eu.tintera.time.format.context.format
+import eu.tintera.time.format.context.formatRelative
 import eu.tintera.time.format.context.withRegionalContext
 import eu.tintera.time.format.format
 import kotlinx.datetime.*
@@ -137,11 +138,11 @@ fun PlaygroundPage(paddingValues: PaddingValues) {
                                 )
                             }
                             TextButton(onClick = { dateDialog = true }) {
-                                Text(time.date.format { full() })
+                                Text(time.date.format())
                             }
 
                             TextButton(onClick = { timeDialog = true }) {
-                                Text(time.time.format { full() })
+                                Text(time.time.format())
                             }
                         }
 
@@ -177,40 +178,32 @@ fun PlaygroundPage(paddingValues: PaddingValues) {
                             Button(
                                 onClick = { periodEditDialog = true }
                             ) {
-                                Text(
-                                    period.format {
-                                        fullAuto()
-                                    }
-                                )
+                                Text("Period: ")
+                                Text(period.format())
                             }
 
                             val firstDate = time.plus(period)
 
+                            Text(firstDate.format())
+
+                            val diff = time.minus(firstDate)
+
                             Text(
-                                firstDate.format {
-                                    date { full() }
-                                    time { full() }
+                                text = "Total difference from start: ${diff.format()}"
+                            )
+
+                            time.generateSequence(period).take(10).forEach { interval ->
+                                Column {
+                                    Text(
+                                        interval.format(LocalAppLocale.current, LocalTimeZone.current) {
+                                            date { short() }
+                                            if (period.timeDuration != Duration.ZERO)
+                                                time { short() }
+                                        }
+                                    )
+
+                                    Text(interval.start.formatRelative(time), color = LocalContentColor.current.copy(alpha = 0.3f))
                                 }
-                            )
-
-                            val diff = time.minus(firstDate).format {
-                                full()
-                            }
-
-                            Text(
-                                text = "Total difference from start: $diff"
-                            )
-
-                            time.generateSequence(
-                                period = period, LocalTimeZone.current
-                            ).take(10).forEach {
-                                Text(
-                                    it.format(LocalAppLocale.current, LocalTimeZone.current) {
-                                        date { short() }
-                                        if (period.timeDuration != Duration.ZERO)
-                                            time { short() }
-                                    }
-                                )
                             }
                         }
                     }

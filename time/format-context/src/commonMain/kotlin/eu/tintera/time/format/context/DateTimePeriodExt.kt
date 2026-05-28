@@ -56,6 +56,6 @@ fun DateTimePeriod.format(
  */
 context(locale: AppLocale)
 fun DateTimePeriod.format(
-    block: DateTimePeriodFormatBuilder.() -> Unit
+    block: DateTimePeriodFormatBuilder.() -> Unit = DateTimePeriodFormatBuilder.defaultConfig
 ): String = format(locale, block)
 

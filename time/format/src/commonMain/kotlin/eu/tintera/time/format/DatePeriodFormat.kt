@@ -71,6 +71,13 @@ class DatePeriodFormatBuilder internal constructor() : CalendarComponentsBuilder
         calendar = super.build(),
         maxUnitsCount = maxUnitsCount
     )
+
+    companion object {
+        val defaultConfig: DatePeriodFormatBuilder.() -> Unit = {
+            style = FormatStyle.Full
+            full(UnitVisibility.Auto)
+        }
+    }
 }
 
 /**
@@ -87,5 +94,5 @@ class DatePeriodFormatBuilder internal constructor() : CalendarComponentsBuilder
  * @return The configured [DatePeriodFormat].
  */
 fun DatePeriodFormat(
-    block: DatePeriodFormatBuilder.() -> Unit
+    block: DatePeriodFormatBuilder.() -> Unit = DatePeriodFormatBuilder.defaultConfig
 ): DatePeriodFormat = DatePeriodFormatBuilder().apply(block).build()

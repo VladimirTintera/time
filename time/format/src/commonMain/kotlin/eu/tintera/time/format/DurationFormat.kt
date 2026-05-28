@@ -124,6 +124,13 @@ class DurationFormatBuilder internal constructor(): ClockComponentsBuilder() {
         days = days,
         fractionalSeconds = fractionalSeconds
     )
+
+    companion object {
+        val defaultConfig : DurationFormatBuilder.() -> Unit = {
+            full()
+            fullAuto()
+        }
+    }
 }
 
 /**
@@ -140,5 +147,5 @@ class DurationFormatBuilder internal constructor(): ClockComponentsBuilder() {
  * @return The configured [DurationFormat].
  */
 fun DurationFormat(
-    block: DurationFormatBuilder.() -> Unit
+    block: DurationFormatBuilder.() -> Unit = DurationFormatBuilder.defaultConfig
 ) = DurationFormatBuilder().apply(block).build()

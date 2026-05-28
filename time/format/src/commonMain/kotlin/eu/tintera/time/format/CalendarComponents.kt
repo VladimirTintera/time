@@ -86,12 +86,15 @@ open class CalendarComponentsBuilder internal constructor() {
     }
 
     fun full(
-        visibility: UnitVisibility = UnitVisibility.Auto
+        visibility: UnitVisibility
     ) {
         years = visibility
         months = visibility
         days = visibility
     }
+
+    fun fullAuto() = full(UnitVisibility.Auto)
+    fun fullRequired() = full(UnitVisibility.Required)
 
     /**
      * Builds and returns a [CalendarComponents] instance based on the current builder state.
@@ -109,6 +112,12 @@ open class CalendarComponentsBuilder internal constructor() {
         months = months,
         days = days
     )
+
+    companion object {
+        val defaultConfig: CalendarComponentsBuilder.() -> Unit = {
+            fullAuto()
+        }
+    }
 }
 
 /**
@@ -125,5 +134,5 @@ open class CalendarComponentsBuilder internal constructor() {
  * @return The configured [CalendarComponents] instance.
  */
 fun CalendarComponents(
-    block: CalendarComponentsBuilder.() -> Unit
+    block: CalendarComponentsBuilder.() -> Unit = CalendarComponentsBuilder.defaultConfig
 ): CalendarComponents = CalendarComponentsBuilder().apply(block).build()

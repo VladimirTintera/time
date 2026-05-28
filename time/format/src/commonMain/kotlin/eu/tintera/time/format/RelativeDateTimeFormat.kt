@@ -21,6 +21,8 @@ interface RelativeDateTimeFormat {
      */
     val style: FormatStyle
 
+    val display: RelativeDisplay
+
     /** Threshold for formatting differences in years. If null, years are not used. */
     val years: UnitThreshold?
 
@@ -89,23 +91,34 @@ class RelativeDateTimeFormatBuilder internal constructor() : RelativeDateTimeFor
     /** The style to use for formatting. Defaults to [FormatStyle.Full]. */
     override var style: FormatStyle = FormatStyle.Full
 
+    override val display: RelativeDisplay = RelativeDisplay.Idiomatic
+
     /** Threshold for formatting differences in years. Defaults to 1. */
-    override var years: UnitThreshold? = UnitThreshold(1)
+    override var years: UnitThreshold? = null
 
     /** Threshold for formatting differences in months. Defaults to 1. */
-    override var months: UnitThreshold? = UnitThreshold(1)
+    override var months: UnitThreshold? = null
 
     /** Threshold for formatting differences in days. Defaults to 1. */
-    override var days: UnitThreshold? = UnitThreshold(1)
+    override var days: UnitThreshold? = null
 
     /** Threshold for formatting differences in hours. Defaults to 1. */
-    override var hours: UnitThreshold? = UnitThreshold(1)
+    override var hours: UnitThreshold? = null
 
     /** Threshold for formatting differences in minutes. Defaults to 1. */
-    override var minutes: UnitThreshold? = UnitThreshold(1)
+    override var minutes: UnitThreshold? = null
 
     /** Threshold for formatting differences in seconds. Defaults to null (disabled). */
     override var seconds: UnitThreshold? = null
+
+    fun full() {
+        years = UnitThreshold(1)
+        months = UnitThreshold(1)
+        days = UnitThreshold(1)
+        hours = UnitThreshold(1)
+        minutes = UnitThreshold(1)
+        seconds = UnitThreshold(1)
+    }
 
     /**
      * Configures the threshold for the years unit.
@@ -213,6 +226,12 @@ class RelativeDateTimeFormatBuilder internal constructor() : RelativeDateTimeFor
      * ```
      */
     fun build(): RelativeDateTimeFormat = this
+
+    companion object {
+        val defaultConfig: RelativeDateTimeFormatBuilder.() -> Unit = {
+            full()
+        }
+    }
 }
 
 /**
@@ -230,5 +249,5 @@ class RelativeDateTimeFormatBuilder internal constructor() : RelativeDateTimeFor
  * @return The configured [RelativeDateTimeFormat].
  */
 fun RelativeDateTimeFormat(
-    block: RelativeDateTimeFormatBuilder.() -> Unit
+    block: RelativeDateTimeFormatBuilder.() -> Unit = RelativeDateTimeFormatBuilder.defaultConfig
 ) = RelativeDateTimeFormatBuilder().apply(block).build()

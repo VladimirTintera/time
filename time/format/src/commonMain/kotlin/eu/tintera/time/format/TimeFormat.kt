@@ -172,6 +172,12 @@ class TimeFormatBuilder internal constructor() : TimeFormat {
         minute = MinuteFormat.Padded
         second = SecondFormat.Padded
     }
+
+    companion object {
+        val defaultConfig: TimeFormatBuilder.() -> Unit = {
+            short()
+        }
+    }
 }
 
 /**
@@ -192,5 +198,5 @@ class TimeFormatBuilder internal constructor() : TimeFormat {
  * @return The newly created [TimeFormat].
  */
 fun TimeFormat(
-    block: TimeFormatBuilder.() -> Unit
+    block: TimeFormatBuilder.() -> Unit = TimeFormatBuilder.defaultConfig
 ): TimeFormat = TimeFormatBuilder().apply(block).build()

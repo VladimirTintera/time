@@ -178,6 +178,12 @@ class DateFormatBuilder internal constructor() : DateFormat {
      * @return The configured [DateFormat].
      */
     fun build(): DateFormat = this
+
+    companion object {
+        val defaultConfig: DateFormatBuilder.() -> Unit = {
+            medium()
+        }
+    }
 }
 
 /**
@@ -197,5 +203,5 @@ class DateFormatBuilder internal constructor() : DateFormat {
  * @return The newly created [DateFormat].
  */
 fun DateFormat(
-    block: DateFormatBuilder.() -> Unit
+    block: DateFormatBuilder.() -> Unit = DateFormatBuilder.defaultConfig
 ): DateFormat = DateFormatBuilder().apply(block).build()

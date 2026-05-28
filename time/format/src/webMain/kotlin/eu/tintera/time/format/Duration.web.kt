@@ -7,40 +7,36 @@ import js.numbers.JsNumbers.toJsInt
 import js.objects.buildReadonlyRecord
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.toJsString
-import kotlin.time.Duration
 import eu.tintera.time.format.DurationFormat as LibDurationFormat
 
 @OptIn(ExperimentalWasmJsInterop::class)
 internal actual fun nativeDurationFormat(
-    duration: Duration,
+    measurables: List<Measurable>,
     format: LibDurationFormat,
     locale: AppLocale
-): String {
-
-    val formatter = DurationFormat(
-        locales = locale.toJsString(),
-        options = jsObject {
-            style = when (format.style) {
-                FormatStyle.Full -> DurationFormatStyle.long
-                FormatStyle.Short -> DurationFormatStyle.short
-                FormatStyle.Narrow -> DurationFormatStyle.narrow
-            }
+): String = DurationFormat(
+    locales = locale.toJsString(),
+    options = jsObject {
+        style = when (format.style) {
+            FormatStyle.Full -> DurationFormatStyle.long
+            FormatStyle.Short -> DurationFormatStyle.short
+            FormatStyle.Narrow -> DurationFormatStyle.narrow
         }
-    )
-
-    return duration.toComponents { days, hours, minutes, seconds, nanoseconds ->
-        val millis = nanoseconds / 1_000_000
-
-        val record = buildReadonlyRecord {
-            format.days.ifAvailable({ days != 0L }) { set(DurationFormatUnit.days, days.toInt().toJsInt()) }
-            format.hours.ifAvailable({ hours != 0 }) { set(DurationFormatUnit.hours, hours.toJsInt()) }
-            format.minutes.ifAvailable({ minutes != 0 }) { set(DurationFormatUnit.minutes, minutes.toJsInt()) }
-            format.seconds.ifAvailable({ seconds != 0 }) { set(DurationFormatUnit.seconds, seconds.toJsInt()) }
-            format.fractionalSeconds.ifAvailable({ millis != 0 }) {
-                set(DurationFormatUnit.milliseconds, millis.toJsInt())
-            }
-        }
-
-        formatter.format(record)
     }
-}
+).format(
+    buildReadonlyRecord {
+        measurables.forEach {
+            val unit = when (it.unit) {
+                MeasureUnit.YEARS -> throw UnsupportedOperationException("Unsupported unit: ${it.unit}")
+                MeasureUnit.MONTHS -> throw UnsupportedOperationException("Unsupported unit: ${it.unit}")
+                MeasureUnit.DAYS -> DurationFormatUnit.days
+                MeasureUnit.HOURS -> DurationFormatUnit.hours
+                MeasureUnit.MINUTES -> DurationFormatUnit.minutes
+                MeasureUnit.SECONDS -> DurationFormatUnit.seconds
+                MeasureUnit.FRACTIONAL_SECONDS -> DurationFormatUnit.milliseconds
+            }
+
+            set(unit, it.value.toJsInt())
+        }
+    }
+)

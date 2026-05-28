@@ -58,7 +58,7 @@ fun Duration.format(
  */
 fun Duration.format(
     locale: AppLocale,
-    block: DurationFormatBuilder.() -> Unit
+    block: DurationFormatBuilder.() -> Unit = DurationFormatBuilder.defaultConfig
 ): String = format(
     format = DurationFormat(block),
     locale = locale
@@ -119,7 +119,7 @@ fun Duration.formatDigital(
  */
 fun Duration.formatDigital(
     locale: AppLocale,
-    block: DurationDigitalFormatBuilder.() -> Unit
+    block: DurationDigitalFormatBuilder.() -> Unit = DurationDigitalFormatBuilder.defaultConfig
 ): String = digitalFormat(
     duration = this,
     format = DurationDigitalFormat(block),
@@ -168,15 +168,26 @@ internal fun platformDurationFormat(
     if (format.days == null && format.hours == null && format.minutes == null && format.seconds == null)
         throw EmptyFormatConfigurationException("Duration format cannot be empty. At least one duration component must be configured.")
 
+    val measurables = duration.toComponents { days, hours, minutes, seconds, nanoseconds ->
+        val millis = nanoseconds / 1_000_000
+        buildList {
+            format.days.ifAvailable({ days != 0L }) { add(Measurable(MeasureUnit.DAYS, days.toInt())) }
+            format.hours.ifAvailable({ hours != 0 }) { add(Measurable(MeasureUnit.HOURS, hours)) }
+            format.minutes.ifAvailable({ minutes != 0 }) { add(Measurable(MeasureUnit.MINUTES,minutes)) }
+            format.seconds.ifAvailable({ seconds != 0 }) { add(Measurable(MeasureUnit.SECONDS, seconds)) }
+            format.fractionalSeconds.ifAvailable({ millis != 0 }) { add(Measurable(MeasureUnit.FRACTIONAL_SECONDS, millis)) }
+        }
+    }
+
     return nativeDurationFormat(
-        duration = duration,
+        measurables = measurables,
         format = format,
         locale = locale
     )
 }
 
 internal expect fun nativeDurationFormat(
-    duration: Duration,
+    measurables: List<Measurable>,
     format: DurationFormat,
     locale: AppLocale
 ): String
