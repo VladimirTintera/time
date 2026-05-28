@@ -43,114 +43,109 @@ fun PlaygroundPage(paddingValues: PaddingValues) {
     ) {
         item {
             BaseCard {
-                Column(
-                    modifier = Modifier.padding(16.dp)
-                ) {
-
-                    var dateDialog by remember {
-                        mutableStateOf(false)
-                    }
-                    val datePickerState = rememberDatePickerState(
-                        initialSelectedDateMillis = time.date.atStartOfDayIn(TimeZone.UTC)
-                            .toEpochMilliseconds()
-                    )
-                    if (dateDialog) DatePickerDialog(
-                        onDismissRequest = { dateDialog = false },
-                        confirmButton = {
-                            Button(
-                                onClick = {
-                                    datePickerState.selectedDateMillis?.also {
-                                        time = Instant.fromEpochMilliseconds(it)
-                                            .toLocalDateTime(TimeZone.UTC).date.atTime(time.time)
-                                        dateDialog = false
-                                    }
+                var dateDialog by remember {
+                    mutableStateOf(false)
+                }
+                val datePickerState = rememberDatePickerState(
+                    initialSelectedDateMillis = time.date.atStartOfDayIn(TimeZone.UTC)
+                        .toEpochMilliseconds()
+                )
+                if (dateDialog) DatePickerDialog(
+                    onDismissRequest = { dateDialog = false },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                datePickerState.selectedDateMillis?.also {
+                                    time = Instant.fromEpochMilliseconds(it)
+                                        .toLocalDateTime(TimeZone.UTC).date.atTime(time.time)
+                                    dateDialog = false
                                 }
-                            ) {
-                                Text("Ok")
                             }
-                        },
-                        dismissButton = {
-                            TextButton(
-                                onClick = { dateDialog = false }
-                            ) {
-                                Text("Cancel")
-                            }
-                        }
-                    ) {
-                        DatePicker(
-                            state = datePickerState
-                        )
-                    }
-                    ConfigRow(
-                        title = { Text("Date") }
-                    ) {
-                        TextButton(onClick = { dateDialog = true }) {
-                            Text(time.date.format { full() })
-                        }
-                    }
-
-                    var timeDialog by remember {
-                        mutableStateOf(false)
-                    }
-
-                    val timePickerState = rememberTimePickerState(
-                        initialHour = time.time.hour,
-                        initialMinute = time.time.minute
-                    )
-                    if (timeDialog) TimePickerDialog(
-                        onDismissRequest = { timeDialog = false },
-                        confirmButton = {
-                            Button(
-                                onClick = {
-                                    time = time.date.atTime(timePickerState.hour, timePickerState.minute)
-                                    timeDialog = false
-                                }
-                            ) { Text("Ok") }
-                        },
-                        dismissButton = {
-                            TextButton(
-                                onClick = { timeDialog = false }
-                            ) {
-                                Text("Cancel")
-                            }
-                        },
-                        title = { Text("Pick time") }
-                    ) {
-                        TimePicker(
-                            state = timePickerState
-                        )
-                    }
-
-                    ConfigRow(
-                        title = { Text("Time") }
-                    ) {
-                        TextButton(onClick = { timeDialog = true }) {
-                            Text(time.time.format {
-                                full()
-                                fractionalSecond = FractionalSecondFormat.ThreeDigits
-                            })
-                        }
-                    }
-
-                    ConfigRow(
-                        title = { Text("Period") }
-                    ) {
-                        var periodEditDialog by remember { mutableStateOf(false) }
-
-                        if (periodEditDialog) EditDateTimePeriodDialog(
-                            period,
-                            onDismissRequest = { periodEditDialog = false },
-                            onPeriodSaved = {
-                                period = it
-                                periodEditDialog = false
-                            }
-                        )
-
-                        TextButton(
-                            onClick = { periodEditDialog = true }
                         ) {
-                            Text(period.format())
+                            Text("Ok")
                         }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = { dateDialog = false }
+                        ) {
+                            Text("Cancel")
+                        }
+                    }
+                ) {
+                    DatePicker(
+                        state = datePickerState
+                    )
+                }
+                ConfigRow(
+                    title = { Text("Date") }
+                ) {
+                    TextButton(onClick = { dateDialog = true }) {
+                        Text(time.date.format { full() })
+                    }
+                }
+
+                var timeDialog by remember {
+                    mutableStateOf(false)
+                }
+
+                val timePickerState = rememberTimePickerState(
+                    initialHour = time.time.hour,
+                    initialMinute = time.time.minute
+                )
+                if (timeDialog) TimePickerDialog(
+                    onDismissRequest = { timeDialog = false },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                time = time.date.atTime(timePickerState.hour, timePickerState.minute)
+                                timeDialog = false
+                            }
+                        ) { Text("Ok") }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = { timeDialog = false }
+                        ) {
+                            Text("Cancel")
+                        }
+                    },
+                    title = { Text("Pick time") }
+                ) {
+                    TimePicker(
+                        state = timePickerState
+                    )
+                }
+
+                ConfigRow(
+                    title = { Text("Time") }
+                ) {
+                    TextButton(onClick = { timeDialog = true }) {
+                        Text(time.time.format {
+                            full()
+                            fractionalSecond = FractionalSecondFormat.ThreeDigits
+                        })
+                    }
+                }
+
+                ConfigRow(
+                    title = { Text("Period") }
+                ) {
+                    var periodEditDialog by remember { mutableStateOf(false) }
+
+                    if (periodEditDialog) EditDateTimePeriodDialog(
+                        period,
+                        onDismissRequest = { periodEditDialog = false },
+                        onPeriodSaved = {
+                            period = it
+                            periodEditDialog = false
+                        }
+                    )
+
+                    TextButton(
+                        onClick = { periodEditDialog = true }
+                    ) {
+                        Text(period.format())
                     }
                 }
             }
@@ -237,10 +232,9 @@ fun ConfigRow(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        title()
-        content()
+        Column(modifier = Modifier.weight(.35f)) { title() }
+        Column(modifier = Modifier.weight(.65f)) { content() }
     }
 }
 
@@ -250,7 +244,7 @@ fun BaseCard(
 ) {
     Card {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
         ) {
             content()
         }

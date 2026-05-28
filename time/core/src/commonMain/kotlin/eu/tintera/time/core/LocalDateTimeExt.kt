@@ -395,6 +395,33 @@ fun LocalDateTime.findTimeInterval(
     return startLdt..<endLdt
 }
 
+private fun LocalDateTime.normalizeForPeriod(period: DateTimePeriod): LocalDateTime {
+    // Pokud perioda neřeší dny, hodiny, minuty, sekundy ani nanosekundy -> ořízneme na začátek měsíce
+    if (period.days == 0 && period.hours == 0 && period.minutes == 0 && period.seconds == 0 && period.nanoseconds == 0) {
+        // Pokud navíc neřeší ani měsíce (zaokrouhlujeme jen na roky, jako tvých 10 let) -> ořízneme na začátek roku
+        return if (period.months == 0) {
+            LocalDateTime(this.year, 1, 1, 0, 0, 0, 0)
+        } else {
+            LocalDateTime(this.year, this.month, 1, 0, 0, 0, 0)
+        }
+    }
+
+    // Pokud perioda řeší dny, ale neřeší čas (hodiny, minuty, sekundy, nanosekundy jsou 0) -> ořízneme na začátek dne
+    if (period.hours == 0 && period.minutes == 0 && period.seconds == 0 && period.nanoseconds == 0) {
+        return LocalDateTime(this.year, this.month, day, 0, 0, 0, 0)
+    }
+
+    // Pokud perioda obsahuje i časové složky (např. 1 rok a 6 hodin), musíme nechat čas běžet lineárně od rozumné kotvy
+    return this
+}
+
+private fun LocalDateTime.floorCeilRound(
+    period: DateTimePeriod,
+    action: LocalDateTime.() -> LocalDateTime
+) : LocalDateTime{
+    return normalizeForPeriod(period).action()
+}
+
 /**
  * Truncates (floors) this [LocalDateTime] to the start of the interval defined by the specified [DateTimePeriod].
  *
@@ -413,7 +440,7 @@ fun LocalDateTime.findTimeInterval(
 fun LocalDateTime.floorTo(
     period: DateTimePeriod,
     timeZone: TimeZone
-): LocalDateTime = findInterval(period, timeZone)?.start ?: this
+): LocalDateTime = floorCeilRound(period) { findInterval(period, timeZone)?.start ?: this }
 
 /**
  * Rounds up (ceils) this [LocalDateTime] to the end (exclusive) of the interval defined by the specified [DateTimePeriod].
@@ -433,7 +460,7 @@ fun LocalDateTime.floorTo(
 fun LocalDateTime.ceilTo(
     period: DateTimePeriod,
     timeZone: TimeZone
-) = findInterval(period, timeZone)?.endExclusive ?: this
+) = floorCeilRound(period) { findInterval(period, timeZone)?.endExclusive ?: this }
 
 /**
  * Rounds this [LocalDateTime] to the nearest interval boundary of [DateTimePeriod] in the specified [TimeZone].
@@ -453,13 +480,13 @@ fun LocalDateTime.ceilTo(
 fun LocalDateTime.roundTo(
     period: DateTimePeriod,
     timeZone: TimeZone
-): LocalDateTime {
-    val interval = findInterval(period, timeZone) ?: return this
+): LocalDateTime = floorCeilRound(period) {
+    val interval = findInterval(period, timeZone) ?: return@floorCeilRound this
 
     val distanceToStart = interval.start.minus(this)
     val distanceToEnd = this.minus(interval.endExclusive)
 
-    return if (distanceToStart < distanceToEnd) {
+    if (distanceToStart < distanceToEnd) {
         interval.start
     } else {
         interval.endExclusive
