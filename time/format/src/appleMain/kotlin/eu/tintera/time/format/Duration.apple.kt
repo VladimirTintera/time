@@ -27,7 +27,7 @@ internal actual fun nativeDurationFormat(
         duration.toComponents { days, hours, minutes, seconds, nanoseconds ->
             val millis = nanoseconds / 1_000_000
 
-            format.days.ifAvailable({ days > 0 }) {
+            format.days.ifAvailable({ days != 0L }) {
                 val dayFormatter = NSDateComponentsFormatter().apply {
                     unitsStyle = when (format.style) {
                         FormatStyle.Full -> NSDateComponentsFormatterUnitsStyleFull
@@ -44,19 +44,19 @@ internal actual fun nativeDurationFormat(
                     add(it)
                 }
             }
-            format.hours.ifAvailable({ hours > 0 }) {
+            format.hours.ifAvailable({ hours != 0 }) {
                 val measurement = NSMeasurement(hours.toDouble(), NSUnitDuration.hours())
                 add(formatter.stringFromMeasurement(measurement))
             }
-            format.minutes.ifAvailable({ minutes > 0 }) {
+            format.minutes.ifAvailable({ minutes != 0 }) {
                 val measurement = NSMeasurement(minutes.toDouble(), NSUnitDuration.minutes())
                 add(formatter.stringFromMeasurement(measurement))
             }
-            format.seconds.ifAvailable({ seconds > 0 }) {
+            format.seconds.ifAvailable({ seconds != 0 }) {
                 val measurement = NSMeasurement(seconds.toDouble(), NSUnitDuration.seconds())
                 add(formatter.stringFromMeasurement(measurement))
             }
-            format.fractionalSeconds.ifAvailable({ millis > 0 }) {
+            format.fractionalSeconds.ifAvailable({ millis != 0 }) {
                 val measurement = NSMeasurement(millis.toDouble(), NSUnitDuration.milliseconds())
                 add(formatter.stringFromMeasurement(measurement))
             }

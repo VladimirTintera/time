@@ -243,3 +243,41 @@ fun LocalDateTime.formatInterval(
     onSameYear = onSameYear,
     onDifferentDate = onDifferentDate,
 )
+
+fun OpenEndRange<LocalDateTime>.format(
+    locale: AppLocale,
+    timeZone: TimeZone,
+    format: DateTimeFormat,
+    onSameDate: SameDayCombiner = defaultSameDayCombiner(),
+    onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner()
+) = start.formatInterval(
+    to = endExclusive,
+    format = format,
+    locale = locale,
+    timeZone = timeZone,
+    onSameDate = onSameDate,
+    onSameMonth = onSameMonth,
+    onSameYear = onSameYear,
+    onDifferentDate = onDifferentDate
+)
+
+fun OpenEndRange<LocalDateTime>.format(
+    locale: AppLocale,
+    timeZone: TimeZone,
+    onSameDate: SameDayCombiner = defaultSameDayCombiner(),
+    onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
+    block: DateTimeFormatBuilder.() -> Unit
+) = start.formatInterval(
+    to = endExclusive,
+    format = DateTimeFormat(block),
+    locale = locale,
+    timeZone = timeZone,
+    onSameDate = onSameDate,
+    onSameMonth = onSameMonth,
+    onSameYear = onSameYear,
+    onDifferentDate = onDifferentDate
+)

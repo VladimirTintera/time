@@ -14,11 +14,11 @@ internal actual fun nativeDurationFormat(
 
     val measures = buildList {
         duration.toComponents { days, hours, minutes, seconds, millis ->
-            format.days.ifAvailable({ days > 0 }) { add(Measure(days, MeasureUnit.DAY)) }
-            format.hours.ifAvailable({ hours > 0 }) { add(Measure(hours, MeasureUnit.HOUR)) }
-            format.minutes.ifAvailable({ minutes > 0 }) { add(Measure(minutes, MeasureUnit.MINUTE)) }
-            format.seconds.ifAvailable({ seconds > 0 }) { add(Measure(seconds, MeasureUnit.SECOND)) }
-            format.fractionalSeconds.ifAvailable({ millis > 0 }) { add(Measure(millis, MeasureUnit.MILLISECOND)) }
+            format.days.ifAvailable({ days != 0L }) { add(Measure(days, MeasureUnit.DAY)) }
+            format.hours.ifAvailable({ hours != 0 }) { add(Measure(hours, MeasureUnit.HOUR)) }
+            format.minutes.ifAvailable({ minutes != 0 }) { add(Measure(minutes, MeasureUnit.MINUTE)) }
+            format.seconds.ifAvailable({ seconds != 0 }) { add(Measure(seconds, MeasureUnit.SECOND)) }
+            format.fractionalSeconds.ifAvailable({ millis != 0 }) { add(Measure(millis, MeasureUnit.MILLISECOND)) }
         }
     }
 

@@ -16,12 +16,12 @@ internal fun platformPeriodFormat(
         throw EmptyFormatConfigurationException("Period format can't be empty.")
 
     val list = buildList {
-        calendar?.years?.ifAvailable({ period.years > 0 }) { add(Measurable(MeasureUnit.YEARS, period.years)) }
-        calendar?.months?.ifAvailable({ period.months > 0 }) { add(Measurable(MeasureUnit.MONTHS, period.months)) }
-        calendar?.days?.ifAvailable({ period.days > 0 }) { add(Measurable(MeasureUnit.DAYS, period.days)) }
-        clock?.hours?.ifAvailable({ period.hours > 0 }) { add(Measurable(MeasureUnit.HOURS, period.hours)) }
-        clock?.minutes?.ifAvailable({ period.minutes > 0 }) { add(Measurable(MeasureUnit.MINUTES, period.minutes)) }
-        clock?.seconds?.ifAvailable({ period.seconds > 0 }) { add(Measurable(MeasureUnit.SECOND, period.seconds)) }
+        calendar?.years?.ifAvailable({ period.years != 0 }) { add(Measurable(MeasureUnit.YEARS, period.years)) }
+        calendar?.months?.ifAvailable({ period.months != 0 }) { add(Measurable(MeasureUnit.MONTHS, period.months)) }
+        calendar?.days?.ifAvailable({ period.days != 0 }) { add(Measurable(MeasureUnit.DAYS, period.days)) }
+        clock?.hours?.ifAvailable({ period.hours != 0 }) { add(Measurable(MeasureUnit.HOURS, period.hours)) }
+        clock?.minutes?.ifAvailable({ period.minutes != 0 }) { add(Measurable(MeasureUnit.MINUTES, period.minutes)) }
+        clock?.seconds?.ifAvailable({ period.seconds != 0 }) { add(Measurable(MeasureUnit.SECOND, period.seconds)) }
     }
 
     return nativePeriodFormat(

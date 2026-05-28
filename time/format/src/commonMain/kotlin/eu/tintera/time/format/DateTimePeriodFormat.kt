@@ -62,6 +62,19 @@ class DateTimePeriodFormatBuilder internal constructor() {
     private var calendar: CalendarComponents? = null
     private var clock: ClockComponents? = null
 
+    fun full(unitVisibility: UnitVisibility) {
+        calendar { full(unitVisibility) }
+        clock { full(unitVisibility) }
+    }
+
+    fun fullAuto() {
+        full(UnitVisibility.Auto)
+    }
+
+    fun fullRequired() {
+        full(UnitVisibility.Required)
+    }
+
     /**
      * Configures the visibility of calendar components (years, months, days).
      *

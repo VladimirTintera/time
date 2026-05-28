@@ -32,11 +32,11 @@ internal actual fun nativeDurationFormat(
         val millis = nanoseconds / 1_000_000
 
         val record = buildReadonlyRecord {
-            format.days.ifAvailable({ days > 0 }) { set(DurationFormatUnit.days, days.toInt().toJsInt()) }
-            format.hours.ifAvailable({ hours > 0 }) { set(DurationFormatUnit.hours, hours.toJsInt()) }
-            format.minutes.ifAvailable({ minutes > 0 }) { set(DurationFormatUnit.minutes, minutes.toJsInt()) }
-            format.seconds.ifAvailable({ seconds > 0 }) { set(DurationFormatUnit.seconds, seconds.toJsInt()) }
-            format.fractionalSeconds.ifAvailable({ millis > 0 }) {
+            format.days.ifAvailable({ days != 0L }) { set(DurationFormatUnit.days, days.toInt().toJsInt()) }
+            format.hours.ifAvailable({ hours != 0 }) { set(DurationFormatUnit.hours, hours.toJsInt()) }
+            format.minutes.ifAvailable({ minutes != 0 }) { set(DurationFormatUnit.minutes, minutes.toJsInt()) }
+            format.seconds.ifAvailable({ seconds != 0 }) { set(DurationFormatUnit.seconds, seconds.toJsInt()) }
+            format.fractionalSeconds.ifAvailable({ millis != 0 }) {
                 set(DurationFormatUnit.milliseconds, millis.toJsInt())
             }
         }

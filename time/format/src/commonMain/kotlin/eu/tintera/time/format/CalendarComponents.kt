@@ -85,6 +85,14 @@ open class CalendarComponentsBuilder internal constructor() {
         days = components.days
     }
 
+    fun full(
+        visibility: UnitVisibility = UnitVisibility.Auto
+    ) {
+        years = visibility
+        months = visibility
+        days = visibility
+    }
+
     /**
      * Builds and returns a [CalendarComponents] instance based on the current builder state.
      *

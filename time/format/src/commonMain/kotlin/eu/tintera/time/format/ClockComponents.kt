@@ -84,6 +84,12 @@ open class ClockComponentsBuilder internal constructor() {
         seconds = clock.seconds
     }
 
+    fun full(unitVisibility: UnitVisibility = UnitVisibility.Auto) {
+        hours = unitVisibility
+        minutes = unitVisibility
+        seconds = unitVisibility
+    }
+
     /**
      * Builds and returns a [ClockComponents] instance based on the current builder state.
      *
