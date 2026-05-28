@@ -23,9 +23,14 @@ fun LocalDateTime.plus(
     period: DateTimePeriod,
     timeZone: TimeZone
 ): LocalDateTime {
-    val instant = date.plus(period.datePeriod).atTime(time).toInstant(timeZone)
-    val finalInstant = instant + period.timeDuration
-    return finalInstant.toLocalDateTime(timeZone)
+    return toInstant(timeZone).plus(period, timeZone).toLocalDateTime(timeZone)
+}
+
+fun LocalDateTime.minus(
+    period: DateTimePeriod,
+    timeZone: TimeZone
+): LocalDateTime {
+    return toInstant(timeZone).minus(period, timeZone).toLocalDateTime(timeZone)
 }
 
 /**
@@ -106,7 +111,7 @@ operator fun LocalDateTime.plus(
  * @return A sequence of [OpenEndRange] of [LocalDateTime].
  * @throws IllegalArgumentException if the [period] does not move time forward.
  */
-fun LocalDateTime.generateSequence(
+internal fun LocalDateTime.generateAscendingSequence(
     period: DateTimePeriod,
     timeZone: TimeZone
 ): Sequence<OpenEndRange<LocalDateTime>> {
@@ -130,6 +135,70 @@ fun LocalDateTime.generateSequence(
     }
 }
 
+internal fun LocalDateTime.generateDescendingSequence(
+    period: DateTimePeriod,
+    timeZone: TimeZone
+): Sequence<OpenEndRange<LocalDateTime>> {
+
+    // Inicializační krok – ověříme hned první posun vzad (odečtení)
+    val firstStart = this.minus(period, timeZone)
+
+    // 👑 Fail-Fast: Pokud perioda neposouvá čas vzad, okamžitě vyhodíme výjimku
+    require(firstStart < this) {
+        "DateTimePeriod must move time backward. Invalid period: $period"
+    }
+
+    // První bucket stavíme od minulosti (firstStart) do teď (this)
+    return generateSequence(firstStart..<this) { previous ->
+        val nextEnd = previous.start
+        val nextStart = nextEnd.minus(period, timeZone)
+
+        // Pojistka pro jistotu i v průběhu (např. kvůli DST anomáliím)
+        check(nextStart < nextEnd) { "Sequence generation detected a non-regressive time step." }
+
+        nextStart..<nextEnd
+    }
+}
+
+fun LocalDateTime.generateSequence(
+    direction: SequenceDirection,
+    period: DateTimePeriod,
+    timeZone: TimeZone
+): Sequence<OpenEndRange<LocalDateTime>> {
+
+    // 👑 Kontrola, že je perioda striktně kladná (posouvá čas dopředu)
+    val probe = this.plus(period, timeZone)
+    require(probe > this) {
+        "For explicit direction, the DateTimePeriod must be positive. Invalid period: $period"
+    }
+
+    return when (direction) {
+        SequenceDirection.Forward -> generateAscendingSequence(period, timeZone)
+        SequenceDirection.Backward -> generateDescendingSequence(period, timeZone)
+    }
+}
+
+fun LocalDateTime.generateSequence(
+    period: DateTimePeriod,
+    timeZone: TimeZone
+): Sequence<OpenEndRange<LocalDateTime>> {
+    val probe = this.plus(period, timeZone)
+
+    return when {
+        probe > this -> {
+            // Perioda je kladná -> posíláme ji tak, jak je
+            generateAscendingSequence(period, timeZone)
+        }
+        probe < this -> {
+            // 👑 Perioda je záporná -> OTOČÍME JI unárním mínus!
+            // Tím z ní uděláme periodu, která posouvá čas dopředu,
+            // a generateDescendingSequence ji pak může bezpečně odčítat.
+            generateDescendingSequence(-period, timeZone)
+        }
+        else -> throw IllegalArgumentException("DateTimePeriod does not shift time at all: $period")
+    }
+}
+
 /**
  * Slices this range of [LocalDateTime] into smaller consecutive intervals of the specified [DateTimePeriod].
  *
@@ -150,7 +219,7 @@ fun LocalDateTime.generateSequence(
 fun OpenEndRange<LocalDateTime>.slice(
     period: DateTimePeriod,
     timeZone: TimeZone
-) = start.generateSequence(period, timeZone).takeWhile {
+) = start.generateAscendingSequence(period, timeZone).takeWhile {
     it.start < endExclusive
 }.map { item ->
     if (item.endExclusive > this.endExclusive) {
@@ -183,12 +252,27 @@ fun LocalDateTime.findInterval(
     if (period.years == 0 && period.months == 0 && period.days == 0) {
         return findTimeInterval(period.timeDuration, timeZone)
     }
+    // 2. Kalendářní cesta (DateTimePeriod)
+    val probe = this.plus(period, timeZone)
 
-    return findInterval(
-        generateSequence(period, timeZone).takeWhile { interval ->
-            interval.start <= this
-        }.toList()
-    )
+    val intervals = when {
+        probe > this -> {
+            // Kladná perioda -> čas roste dopředu
+            generateAscendingSequence(period, timeZone)
+                .takeWhile { interval -> interval.start <= this }
+                .toList()
+        }
+        probe < this -> {
+            // Záporná perioda -> čas padá do minulosti
+            generateDescendingSequence(period, timeZone)
+                .takeWhile { interval -> interval.endExclusive >= this }
+                .toList()
+                .reversed() // Otočíme, aby binarySearch viděl vzestupné řazení
+        }
+        else -> throw IllegalArgumentException("DateTimePeriod does not shift time at all: $period")
+    }
+
+    return findInterval(intervals)
 }
 
 /**
@@ -243,16 +327,22 @@ fun LocalDateTime.findTimeInterval(
     duration: Duration,
     timeZone: TimeZone
 ): OpenEndRange<LocalDateTime> {
-    require(duration.isPositive()) { "Duration must be positive" }
 
-    val totalDurationMs = duration.inWholeMilliseconds
+    require(duration != Duration.ZERO) { "Duration must not be zero" }
+
+    val absoluteDuration = duration.absoluteValue
+    val totalDurationMs = absoluteDuration.inWholeMilliseconds
 
     val currentMs = toInstant(timeZone).toEpochMilliseconds()
 
+    // Matematický řez funguje neprůstřelně, protože totalDurationMs je teď vždy kladné
     val bucketStartMs = currentMs.floorDiv(totalDurationMs) * totalDurationMs
 
     val startLdt = Instant.fromEpochMilliseconds(bucketStartMs).toLocalDateTime(timeZone)
-    val endLdt = startLdt.plus(duration, timeZone)
+
+    // Konce intervalu musíme posunout vždy "dopředu" na časové ose,
+    // protože OpenEndRange striktně vyžaduje start <= endExclusive
+    val endLdt = startLdt.plus(absoluteDuration, timeZone)
 
     return startLdt..<endLdt
 }

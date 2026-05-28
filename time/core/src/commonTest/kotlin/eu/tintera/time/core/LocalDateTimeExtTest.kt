@@ -6,11 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.seconds
 
 class LocalDateTimeExtTest {
 
@@ -51,7 +47,7 @@ class LocalDateTimeExtTest {
     fun testGenerateSequence() {
         val start = LocalDateTime(2023, 1, 1, 0, 0, 0, 0)
         val period = DateTimePeriod(days = 1)
-        val sequence = start.generateSequence(period, tz)
+        val sequence = start.generateAscendingSequence(period, tz)
         val list = sequence.take(3).toList()
 
         assertEquals(3, list.size)
@@ -65,7 +61,7 @@ class LocalDateTimeExtTest {
         val start = LocalDateTime(2023, 1, 1, 0, 0, 0, 0)
         val period = DateTimePeriod() // 0 length
         assertFailsWith<IllegalArgumentException> {
-            start.generateSequence(period, tz)
+            start.generateAscendingSequence(period, tz)
         }
     }
 

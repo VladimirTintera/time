@@ -3,8 +3,10 @@ package eu.tintera.time.core
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DateTimePeriod
 import kotlin.time.Duration
-import kotlin.time.DurationUnit
-import kotlin.time.toDuration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Extracts the date portion of this [DateTimePeriod] as a [DatePeriod].
@@ -37,7 +39,25 @@ val DateTimePeriod.datePeriod: DatePeriod
  * ```
  */
 val DateTimePeriod.timeDuration: Duration
-    get() = hours.toDuration(DurationUnit.HOURS) +
-            minutes.toDuration(DurationUnit.MINUTES) +
-            seconds.toDuration(DurationUnit.SECONDS) +
-            nanoseconds.toDuration(DurationUnit.NANOSECONDS)
+    get() = hours.hours + minutes.minutes + seconds.seconds + nanoseconds.nanoseconds
+
+val Int.periodYears: DateTimePeriod get() = DateTimePeriod(years = this)
+val Int.periodMonths: DateTimePeriod get() = DateTimePeriod(months = this)
+val Int.periodDays: DateTimePeriod get() = DateTimePeriod(days = this)
+val Int.periodHours: DateTimePeriod get() = DateTimePeriod(hours = this)
+val Int.periodMinutes: DateTimePeriod get() = DateTimePeriod(minutes = this)
+val Int.periodSeconds: DateTimePeriod get() = DateTimePeriod(seconds = this)
+val Long.periodNanoseconds: DateTimePeriod get() = DateTimePeriod(nanoseconds = this)
+
+
+operator fun DateTimePeriod.unaryMinus(): DateTimePeriod = DateTimePeriod(
+    years = -years,
+    months = -months,
+    days = -days,
+    hours = -hours,
+    minutes = -minutes,
+    seconds = -seconds,
+    nanoseconds = -nanoseconds.toLong() // 👑 Tady je 'nanoseconds' typu Int, ale Kotlin to sám přetypuje na Long pro konstruktor
+)
+
+

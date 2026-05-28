@@ -151,13 +151,16 @@ class LocalDateTimeModifierBuilder internal constructor(
      * ```
      *
      * @param time The local time duration to add.
-     * @param timeZone The time zone in which the calculation is performed. Defaults to the system default.
      */
-    fun plusTime(time: LocalTime, timeZone: TimeZone = TimeZone.currentSystemDefault()) {
-        val nextLdt = build().plus(time, timeZone)
+    fun plusTime(time: LocalTime) {
+        val nextLdt = build().plus(time, currentTimeZone)
         currentDate = nextLdt.date
         currentTime = nextLdt.time
     }
+
+    fun plusTime(hours: Int = 0, minutes: Int = 0, seconds: Int = 0, nanoseconds: Int = 0) = plusTime(
+        LocalTime(hours, minutes, seconds, nanoseconds)
+    )
 
     /**
      * Adds the specified Kotlin [Duration] to the current date-time.
@@ -266,4 +269,4 @@ fun LocalDateTime.modify(
 ): LocalDateTime = LocalDateTimeModifierBuilder(
     initial = this,
     timeZone = timeZone
-).apply(block).build()
+).apply(block).build()

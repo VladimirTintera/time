@@ -14,6 +14,7 @@ import eu.tintera.locale.AppLocale
 import eu.tintera.locale.displayName
 import eu.tintera.locale.languageCode
 import eu.tintera.locale.languageTag
+import eu.tintera.time.core.context.invoke
 import eu.tintera.time.core.context.modify
 import eu.tintera.time.core.context.toLocalDateTime
 import eu.tintera.time.format.*
@@ -148,7 +149,7 @@ fun LocaleItem(
             Text(
                 time.toLocalDateTime().let { dt ->
                     dt.formatInterval(
-                        to = dt.modify {
+                        to = dt {
                             minusDays(10)
                         },
                         onSameMonth = { interval, start, end ->

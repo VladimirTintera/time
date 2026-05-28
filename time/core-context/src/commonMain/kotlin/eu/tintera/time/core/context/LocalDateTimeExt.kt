@@ -92,7 +92,7 @@ operator fun LocalDateTime.plus(duration: Duration): LocalDateTime =
  */
 context(timeZone: TimeZone)
 fun LocalDateTime.generateSequence(
-    period: DateTimePeriod
+    period: DateTimePeriod,
 ): Sequence<OpenEndRange<LocalDateTime>> = generateSequence(period, timeZone)
 
 /**
@@ -207,3 +207,44 @@ fun LocalDateTime.floorTo(period: DateTimePeriod): LocalDateTime = floorTo(perio
  */
 context(timeZone: TimeZone)
 fun LocalDateTime.ceilTo(period: DateTimePeriod): LocalDateTime = ceilTo(period, timeZone)
+
+/**
+ * Returns a new [LocalDateTime] with the given [DateTimePeriod] subtracted from this [LocalDateTime].
+ *
+ * This function is context-aware and automatically uses the implicit [TimeZone] context to perform the calculation.
+ *
+ * Example:
+ * ```kotlin
+ * val ldt = LocalDateTime(2025, 4, 15, 12, 0)
+ * val period = DateTimePeriod(days = 1)
+ * with(TimeZone.UTC) {
+ *     val result = ldt.minus(period)
+ * }
+ * ```
+ *
+ * @param period The period to subtract.
+ * @return A [LocalDateTime] representing the difference.
+ */
+context(timeZone: TimeZone)
+operator fun LocalDateTime.minus(period: DateTimePeriod): LocalDateTime =
+    minus(period, timeZone)
+
+/**
+ * Rounds this [LocalDateTime] to the nearest interval defined by the specified [DateTimePeriod].
+ *
+ * This function is context-aware and automatically uses the implicit [TimeZone] context to perform the calculation.
+ *
+ * Example:
+ * ```kotlin
+ * val ldt = LocalDateTime(2025, 4, 15, 12, 34)
+ * val period = DateTimePeriod(hours = 1)
+ * with(TimeZone.UTC) {
+ *     val result = ldt.roundTo(period)
+ * }
+ * ```
+ *
+ * @param period The period defining the interval grid.
+ * @return The rounded [LocalDateTime].
+ */
+context(timeZone: TimeZone)
+fun LocalDateTime.roundTo(period: DateTimePeriod): LocalDateTime = roundTo(period, timeZone)

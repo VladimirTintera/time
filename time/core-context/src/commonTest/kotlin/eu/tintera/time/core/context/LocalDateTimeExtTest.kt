@@ -95,4 +95,26 @@ class LocalDateTimeExtTest {
         assertEquals(LocalDateTime(2023, 1, 1, 10, 0, 0, 0), floored)
         assertEquals(LocalDateTime(2023, 1, 1, 11, 0, 0, 0), ceiled)
     }
+
+    @Test
+    fun testMinusDateTimePeriodContext() {
+        val ldt = LocalDateTime(2023, 3, 4, 14, 0, 0, 0)
+        val period = DateTimePeriod(years = 1, months = 2, days = 3, hours = 4)
+        val result = with(tz) {
+            ldt.minus(period)
+        }
+        assertEquals(LocalDateTime(2022, 1, 1, 10, 0, 0, 0), result)
+    }
+
+    @Test
+    fun testRoundToContext() {
+        val target = LocalDateTime(2023, 1, 1, 10, 15, 0, 0)
+        val period = DateTimePeriod(hours = 1)
+        val rounded = with(tz) { target.roundTo(period) }
+        assertEquals(LocalDateTime(2023, 1, 1, 10, 0, 0, 0), rounded)
+
+        val target2 = LocalDateTime(2023, 1, 1, 10, 45, 0, 0)
+        val rounded2 = with(tz) { target2.roundTo(period) }
+        assertEquals(LocalDateTime(2023, 1, 1, 11, 0, 0, 0), rounded2)
+    }
 }
