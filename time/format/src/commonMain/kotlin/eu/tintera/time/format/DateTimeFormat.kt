@@ -114,18 +114,7 @@ class DateTimeFormatBuilder internal constructor() {
         timeFormat = dateTimeFormat
     }
 
-    /**
-     * Builds and returns a [DateTimeFormat] instance.
-     *
-     * Example:
-     * ```kotlin
-     * val builder = DateTimeFormatBuilder()
-     * val format = builder.build()
-     * ```
-     *
-     * @return The configured [DateTimeFormat].
-     */
-    fun build(): DateTimeFormat {
+    internal fun build(): DateTimeFormat {
         val format = DateTimeFormatImpl(
             dateFormat = dateFormat,
             timeFormat = timeFormat
