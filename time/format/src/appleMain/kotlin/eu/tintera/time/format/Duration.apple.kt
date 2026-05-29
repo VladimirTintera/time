@@ -10,7 +10,7 @@ internal actual fun nativeDurationFormat(
     measurables: List<Measurable>,
     format: DurationFormat,
     locale: AppLocale
-): String {
+): List<String> {
 
     val formatter = NSMeasurementFormatter().apply {
         this.locale = locale
@@ -61,7 +61,6 @@ internal actual fun nativeDurationFormat(
         }
     }
 
-    return NSListFormatter().apply {
-        this.locale = locale
-    }.stringFromItems(parts) ?: ""
+
+    return parts
 }

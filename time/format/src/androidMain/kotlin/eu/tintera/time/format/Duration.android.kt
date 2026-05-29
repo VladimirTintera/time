@@ -7,7 +7,7 @@ internal actual fun nativeDurationFormat(
     measurables: List<Measurable>,
     format: DurationFormat,
     locale: AppLocale
-): String {
+): List<String> {
 
     val androidWidth = when (format.style) {
         FormatStyle.Full -> MeasureFormat.FormatWidth.WIDE
@@ -16,8 +16,9 @@ internal actual fun nativeDurationFormat(
     }
 
     val formatter = MeasureFormat.getInstance(locale, androidWidth)
-    return formatter.formatMeasures(*measurables.map {
-        it.toMeasure()
-    }.toTypedArray())
+
+    return measurables.map {
+        formatter.formatMeasures(it.toMeasure())
+    }
 }
 

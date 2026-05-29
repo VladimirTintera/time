@@ -39,6 +39,11 @@ fun LocaleItem(
             Column(
                 modifier = Modifier.padding(16.dp)
             ) {
+                Text(1.5.hours.format {
+                    hours = UnitVisibility.Required
+                    minutes = UnitVisibility.Required
+                })
+
                 Column {
                     Text(text = locale.displayName, style = MaterialTheme.typography.headlineSmall)
                     Text(text = locale.languageTag, style = MaterialTheme.typography.headlineSmall)

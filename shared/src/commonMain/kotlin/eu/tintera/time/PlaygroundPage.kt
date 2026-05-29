@@ -15,6 +15,7 @@ import eu.tintera.time.core.periodDays
 import eu.tintera.time.core.timeDuration
 import eu.tintera.time.format.DateTimeFormat
 import eu.tintera.time.format.FractionalSecondFormat
+import eu.tintera.time.format.UnitVisibility
 import eu.tintera.time.format.context.format
 import eu.tintera.time.format.context.formatRelative
 import kotlinx.datetime.TimeZone
@@ -23,6 +24,7 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 
@@ -43,6 +45,10 @@ fun PlaygroundPage(paddingValues: PaddingValues) {
     ) {
         item {
             BaseCard {
+                Text(1.5.hours.format {
+                    hours = UnitVisibility.Required
+                    minutes = UnitVisibility.Required
+                })
                 var dateDialog by remember {
                     mutableStateOf(false)
                 }

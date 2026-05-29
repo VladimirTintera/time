@@ -14,29 +14,32 @@ internal actual fun nativeDurationFormat(
     measurables: List<Measurable>,
     format: LibDurationFormat,
     locale: AppLocale
-): String = DurationFormat(
-    locales = locale.toJsString(),
-    options = jsObject {
-        style = when (format.style) {
-            FormatStyle.Full -> DurationFormatStyle.long
-            FormatStyle.Short -> DurationFormatStyle.short
-            FormatStyle.Narrow -> DurationFormatStyle.narrow
-        }
-    }
-).format(
-    buildReadonlyRecord {
-        measurables.forEach {
-            val unit = when (it.unit) {
-                MeasureUnit.YEARS -> throw UnsupportedOperationException("Unsupported unit: ${it.unit}")
-                MeasureUnit.MONTHS -> throw UnsupportedOperationException("Unsupported unit: ${it.unit}")
-                MeasureUnit.DAYS -> DurationFormatUnit.days
-                MeasureUnit.HOURS -> DurationFormatUnit.hours
-                MeasureUnit.MINUTES -> DurationFormatUnit.minutes
-                MeasureUnit.SECONDS -> DurationFormatUnit.seconds
-                MeasureUnit.FRACTIONAL_SECONDS -> DurationFormatUnit.milliseconds
+): List<String> {
+    val formatter = DurationFormat(
+        locales = locale.toJsString(),
+        options = jsObject {
+            style = when (format.style) {
+                FormatStyle.Full -> DurationFormatStyle.long
+                FormatStyle.Short -> DurationFormatStyle.short
+                FormatStyle.Narrow -> DurationFormatStyle.narrow
             }
-
-            set(unit, it.value.toJsInt())
         }
+    )
+    return measurables.map {
+        formatter.format(
+            buildReadonlyRecord {
+                val unit = when (it.unit) {
+                    MeasureUnit.YEARS -> throw UnsupportedOperationException("Unsupported unit: ${it.unit}")
+                    MeasureUnit.MONTHS -> throw UnsupportedOperationException("Unsupported unit: ${it.unit}")
+                    MeasureUnit.DAYS -> DurationFormatUnit.days
+                    MeasureUnit.HOURS -> DurationFormatUnit.hours
+                    MeasureUnit.MINUTES -> DurationFormatUnit.minutes
+                    MeasureUnit.SECONDS -> DurationFormatUnit.seconds
+                    MeasureUnit.FRACTIONAL_SECONDS -> DurationFormatUnit.milliseconds
+                }
+
+                set(unit, it.value.toJsInt())
+            }
+        )
     }
-)
+}

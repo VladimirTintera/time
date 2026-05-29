@@ -184,14 +184,14 @@ internal fun platformDurationFormat(
         measurables = measurables,
         format = format,
         locale = locale
-    )
+    ).joinToString(", ")
 }
 
 internal expect fun nativeDurationFormat(
     measurables: List<Measurable>,
     format: DurationFormat,
     locale: AppLocale
-): String
+): List<String>
 
 internal fun <T> UnitVisibility?.ifAvailable(isAutoValid: () -> Boolean, action: () -> T) {
     val isValid = when (this) {

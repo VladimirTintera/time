@@ -190,7 +190,7 @@ class LocaleAndTimeZoneFormattingContextTest {
                 }.clean()
                 
                 if (locale.languageTag.startsWith("cs")) {
-                    assertEquals("1hodinaa30minut", formatted)
+                    assertEquals("1hodina,30minut", formatted)
                     assertEquals("01:30:00", formattedDigital)
                 } else {
                     assertEquals("1hour,30minutes", formatted)
