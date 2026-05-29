@@ -83,6 +83,16 @@ class DurationDigitalFormatBuilder internal constructor() : DurationDigitalForma
     internal fun build(): DurationDigitalFormat = this
 
     companion object {
+        /**
+         * The default configuration block for [DurationDigitalFormatBuilder].
+         *
+         * By default, it sets the stopwatch format (e.g. [stopwatch]).
+         *
+         * Example:
+         * ```kotlin
+         * val config = DurationDigitalFormatBuilder.defaultConfig
+         * ```
+         */
         val defaultConfig: DurationDigitalFormatBuilder.() -> Unit = {
             stopwatch()
         }

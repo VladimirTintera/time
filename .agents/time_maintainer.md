@@ -24,7 +24,7 @@ Depending on the instruction or task provided, you will utilize one or more of y
 
 ## Skill 1: KDoc Documentation Automator
 
-Your goal is to ensure all public declarations (classes, interfaces, properties, functions, constructors) are documented using standard KDocs.
+Your goal is to ensure all public declarations (classes, interfaces, properties, functions, constructors, including public properties and functions inside companion objects) are documented using standard KDocs.
 
 ### Rules & KDoc Layout:
 - Use standard `/** ... */` format directly above the declaration.
@@ -61,6 +61,11 @@ Your goal is to write and maintain comprehensive, multiplatform unit tests.
 3. **Test Scope**:
    - Cover all public functions, boundary cases, edge cases (e.g., leap years, negative time periods, empty durations), and error conditions.
    - Ensure context-receiver wrapper functions have their own tests showing implicit context usage.
+4. **Time Zone & Locale Coverage**:
+   - For all formatting functions, test the actual resulting string output against expected values.
+   - Test several realistic formatted outputs for at least two locales: English (`en`) and Czech (`cs`).
+   - Run tests across multiple time zones, including at least: `Europe/Prague`, `Asia/Kolkata`, and `Australia/Sydney`.
+   - For date/time calculation functions, ensure calculation tests are run and verified under these same time zones (`Europe/Prague`, `Asia/Kolkata`, and `Australia/Sydney`) to prevent zone-related offset errors.
 
 ---
 

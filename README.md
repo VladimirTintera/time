@@ -235,6 +235,20 @@ val intervalString = start.formatInterval(
         weekDay = WeekDayFormat.FullName
     }
 } // e.g., "Tuesday 19 – Wednesday 20 May 2026"
+
+// Formatting an OpenEndRange directly
+val range = start..<end
+val rangeFormatted = range.format(
+    locale = defaultLocale,
+    timeZone = defaultTimeZone
+) {
+    date {
+        day = DayFormat.Numeric
+        month = MonthFormat.Name.Full
+        year = YearFormat.FourDigits
+        weekDay = WeekDayFormat.FullName
+    }
+}
 ```
 
 You can also provide custom combiners for specific scenarios (same day, same month, same year, or different date):

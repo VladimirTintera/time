@@ -41,4 +41,37 @@ class DateTimePeriodFormatTest {
         assertNull(format.minutes)
         assertNull(format.seconds)
     }
+
+    @Test
+    fun testFullFunctions() {
+        val fullAuto = DateTimePeriodFormat {
+            full(UnitVisibility.Auto)
+        }
+        assertEquals(UnitVisibility.Auto, fullAuto.years)
+        assertEquals(UnitVisibility.Auto, fullAuto.months)
+        assertEquals(UnitVisibility.Auto, fullAuto.days)
+        assertEquals(UnitVisibility.Auto, fullAuto.hours)
+        assertEquals(UnitVisibility.Auto, fullAuto.minutes)
+        assertEquals(UnitVisibility.Auto, fullAuto.seconds)
+
+        val fullAuto2 = DateTimePeriodFormat {
+            fullAuto()
+        }
+        assertEquals(UnitVisibility.Auto, fullAuto2.years)
+        assertEquals(UnitVisibility.Auto, fullAuto2.months)
+        assertEquals(UnitVisibility.Auto, fullAuto2.days)
+        assertEquals(UnitVisibility.Auto, fullAuto2.hours)
+        assertEquals(UnitVisibility.Auto, fullAuto2.minutes)
+        assertEquals(UnitVisibility.Auto, fullAuto2.seconds)
+
+        val fullRequired = DateTimePeriodFormat {
+            fullRequired()
+        }
+        assertEquals(UnitVisibility.Required, fullRequired.years)
+        assertEquals(UnitVisibility.Required, fullRequired.months)
+        assertEquals(UnitVisibility.Required, fullRequired.days)
+        assertEquals(UnitVisibility.Required, fullRequired.hours)
+        assertEquals(UnitVisibility.Required, fullRequired.minutes)
+        assertEquals(UnitVisibility.Required, fullRequired.seconds)
+    }
 }

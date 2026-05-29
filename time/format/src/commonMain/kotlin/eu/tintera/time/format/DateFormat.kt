@@ -167,6 +167,16 @@ class DateFormatBuilder internal constructor() : DateFormat {
     internal fun build(): DateFormat = this
 
     companion object {
+        /**
+         * The default configuration block for [DateFormatBuilder].
+         *
+         * By default, it sets the date format to medium style.
+         *
+         * Example:
+         * ```kotlin
+         * val config = DateFormatBuilder.defaultConfig
+         * ```
+         */
         val defaultConfig: DateFormatBuilder.() -> Unit = {
             medium()
         }

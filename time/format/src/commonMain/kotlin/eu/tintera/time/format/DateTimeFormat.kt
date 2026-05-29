@@ -124,6 +124,16 @@ class DateTimeFormatBuilder internal constructor() {
     }
 
     companion object {
+        /**
+         * The default configuration block for [DateTimeFormatBuilder].
+         *
+         * By default, it applies standard date and time configurations.
+         *
+         * Example:
+         * ```kotlin
+         * val config = DateTimeFormatBuilder.defaultConfig
+         * ```
+         */
         val defaultConfig: DateTimeFormatBuilder.() -> Unit = {
             date()
             time()
@@ -152,3 +162,22 @@ class DateTimeFormatBuilder internal constructor() {
 fun DateTimeFormat(
     block: DateTimeFormatBuilder.() -> Unit = DateTimeFormatBuilder.defaultConfig
 ): DateTimeFormat = DateTimeFormatBuilder().apply(block).build()
+
+internal fun String.localizedPatternFix(skeleton: String): String {
+    var result = this
+
+    if (skeleton.contains("HH") && result.contains("H") && !result.contains("HH")) {
+        result = result.replace("H", "HH")
+    }
+
+    if (skeleton.contains("hh") && result.contains("h") && !result.contains("hh")) {
+        result = result.replace("h", "hh")
+    }
+
+    if (skeleton.contains("jj")) {
+        if (result.contains("H") && !result.contains("HH")) result = result.replace("H", "HH")
+        if (result.contains("h") && !result.contains("hh")) result = result.replace("h", "hh")
+    }
+
+    return result
+}

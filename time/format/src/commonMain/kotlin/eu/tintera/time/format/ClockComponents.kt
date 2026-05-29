@@ -100,6 +100,16 @@ open class ClockComponentsBuilder internal constructor() {
     )
 
     companion object {
+        /**
+         * The default configuration block for [ClockComponentsBuilder].
+         *
+         * By default, it sets all clock components to auto visibility (e.g. [UnitVisibility.Auto]).
+         *
+         * Example:
+         * ```kotlin
+         * val config = ClockComponentsBuilder.defaultConfig
+         * ```
+         */
         val defaultConfig: ClockComponentsBuilder.() -> Unit = {
             fullAuto()
         }

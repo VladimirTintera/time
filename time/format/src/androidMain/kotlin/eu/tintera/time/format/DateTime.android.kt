@@ -15,7 +15,7 @@ internal actual fun nativeDateTimeFormat(
     skeleton: String
 ): String {
     val currentLocale = locale.toLocale()
-    val pattern = DateFormat.getBestDateTimePattern(currentLocale, skeleton)
+    val pattern = DateFormat.getBestDateTimePattern(currentLocale, skeleton).localizedPatternFix(skeleton)
     val formatter = DateTimeFormatter.ofPattern(pattern, currentLocale)
     return date.toJavaLocalDateTime().format(formatter)
 }

@@ -85,6 +85,18 @@ open class CalendarComponentsBuilder internal constructor() {
         days = components.days
     }
 
+    /**
+     * Sets the visibility of all calendar components (years, months, days) to the specified [visibility].
+     *
+     * Example:
+     * ```kotlin
+     * val components = CalendarComponents {
+     *     full(UnitVisibility.Always)
+     * }
+     * ```
+     *
+     * @param visibility The visibility setting to apply to all calendar components.
+     */
     fun full(
         visibility: UnitVisibility
     ) {
@@ -93,7 +105,28 @@ open class CalendarComponentsBuilder internal constructor() {
         days = visibility
     }
 
+    /**
+     * Sets the visibility of all calendar components to [UnitVisibility.Auto].
+     *
+     * Example:
+     * ```kotlin
+     * val components = CalendarComponents {
+     *     fullAuto()
+     * }
+     * ```
+     */
     fun fullAuto() = full(UnitVisibility.Auto)
+
+    /**
+     * Sets the visibility of all calendar components to [UnitVisibility.Required].
+     *
+     * Example:
+     * ```kotlin
+     * val components = CalendarComponents {
+     *     fullRequired()
+     * }
+     * ```
+     */
     fun fullRequired() = full(UnitVisibility.Required)
 
     internal open fun build(): CalendarComponents = CalendarComponentsImpl(
@@ -103,6 +136,16 @@ open class CalendarComponentsBuilder internal constructor() {
     )
 
     companion object {
+        /**
+         * The default configuration block for [CalendarComponentsBuilder].
+         *
+         * By default, it sets all calendar components to auto visibility (e.g. [UnitVisibility.Auto]).
+         *
+         * Example:
+         * ```kotlin
+         * val config = CalendarComponentsBuilder.defaultConfig
+         * ```
+         */
         val defaultConfig: CalendarComponentsBuilder.() -> Unit = {
             fullAuto()
         }

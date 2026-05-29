@@ -93,31 +93,41 @@ class RelativeDateTimeFormatBuilder internal constructor() : RelativeDateTimeFor
 
     override val display: RelativeDisplay = RelativeDisplay.Idiomatic
 
-    /** Threshold for formatting differences in years. Defaults to 1. */
+    /** Threshold for formatting differences in years. */
     override var years: UnitThreshold? = null
 
-    /** Threshold for formatting differences in months. Defaults to 1. */
+    /** Threshold for formatting differences in months. */
     override var months: UnitThreshold? = null
 
-    /** Threshold for formatting differences in days. Defaults to 1. */
+    /** Threshold for formatting differences in days. */
     override var days: UnitThreshold? = null
 
-    /** Threshold for formatting differences in hours. Defaults to 1. */
+    /** Threshold for formatting differences in hours. */
     override var hours: UnitThreshold? = null
 
-    /** Threshold for formatting differences in minutes. Defaults to 1. */
+    /** Threshold for formatting differences in minutes. */
     override var minutes: UnitThreshold? = null
 
     /** Threshold for formatting differences in seconds. Defaults to null (disabled). */
     override var seconds: UnitThreshold? = null
 
+    /**
+     * Configures all main relative units (years, months, days, hours, minutes) with a default threshold of 1.
+     *
+     * Example:
+     * ```kotlin
+     * val format = RelativeDateTimeFormat {
+     *     full()
+     * }
+     * ```
+     */
     fun full() {
         years = UnitThreshold(1)
         months = UnitThreshold(1)
         days = UnitThreshold(1)
         hours = UnitThreshold(1)
         minutes = UnitThreshold(1)
-        seconds = UnitThreshold(1)
+        seconds = null
     }
 
     /**
@@ -219,6 +229,16 @@ class RelativeDateTimeFormatBuilder internal constructor() : RelativeDateTimeFor
     internal fun build(): RelativeDateTimeFormat = this
 
     companion object {
+        /**
+         * The default configuration block for [RelativeDateTimeFormatBuilder].
+         *
+         * By default, it enables all relative units (years, months, days, hours, minutes) with a threshold of 1.
+         *
+         * Example:
+         * ```kotlin
+         * val config = RelativeDateTimeFormatBuilder.defaultConfig
+         * ```
+         */
         val defaultConfig: RelativeDateTimeFormatBuilder.() -> Unit = {
             full()
         }

@@ -73,6 +73,17 @@ class DatePeriodFormatBuilder internal constructor() : CalendarComponentsBuilder
     )
 
     companion object {
+        /**
+         * The default configuration block for [DatePeriodFormatBuilder].
+         *
+         * By default, it sets the style to [FormatStyle.Full] and includes all components
+         * with [UnitVisibility.Auto].
+         *
+         * Example:
+         * ```kotlin
+         * val config = DatePeriodFormatBuilder.defaultConfig
+         * ```
+         */
         val defaultConfig: DatePeriodFormatBuilder.() -> Unit = {
             style = FormatStyle.Full
             full(UnitVisibility.Auto)

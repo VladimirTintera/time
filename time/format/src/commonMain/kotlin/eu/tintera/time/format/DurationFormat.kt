@@ -126,6 +126,17 @@ class DurationFormatBuilder internal constructor(): ClockComponentsBuilder() {
     )
 
     companion object {
+        /**
+         * The default configuration block for [DurationFormatBuilder].
+         *
+         * By default, it sets the style to [FormatStyle.Full] and includes all components
+         * with [UnitVisibility.Auto] (e.g. [full] and [fullAuto]).
+         *
+         * Example:
+         * ```kotlin
+         * val config = DurationFormatBuilder.defaultConfig
+         * ```
+         */
         val defaultConfig : DurationFormatBuilder.() -> Unit = {
             full()
             fullAuto()

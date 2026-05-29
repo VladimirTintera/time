@@ -166,6 +166,11 @@ class FormatContextTest {
                     time { short() }
                 }
                 assertTrue(formatted.isNotEmpty())
+
+                val formattedExplicit = range.format(DateTimeFormat {
+                    time { short() }
+                })
+                assertEquals(formatted, formattedExplicit)
             }
         }
     }

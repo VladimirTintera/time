@@ -9,7 +9,7 @@ class RelativeDateTimeFormatTest {
 
     @Test
     fun testBuilderDefaultValues() {
-        val format = RelativeDateTimeFormat {}
+        val format = RelativeDateTimeFormat()
         assertEquals(FormatStyle.Full, format.style)
         assertEquals(1, format.years?.min)
         assertEquals(1, format.months?.min)
@@ -43,5 +43,18 @@ class RelativeDateTimeFormatTest {
     fun testUnitThresholdFactory() {
         val threshold = UnitThreshold(5)
         assertEquals(5, threshold.min)
+    }
+
+    @Test
+    fun testBuilderFull() {
+        val format = RelativeDateTimeFormat {
+            full()
+        }
+        assertEquals(1, format.years?.min)
+        assertEquals(1, format.months?.min)
+        assertEquals(1, format.days?.min)
+        assertEquals(1, format.hours?.min)
+        assertEquals(1, format.minutes?.min)
+        assertNull(format.seconds)
     }
 }

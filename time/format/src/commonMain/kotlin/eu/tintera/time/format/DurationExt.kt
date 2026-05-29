@@ -153,6 +153,7 @@ private fun digitalFormat(
                     minute = format.minute
                     second = format.second
                     fractionalSecond = format.fractionalSecond
+                    periodStyle = DayPeriodStyle.None
                 }
             )
         }.joinToString(separator = format.separator)

@@ -163,6 +163,16 @@ class TimeFormatBuilder internal constructor() : TimeFormat {
     }
 
     companion object {
+        /**
+         * The default configuration block for [TimeFormatBuilder].
+         *
+         * By default, it sets the time format to short style.
+         *
+         * Example:
+         * ```kotlin
+         * val config = TimeFormatBuilder.defaultConfig
+         * ```
+         */
         val defaultConfig: TimeFormatBuilder.() -> Unit = {
             short()
         }

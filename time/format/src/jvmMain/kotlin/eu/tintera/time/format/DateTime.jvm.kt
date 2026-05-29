@@ -15,9 +15,9 @@ internal actual fun nativeDateTimeFormat(
 ): String {
 
     val generator = DateTimePatternGenerator.getInstance(locale)
-    val localizedPattern = generator.getBestPattern(skeleton)
+    val localizedPattern = generator.getBestPattern(skeleton).localizedPatternFix(skeleton)
 
-    val formatter = DateTimeFormatter.ofPattern(localizedPattern)
+    val formatter = DateTimeFormatter.ofPattern(localizedPattern, locale)
     val javaDate = date.toJavaLocalDateTime()
 
     return javaDate.format(formatter)

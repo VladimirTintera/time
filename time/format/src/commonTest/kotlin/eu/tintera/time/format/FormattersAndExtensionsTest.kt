@@ -188,6 +188,18 @@ class FormattersAndExtensionsTest {
             time { short() }
         }
         assertTrue(intervalFormatted.isNotEmpty())
+
+        // Range format (OpenEndRange<LocalDateTime>.format)
+        val range = ldt..<toLdt
+        val rangeFormatted = range.format(locale, tz) {
+            time { short() }
+        }
+        assertEquals(intervalFormatted, rangeFormatted)
+
+        val rangeFormattedExplicit = range.format(locale, tz, DateTimeFormat {
+            time { short() }
+        })
+        assertEquals(intervalFormatted, rangeFormattedExplicit)
     }
 
     @Test

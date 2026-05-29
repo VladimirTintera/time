@@ -62,15 +62,47 @@ class DateTimePeriodFormatBuilder internal constructor() {
     private var calendar: CalendarComponents? = null
     private var clock: ClockComponents? = null
 
+    /**
+     * Sets the visibility of all calendar and clock components to the specified [unitVisibility].
+     *
+     * Example:
+     * ```kotlin
+     * val format = DateTimePeriodFormat {
+     *     full(UnitVisibility.Always)
+     * }
+     * ```
+     *
+     * @param unitVisibility The visibility setting to apply to all calendar and clock components.
+     */
     fun full(unitVisibility: UnitVisibility) {
         calendar { full(unitVisibility) }
         clock { full(unitVisibility) }
     }
 
+    /**
+     * Sets the visibility of all calendar and clock components to [UnitVisibility.Auto].
+     *
+     * Example:
+     * ```kotlin
+     * val format = DateTimePeriodFormat {
+     *     fullAuto()
+     * }
+     * ```
+     */
     fun fullAuto() {
         full(UnitVisibility.Auto)
     }
 
+    /**
+     * Sets the visibility of all calendar and clock components to [UnitVisibility.Required].
+     *
+     * Example:
+     * ```kotlin
+     * val format = DateTimePeriodFormat {
+     *     fullRequired()
+     * }
+     * ```
+     */
     fun fullRequired() {
         full(UnitVisibility.Required)
     }
@@ -119,6 +151,16 @@ class DateTimePeriodFormatBuilder internal constructor() {
     )
 
     companion object {
+        /**
+         * The default configuration block for [DateTimePeriodFormatBuilder].
+         *
+         * By default, it sets all date-time period components to auto visibility (e.g. [fullAuto]).
+         *
+         * Example:
+         * ```kotlin
+         * val config = DateTimePeriodFormatBuilder.defaultConfig
+         * ```
+         */
         val defaultConfig: DateTimePeriodFormatBuilder.() -> Unit = {
             fullAuto()
         }

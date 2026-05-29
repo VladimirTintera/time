@@ -26,7 +26,7 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 
-context(timeZone: TimeZone, locale: AppLocale)
+context(locale: AppLocale, timeZone: TimeZone)
 @Composable
 fun PlaygroundPage(paddingValues: PaddingValues) {
     var time by remember {
