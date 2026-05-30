@@ -2,7 +2,9 @@ package eu.tintera.time.format
 
 import android.text.format.DateFormat
 import eu.tintera.locale.AppLocale
-import kotlinx.datetime.toJavaLocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import java.util.Date
 
 internal actual fun createDateTimeFormatterFactory(
     locale: AppLocale
@@ -10,9 +12,13 @@ internal actual fun createDateTimeFormatterFactory(
 
     val locale = locale.toLocale()
     val pattern = DateFormat.getBestDateTimePattern(locale, skeleton).localizedPatternFix(skeleton)
-    val formatter = java.time.format.DateTimeFormatter.ofPattern(pattern, locale)
+    val formatter = android.icu.text.SimpleDateFormat(pattern, locale).apply {
+        timeZone = android.icu.util.TimeZone.getTimeZone("UTC")
+    }
 
     DateTimeFormatter {
-        it.toJavaLocalDateTime().format(formatter)
+        val epochMillis = it.toInstant(TimeZone.UTC).toEpochMilliseconds()
+        val localFormatter = formatter.clone() as android.icu.text.SimpleDateFormat
+        localFormatter.format(Date(epochMillis))
     }
 }

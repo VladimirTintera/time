@@ -102,25 +102,57 @@ class LocalDateTimeExtTest {
         val period = DateTimePeriod(days = 1)
         val found = target.findInterval(period, tz)
         assertNotNull(found)
-        // Since findInterval uses generateSequence starting from target.floorTo... Wait,
-        // Actually, the implementation of findInterval(period, timeZone) is:
-        // if (years == 0 && months == 0 && days == 0) return findTimeInterval(timeDuration, timeZone)
-        // else return findInterval(generateSequence(period, timeZone).takeWhile { it.start <= this }.toList())
-        // Wait, generateSequence starts at `this`!
-        // Let's trace it:
-        // generateSequence(this) returns a sequence of intervals:
-        // [this ..< this + period], [this + period ..< this + 2*period], ...
-        // So the first interval starts at `this`.
-        // Thus, `it.start <= this` is true for the first interval, and false for the second (since period moves time forward).
-        // So the generated list of intervals contains exactly one element: [this ..< this + period].
-        // Then `findInterval(intervals)` is called on that list.
-        // Since `this` is exactly the start of the first interval, it matches, and returns [this ..< this + period].
-        // Let's verify:
-        // For target = LocalDateTime(2023, 1, 2, 12, 0) and period = DateTimePeriod(days = 1)
-        // The first interval will be LocalDateTime(2023, 1, 2, 12, 0)..<LocalDateTime(2023, 1, 3, 12, 0).
-        // So the found interval start should be exactly target (LocalDateTime(2023, 1, 2, 12, 0)).
-        assertEquals(target, found.start)
-        assertEquals(target.plus(period, tz), found.endExclusive)
+        // Now it correctly aligns to the default anchor (start of the month: 2023-01-01T00:00)
+        assertEquals(LocalDateTime(2023, 1, 2, 0, 0), found.start)
+        assertEquals(LocalDateTime(2023, 1, 3, 0, 0), found.endExclusive)
+    }
+
+    @Test
+    fun testFindIntervalWithExplicitAnchor() {
+        val target = LocalDateTime(2023, 1, 12, 12, 0)
+        val period = DateTimePeriod(days = 5)
+        val anchor = LocalDateTime(2023, 1, 1, 0, 0)
+        
+        // Grid: 01-01..<01-06, 01-06..<01-11, 01-11..<01-16
+        val found = target.findInterval(period, anchor, tz)
+        assertNotNull(found)
+        assertEquals(LocalDateTime(2023, 1, 11, 0, 0), found.start)
+        assertEquals(LocalDateTime(2023, 1, 16, 0, 0), found.endExclusive)
+
+        // Test before anchor: target = 2022-12-28T12:00
+        val targetBefore = LocalDateTime(2022, 12, 28, 12, 0)
+        // Grid before anchor: 2022-12-27..<2023-01-01
+        val foundBefore = targetBefore.findInterval(period, anchor, tz)
+        assertNotNull(foundBefore)
+        assertEquals(LocalDateTime(2022, 12, 27, 0, 0), foundBefore.start)
+        assertEquals(LocalDateTime(2023, 1, 1, 0, 0), foundBefore.endExclusive)
+    }
+
+    @Test
+    fun testCalendarPeriodRounding() {
+        val target = LocalDateTime(2023, 1, 12, 12, 0)
+        val period = DateTimePeriod(days = 5)
+        
+        // Default anchor is start of month (2023-01-01T00:00)
+        // Grid: 01-01..<01-06, 01-06..<01-11, 01-11..<01-16
+        val floored = target.floorTo(period, tz)
+        val ceiled = target.ceilTo(period, tz)
+        val rounded = target.roundTo(period, tz)
+
+        assertEquals(LocalDateTime(2023, 1, 11, 0, 0), floored)
+        assertEquals(LocalDateTime(2023, 1, 16, 0, 0), ceiled)
+        assertEquals(LocalDateTime(2023, 1, 11, 0, 0), rounded)
+
+        // Month period: months = 2
+        val targetMonth = LocalDateTime(2023, 4, 15, 12, 0)
+        val periodMonth = DateTimePeriod(months = 2)
+        // Default anchor is start of year (2023-01-01T00:00)
+        // Grid: 01-01..<03-01, 03-01..<05-01, 05-01..<07-01
+        val flooredMonth = targetMonth.floorTo(periodMonth, tz)
+        val ceiledMonth = targetMonth.ceilTo(periodMonth, tz)
+
+        assertEquals(LocalDateTime(2023, 3, 1, 0, 0), flooredMonth)
+        assertEquals(LocalDateTime(2023, 5, 1, 0, 0), ceiledMonth)
     }
 
     @Test
@@ -174,10 +206,9 @@ class LocalDateTimeExtTest {
 
     @Test
     fun testMinusLocalDateTime() {
-        val start = LocalDateTime(2023, 1, 1, 10, 0)
-        val end = LocalDateTime(2023, 1, 1, 12, 0)
+        val start = LocalDateTime(2023, 1, 1, 12, 0)
+        val end = LocalDateTime(2023, 1, 1, 10, 0)
         val duration = start.minus(end)
-        // Wait, minus computes end - start, so end - start is 2.hours
         assertEquals(2.hours, duration)
     }
 

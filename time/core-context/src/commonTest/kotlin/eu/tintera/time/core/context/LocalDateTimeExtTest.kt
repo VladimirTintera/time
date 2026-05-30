@@ -90,7 +90,8 @@ class LocalDateTimeExtTest {
             target.findInterval(period)
         }
         assertNotNull(found)
-        assertEquals(target, found.start)
+        assertEquals(LocalDateTime(2023, 1, 2, 0, 0), found.start)
+        assertEquals(LocalDateTime(2023, 1, 3, 0, 0), found.endExclusive)
     }
 
     @Test

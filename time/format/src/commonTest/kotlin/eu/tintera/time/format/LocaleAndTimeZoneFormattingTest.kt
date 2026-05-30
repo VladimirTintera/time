@@ -7,6 +7,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 class LocaleAndTimeZoneFormattingTest {
@@ -177,6 +179,93 @@ class LocaleAndTimeZoneFormattingTest {
                 assertEquals("1hour,30minutes", formatted)
                 assertEquals("01:30:00", formattedDigital)
             }
+        }
+    }
+
+    @Test
+    fun testLocalTimeFractionalSecondsFormatting() {
+        val time = LocalTime(14, 30, 45, 123_000_000) // 14:30:45.123
+        for (locale in locales) {
+            // Three Digits
+            val formattedThree = time.format(locale) {
+                hour = HourFormat.Digital24h.Padded
+                minute = MinuteFormat.Padded
+                second = SecondFormat.Padded
+                fractionalSecond = FractionalSecondFormat.ThreeDigits
+                periodStyle = DayPeriodStyle.None
+            }.clean()
+            assertTrue(
+                formattedThree == "14:30:45.123" || formattedThree == "14:30:45,123",
+                "Formatted string '$formattedThree' does not contain fractional seconds .123 or ,123"
+            )
+
+            // Two Digits
+            val formattedTwo = time.format(locale) {
+                hour = HourFormat.Digital24h.Padded
+                minute = MinuteFormat.Padded
+                second = SecondFormat.Padded
+                fractionalSecond = FractionalSecondFormat.TwoDigits
+                periodStyle = DayPeriodStyle.None
+            }.clean()
+            assertTrue(
+                formattedTwo == "14:30:45.12" || formattedTwo == "14:30:45,12",
+                "Formatted string '$formattedTwo' does not contain fractional seconds .12 or ,12"
+            )
+
+            // One Digit
+            val formattedOne = time.format(locale) {
+                hour = HourFormat.Digital24h.Padded
+                minute = MinuteFormat.Padded
+                second = SecondFormat.Padded
+                fractionalSecond = FractionalSecondFormat.OneDigits
+                periodStyle = DayPeriodStyle.None
+            }.clean()
+            assertTrue(
+                formattedOne == "14:30:45.1" || formattedOne == "14:30:45,1",
+                "Formatted string '$formattedOne' does not contain fractional seconds .1 or ,1"
+            )
+        }
+    }
+
+    @Test
+    fun testDurationDigitalFractionalSecondsFormatting() {
+        val dur = 1.hours + 30.minutes + 15.seconds + 500.milliseconds
+        for (locale in locales) {
+            // Three Digits
+            val formattedThree = dur.formatDigital(locale) {
+                hour = HourFormat.Digital24h.Padded
+                minute = MinuteFormat.Padded
+                second = SecondFormat.Padded
+                fractionalSecond = FractionalSecondFormat.ThreeDigits
+            }.clean()
+            assertTrue(
+                formattedThree == "01:30:15.500" || formattedThree == "01:30:15,500",
+                "Formatted digital string '$formattedThree' does not contain fractional seconds .500 or ,500"
+            )
+
+            // Two Digits
+            val formattedTwo = dur.formatDigital(locale) {
+                hour = HourFormat.Digital24h.Padded
+                minute = MinuteFormat.Padded
+                second = SecondFormat.Padded
+                fractionalSecond = FractionalSecondFormat.TwoDigits
+            }.clean()
+            assertTrue(
+                formattedTwo == "01:30:15.50" || formattedTwo == "01:30:15,50",
+                "Formatted digital string '$formattedTwo' does not contain fractional seconds .50 or ,50"
+            )
+
+            // One Digit
+            val formattedOne = dur.formatDigital(locale) {
+                hour = HourFormat.Digital24h.Padded
+                minute = MinuteFormat.Padded
+                second = SecondFormat.Padded
+                fractionalSecond = FractionalSecondFormat.OneDigits
+            }.clean()
+            assertTrue(
+                formattedOne == "01:30:15.5" || formattedOne == "01:30:15,5",
+                "Formatted digital string '$formattedOne' does not contain fractional seconds .5 or ,5"
+            )
         }
     }
 }

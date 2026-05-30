@@ -174,8 +174,8 @@ class LocalDateTimeModifierBuilder internal constructor(
      * @param seconds The number of seconds to add.
      * @param nanoseconds The number of nanoseconds to add.
      */
-    fun plusTime(hours: Int = 0, minutes: Int = 0, seconds: Int = 0, nanoseconds: Int = 0) = plusTime(
-        LocalTime(hours, minutes, seconds, nanoseconds)
+    fun plusTime(hours: Int = 0, minutes: Int = 0, seconds: Int = 0, nanoseconds: Int = 0) = plus(
+        DateTimePeriod(hours = hours, minutes = minutes, seconds = seconds, nanoseconds = nanoseconds.toLong())
     )
 
     /**

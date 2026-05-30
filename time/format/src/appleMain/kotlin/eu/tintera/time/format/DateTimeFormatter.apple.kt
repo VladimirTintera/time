@@ -2,11 +2,12 @@ package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.UnsafeNumber
 import kotlinx.cinterop.convert
 import kotlinx.datetime.number
 import platform.Foundation.*
 
-@OptIn(ExperimentalForeignApi::class)
+@OptIn(ExperimentalForeignApi::class, UnsafeNumber::class)
 internal actual fun createDateTimeFormatterFactory(
     locale: AppLocale
 ): DateTimeFormatterFactory = DateTimeFormatterFactory { skeleton, _, _ ->

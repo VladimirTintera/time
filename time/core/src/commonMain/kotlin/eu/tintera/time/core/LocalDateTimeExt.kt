@@ -294,34 +294,67 @@ fun OpenEndRange<LocalDateTime>.slice(
  */
 fun LocalDateTime.findInterval(
     period: DateTimePeriod,
+    anchor: LocalDateTime,
     timeZone: TimeZone
 ): OpenEndRange<LocalDateTime>? {
 
     if (period.years == 0 && period.months == 0 && period.days == 0) {
         return findTimeInterval(period.timeDuration, timeZone)
     }
+
     // 2. Kalendářní cesta (DateTimePeriod)
-    val probe = this.plus(period, timeZone)
+    val probe = anchor.plus(period, timeZone)
 
     val intervals = when {
-        probe > this -> {
-            // Kladná perioda -> čas roste dopředu
-            generateAscendingSequence(period, timeZone)
-                .takeWhile { interval -> interval.start <= this }
-                .toList()
+        probe > anchor -> {
+            if (this >= anchor) {
+                anchor.generateAscendingSequence(period, timeZone)
+                    .takeWhile { interval -> interval.start <= this }
+                    .toList()
+            } else {
+                anchor.generateDescendingSequence(period, timeZone)
+                    .takeWhile { interval -> interval.endExclusive > this }
+                    .toList()
+                    .reversed()
+            }
         }
-        probe < this -> {
-            // Záporná perioda -> čas padá do minulosti
-            generateDescendingSequence(period, timeZone)
-                .takeWhile { interval -> interval.endExclusive >= this }
-                .toList()
-                .reversed() // Otočíme, aby binarySearch viděl vzestupné řazení
+        probe < anchor -> {
+            if (this <= anchor) {
+                anchor.generateDescendingSequence(period, timeZone)
+                    .takeWhile { interval -> interval.endExclusive >= this }
+                    .toList()
+                    .reversed()
+            } else {
+                anchor.generateAscendingSequence(period, timeZone)
+                    .takeWhile { interval -> interval.start <= this }
+                    .toList()
+            }
         }
         else -> throw IllegalArgumentException("DateTimePeriod does not shift time at all: $period")
     }
 
     return findInterval(intervals)
 }
+
+/**
+ * Finds the interval in which this [LocalDateTime] lies, according to the specified [DateTimePeriod].
+ *
+ * Example:
+ * ```kotlin
+ * val ldt = LocalDateTime(2025, 4, 15, 12, 0)
+ * val period = DateTimePeriod(hours = 2)
+ * val tz = TimeZone.UTC
+ * val interval = ldt.findInterval(period, tz)
+ * ```
+ *
+ * @param period The period defining the interval grid.
+ * @param timeZone The time zone in which the calculation is performed.
+ * @return The interval containing this date-time, or null if it cannot be determined.
+ */
+fun LocalDateTime.findInterval(
+    period: DateTimePeriod,
+    timeZone: TimeZone
+): OpenEndRange<LocalDateTime>? = findInterval(period, defaultAnchor(period), timeZone)
 
 /**
  * Finds the interval in the provided list of sorted intervals that contains this [LocalDateTime].
@@ -344,9 +377,9 @@ fun LocalDateTime.findInterval(
 ): OpenEndRange<LocalDateTime>? {
     val index = intervals.binarySearch { interval ->
         when {
-            this < interval.start -> -1       // Hledaný čas je vlevo od bucketu -> hledej vlevo (záporné číslo)
-            this >= interval.endExclusive -> 1  // Hledaný čas je vpravo od bucketu -> hledej vpravo (kladné číslo)
-            else -> 0                           // Trefa! To je náš bucket
+            this < interval.start -> 1          // Search target is before the interval -> look in the left half
+            this >= interval.endExclusive -> -1 // Search target is after the interval -> look in the right half
+            else -> 0                           // Match! This is the containing interval
         }
     }
 
@@ -369,7 +402,7 @@ fun LocalDateTime.findInterval(
  * @param duration The duration defining the grid size.
  * @param timeZone The time zone in which the calculation is performed.
  * @return The interval containing this date-time.
- * @throws IllegalArgumentException if [duration] is not positive.
+ * @throws IllegalArgumentException if [duration] is zero.
  */
 fun LocalDateTime.findTimeInterval(
     duration: Duration,
@@ -395,31 +428,12 @@ fun LocalDateTime.findTimeInterval(
     return startLdt..<endLdt
 }
 
-private fun LocalDateTime.normalizeForPeriod(period: DateTimePeriod): LocalDateTime {
-    // Pokud perioda neřeší dny, hodiny, minuty, sekundy ani nanosekundy -> ořízneme na začátek měsíce
-    if (period.days == 0 && period.hours == 0 && period.minutes == 0 && period.seconds == 0 && period.nanoseconds == 0) {
-        // Pokud navíc neřeší ani měsíce (zaokrouhlujeme jen na roky, jako tvých 10 let) -> ořízneme na začátek roku
-        return if (period.months == 0) {
-            LocalDateTime(this.year, 1, 1, 0, 0, 0, 0)
-        } else {
-            LocalDateTime(this.year, this.month, 1, 0, 0, 0, 0)
-        }
+internal fun LocalDateTime.defaultAnchor(period: DateTimePeriod): LocalDateTime {
+    return when {
+        period.years != 0 || period.months != 0 -> LocalDateTime(this.year, 1, 1, 0, 0, 0, 0)
+        period.days != 0 -> LocalDateTime(this.year, this.month, 1, 0, 0, 0, 0)
+        else -> LocalDateTime(this.year, this.month, this.day, 0, 0, 0, 0)
     }
-
-    // Pokud perioda řeší dny, ale neřeší čas (hodiny, minuty, sekundy, nanosekundy jsou 0) -> ořízneme na začátek dne
-    if (period.hours == 0 && period.minutes == 0 && period.seconds == 0 && period.nanoseconds == 0) {
-        return LocalDateTime(this.year, this.month, day, 0, 0, 0, 0)
-    }
-
-    // Pokud perioda obsahuje i časové složky (např. 1 rok a 6 hodin), musíme nechat čas běžet lineárně od rozumné kotvy
-    return this
-}
-
-private fun LocalDateTime.floorCeilRound(
-    period: DateTimePeriod,
-    action: LocalDateTime.() -> LocalDateTime
-) : LocalDateTime{
-    return normalizeForPeriod(period).action()
 }
 
 /**
@@ -435,12 +449,14 @@ private fun LocalDateTime.floorCeilRound(
  *
  * @param period The period defining the interval grid.
  * @param timeZone The time zone in which the calculation is performed.
+ * @param anchor The start date-time anchor of the interval grid.
  * @return The floored [LocalDateTime].
  */
 fun LocalDateTime.floorTo(
     period: DateTimePeriod,
-    timeZone: TimeZone
-): LocalDateTime = floorCeilRound(period) { findInterval(period, timeZone)?.start ?: this }
+    timeZone: TimeZone,
+    anchor: LocalDateTime = defaultAnchor(period)
+): LocalDateTime = findInterval(period, anchor, timeZone)?.start ?: this
 
 /**
  * Rounds up (ceils) this [LocalDateTime] to the end (exclusive) of the interval defined by the specified [DateTimePeriod].
@@ -455,12 +471,14 @@ fun LocalDateTime.floorTo(
  *
  * @param period The period defining the interval grid.
  * @param timeZone The time zone in which the calculation is performed.
+ * @param anchor The start date-time anchor of the interval grid.
  * @return The ceiled [LocalDateTime].
  */
 fun LocalDateTime.ceilTo(
     period: DateTimePeriod,
-    timeZone: TimeZone
-) = floorCeilRound(period) { findInterval(period, timeZone)?.endExclusive ?: this }
+    timeZone: TimeZone,
+    anchor: LocalDateTime = defaultAnchor(period)
+): LocalDateTime = findInterval(period, anchor, timeZone)?.endExclusive ?: this
 
 /**
  * Rounds this [LocalDateTime] to the nearest interval boundary of [DateTimePeriod] in the specified [TimeZone].
@@ -475,18 +493,20 @@ fun LocalDateTime.ceilTo(
  *
  * @param period The period defining the interval grid.
  * @param timeZone The time zone in which the calculation is performed.
+ * @param anchor The start date-time anchor of the interval grid.
  * @return The rounded [LocalDateTime].
  */
 fun LocalDateTime.roundTo(
     period: DateTimePeriod,
-    timeZone: TimeZone
-): LocalDateTime = floorCeilRound(period) {
-    val interval = findInterval(period, timeZone) ?: return@floorCeilRound this
+    timeZone: TimeZone,
+    anchor: LocalDateTime = defaultAnchor(period)
+): LocalDateTime {
+    val interval = findInterval(period, anchor, timeZone) ?: return this
 
-    val distanceToStart = interval.start.minus(this)
-    val distanceToEnd = this.minus(interval.endExclusive)
+    val distanceToStart = this.minus(interval.start)
+    val distanceToEnd = interval.endExclusive.minus(this)
 
-    if (distanceToStart < distanceToEnd) {
+    return if (distanceToStart < distanceToEnd) {
         interval.start
     } else {
         interval.endExclusive
@@ -509,5 +529,5 @@ fun LocalDateTime.roundTo(
 fun LocalDateTime.minus(other: LocalDateTime): Duration {
     val thisInstant = this.toInstant(TimeZone.UTC)
     val otherInstant = other.toInstant(TimeZone.UTC)
-    return otherInstant - thisInstant
+    return thisInstant - otherInstant
 }
