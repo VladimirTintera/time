@@ -1,6 +1,7 @@
 package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
+import eu.tintera.locale.languageTag
 import kotlinx.datetime.*
 import kotlin.time.Instant
 
@@ -267,6 +268,14 @@ fun formatInterval(
     onDifferentDate = onDifferentDate
 )
 
+internal data class IntervalCacheKey(
+    val skeleton: String,
+    val languageTag: String,
+    val timeZoneId: String
+)
+
+internal expect val intervalFormatterCache: Cache<IntervalCacheKey, IntervalFormatter>
+
 internal fun platformIntervalFormat(
     from: Instant,
     to: Instant,
@@ -275,24 +284,20 @@ internal fun platformIntervalFormat(
     locale: AppLocale,
     timeZone: TimeZone
 ): String {
+    val skeleton = cldrSkeleton(dateFormat, timeFormat)
 
-    return nativeIntervalFormat(
-        from = from,
-        to = to,
-        dateFormat = dateFormat,
-        timeFormat = timeFormat,
-        locale = locale,
-        timeZone = timeZone,
-        skeleton = cldrSkeleton(dateFormat, timeFormat)
-    )
+    val formatter = intervalFormatterCache.getOrPut(
+        IntervalCacheKey(
+            skeleton = skeleton,
+            languageTag = locale.languageTag,
+            timeZoneId = timeZone.id
+        )
+    ) {
+        createIntervalFormatterFactory(
+            locale = locale,
+            timeZone = timeZone
+        ).formatter(skeleton, dateFormat, timeFormat)
+    }
+
+    return formatter.format(from, to)
 }
-
-internal expect fun nativeIntervalFormat(
-    from: Instant,
-    to: Instant,
-    dateFormat: DateFormat,
-    timeFormat: TimeFormat?,
-    skeleton: String,
-    locale: AppLocale,
-    timeZone: TimeZone
-): String

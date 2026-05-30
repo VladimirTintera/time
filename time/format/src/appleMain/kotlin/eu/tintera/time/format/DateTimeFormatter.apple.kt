@@ -7,45 +7,39 @@ import kotlinx.datetime.number
 import platform.Foundation.*
 
 @OptIn(ExperimentalForeignApi::class)
-internal actual fun createDateTimeFormatterFactory(locale: AppLocale): DateTimeFormatterFactory<*> {
+internal actual fun createDateTimeFormatterFactory(
+    locale: AppLocale
+): DateTimeFormatterFactory = DateTimeFormatterFactory { skeleton, _, _ ->
 
+    val template = skeleton.toDateTimeTemplate(locale)
     val utcZone = NSTimeZone.timeZoneWithName("UTC")
     val utcCalendar = NSCalendar.calendarWithIdentifier(NSCalendarIdentifierGregorian)?.apply {
         utcZone?.also { timeZone = it }
     }
 
-    return object : DateTimeFormatterFactory<NSDateFormatter> {
+    val formatter = NSDateFormatter().apply {
+        this.locale = locale
+        utcZone?.also { timeZone = it }
+        template?.also {
+            setLocalizedDateFormatFromTemplate(it)
+            val iosPattern = this.dateFormat
+            this.dateFormat = iosPattern.localizedPatternFix(skeleton)
+        }
+    }
 
-        override fun pattern(skeleton: String, dateFormat: DateFormat?, timeFormat: TimeFormat?): NSDateFormatter {
-            val template = skeleton.toDateTimeTemplate(locale)
-            return NSDateFormatter().apply {
-                this.locale = locale
-                utcZone?.also { timeZone = it }
-                template?.also {
-                    setLocalizedDateFormatFromTemplate(it)
-                    val iosPattern = this.dateFormat
-                    this.dateFormat = iosPattern.localizedPatternFix(skeleton)
-                }
-            }
+    DateTimeFormatter { date ->
+
+        val components = NSDateComponents().apply {
+            year = date.year.convert()
+            month = date.month.number.convert()
+            day = date.day.convert()
+            hour = date.hour.convert()
+            minute = date.minute.convert()
+            second = date.second.convert()
+            nanosecond = date.nanosecond.convert()
         }
 
-        override fun formatter(pattern: NSDateFormatter): DateTimeFormatter {
-            return DateTimeFormatter { date ->
-
-                val components = NSDateComponents().apply {
-                    year = date.year.convert()
-                    month = date.month.number.convert()
-                    day = date.day.convert()
-                    hour = date.hour.convert()
-                    minute = date.minute.convert()
-                    second = date.second.convert()
-                    nanosecond = date.nanosecond.convert()
-                }
-
-                val nsDate = utcCalendar?.dateFromComponents(components) ?: NSDate()
-                (pattern.copy() as NSDateFormatter).stringFromDate(nsDate)
-            }
-        }
-
+        val nsDate = utcCalendar?.dateFromComponents(components) ?: NSDate()
+        (formatter.copy() as NSDateFormatter).stringFromDate(nsDate)
     }
 }

@@ -4,12 +4,12 @@ import eu.tintera.locale.AppLocale
 import eu.tintera.locale.languageTag
 import kotlinx.datetime.LocalDateTime
 
-private data class FormatterKey(
+internal data class FormatterKey(
     val skeleton: String,
     val localeKey: String
 )
 
-private val formatterCache = Cache<FormatterKey, DateTimeFormatter>()
+internal expect val formatterCache: Cache<FormatterKey, DateTimeFormatter>
 
 internal fun platformDateTimeFormat(
     date: LocalDateTime,
@@ -33,26 +33,19 @@ internal fun platformDateTimeFormat(
         timeFormat = timeFormat
     )
 
-    val factory = createDateTimeFormatterFactory(locale)
 
-    val formatter = if (factory.isCacheAllowed) formatterCache.getOrPut(
+    val formatter = formatterCache.getOrPut(
         FormatterKey(
             skeleton = skeleton,
             localeKey = locale.languageTag
         )
     ) {
-        factory.executePipeline(skeleton, dateFormat, timeFormat)
-    } else factory.executePipeline(skeleton, dateFormat, timeFormat)
+        createDateTimeFormatterFactory(
+            locale = locale
+        ).formatter(skeleton, dateFormat, timeFormat)
+    }
 
     return formatter.format(date)
 }
-
-private fun <P> DateTimeFormatterFactory<P>.executePipeline(
-    skeleton: String, dateFormat: DateFormat?, timeFormat: TimeFormat?
-): DateTimeFormatter {
-    val pattern = this.pattern(skeleton, dateFormat, timeFormat)
-    return formatter(pattern)
-}
-
 
 private fun DateFormat.isEmpty() = weekDay == null && day == null && month == null && year == null

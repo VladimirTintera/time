@@ -7,16 +7,13 @@ internal fun interface DateTimeFormatter {
     fun format(date: LocalDateTime): String
 }
 
-internal interface DateTimeFormatterFactory<T> {
-    fun pattern(skeleton: String, dateFormat: DateFormat?, timeFormat: TimeFormat?): T
-    fun formatter(pattern: T): DateTimeFormatter
-
-    val isCacheAllowed: Boolean get() = true
+internal fun interface DateTimeFormatterFactory {
+    fun formatter(skeleton: String, dateFormat: DateFormat?, timeFormat: TimeFormat?): DateTimeFormatter
 }
 
 internal expect fun createDateTimeFormatterFactory(
     locale: AppLocale
-): DateTimeFormatterFactory<*>
+): DateTimeFormatterFactory
 
 internal fun String.localizedPatternFix(skeleton: String): String {
     var result = this
