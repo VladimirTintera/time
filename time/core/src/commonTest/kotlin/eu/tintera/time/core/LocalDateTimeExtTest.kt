@@ -164,6 +164,14 @@ class LocalDateTimeExtTest {
         val found = target.findTimeInterval(duration, tz)
         assertEquals(LocalDateTime(2023, 1, 1, 10, 0, 0, 0), found.start)
         assertEquals(LocalDateTime(2023, 1, 1, 11, 0, 0, 0), found.endExclusive)
+
+        // Test with explicit anchor
+        val anchor = LocalDateTime(2023, 1, 1, 10, 10, 0, 0)
+        // 10-minute offset, grid: 10:10, 11:10, etc.
+        val duration2 = 1.hours
+        val foundWithAnchor = target.findTimeInterval(duration2, anchor, tz)
+        assertEquals(LocalDateTime(2023, 1, 1, 10, 10, 0, 0), foundWithAnchor.start)
+        assertEquals(LocalDateTime(2023, 1, 1, 11, 10, 0, 0), foundWithAnchor.endExclusive)
     }
 
     @Test

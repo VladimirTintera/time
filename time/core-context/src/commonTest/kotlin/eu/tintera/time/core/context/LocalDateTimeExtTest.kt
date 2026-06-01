@@ -102,6 +102,28 @@ class LocalDateTimeExtTest {
             target.findTimeInterval(duration)
         }
         assertEquals(LocalDateTime(2023, 1, 1, 10, 0, 0, 0), found.start)
+
+        // Test with anchor
+        val anchor = LocalDateTime(2023, 1, 1, 10, 10, 0, 0)
+        val foundWithAnchor = with(tz) {
+            target.findTimeInterval(duration, anchor)
+        }
+        assertEquals(LocalDateTime(2023, 1, 1, 10, 10, 0, 0), foundWithAnchor.start)
+    }
+
+    @Test
+    fun testAnchorAwareRoundingContext() {
+        val target = LocalDateTime(2023, 1, 12, 12, 0)
+        val period = DateTimePeriod(days = 5)
+        val anchor = LocalDateTime(2023, 1, 1, 0, 0)
+
+        val floored = with(tz) { target.floorTo(period, anchor) }
+        val ceiled = with(tz) { target.ceilTo(period, anchor) }
+        val rounded = with(tz) { target.roundTo(period, anchor) }
+
+        assertEquals(LocalDateTime(2023, 1, 11, 0, 0), floored)
+        assertEquals(LocalDateTime(2023, 1, 16, 0, 0), ceiled)
+        assertEquals(LocalDateTime(2023, 1, 11, 0, 0), rounded)
     }
 
     @Test

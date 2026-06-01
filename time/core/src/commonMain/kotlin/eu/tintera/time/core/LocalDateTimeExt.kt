@@ -299,7 +299,7 @@ fun LocalDateTime.findInterval(
 ): OpenEndRange<LocalDateTime>? {
 
     if (period.years == 0 && period.months == 0 && period.days == 0) {
-        return findTimeInterval(period.timeDuration, timeZone)
+        return findTimeInterval(period.timeDuration, anchor, timeZone)
     }
 
     // 2. Kalendářní cesta (DateTimePeriod)
@@ -406,6 +406,7 @@ fun LocalDateTime.findInterval(
  */
 fun LocalDateTime.findTimeInterval(
     duration: Duration,
+    anchor: LocalDateTime,
     timeZone: TimeZone
 ): OpenEndRange<LocalDateTime> {
 
@@ -414,19 +415,45 @@ fun LocalDateTime.findTimeInterval(
     val absoluteDuration = duration.absoluteValue
     val totalDurationMs = absoluteDuration.inWholeMilliseconds
 
+    val anchorMs = anchor.toInstant(timeZone).toEpochMilliseconds()
     val currentMs = toInstant(timeZone).toEpochMilliseconds()
 
-    // Matematický řez funguje neprůstřelně, protože totalDurationMs je teď vždy kladné
-    val bucketStartMs = currentMs.floorDiv(totalDurationMs) * totalDurationMs
+    // Calculate relative offset from anchor
+    val diffMs = currentMs - anchorMs
+    val bucketOffsetMs = diffMs.floorDiv(totalDurationMs) * totalDurationMs
+    val bucketStartMs = anchorMs + bucketOffsetMs
 
     val startLdt = Instant.fromEpochMilliseconds(bucketStartMs).toLocalDateTime(timeZone)
-
-    // Konce intervalu musíme posunout vždy "dopředu" na časové ose,
-    // protože OpenEndRange striktně vyžaduje start <= endExclusive
     val endLdt = startLdt.plus(absoluteDuration, timeZone)
 
     return startLdt..<endLdt
 }
+
+/**
+ * Finds the time-based interval of the specified [Duration] that contains this [LocalDateTime].
+ *
+ * Example:
+ * ```kotlin
+ * import kotlin.time.Duration.Companion.hours
+ *
+ * val ldt = LocalDateTime(2025, 4, 15, 12, 0)
+ * val duration = 2.hours
+ * val tz = TimeZone.UTC
+ * val interval = ldt.findTimeInterval(duration, tz)
+ * ```
+ *
+ * @param duration The duration defining the grid size.
+ * @param timeZone The time zone in which the calculation is performed.
+ * @return The interval containing this date-time.
+ */
+fun LocalDateTime.findTimeInterval(
+    duration: Duration,
+    timeZone: TimeZone
+): OpenEndRange<LocalDateTime> = findTimeInterval(
+    duration = duration,
+    anchor = Instant.fromEpochMilliseconds(0).toLocalDateTime(timeZone),
+    timeZone = timeZone
+)
 
 internal fun LocalDateTime.defaultAnchor(period: DateTimePeriod): LocalDateTime {
     return when {
