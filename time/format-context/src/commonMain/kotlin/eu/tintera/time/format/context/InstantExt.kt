@@ -55,7 +55,7 @@ fun Instant.format(
  */
 context(locale: AppLocale, timeZone: TimeZone)
 fun Instant.format(
-    block: DateTimeFormatBuilder.() -> Unit = DateTimeFormatBuilder.defaultConfig
+    block: DateTimeFormatScope.() -> Unit = DateTimeFormatScope.defaultConfig
 ): String = format(timeZone, locale, block)
 
 /**
@@ -161,6 +161,6 @@ fun Instant.formatInterval(
 context(locale: AppLocale, timeZone: TimeZone)
 fun Instant.formatInterval(
     to: Instant,
-    block: DateTimeFormatBuilder.() -> Unit = DateTimeFormatBuilder.defaultConfig
+    block: DateTimeFormatScope.() -> Unit = DateTimeFormatScope.defaultConfig
 ): String = formatInterval(to, timeZone, locale, block)
 

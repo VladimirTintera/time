@@ -1,6 +1,8 @@
 package eu.tintera.time.format
 
+import eu.tintera.locale.AppLocale
 import eu.tintera.time.core.TimeDslMarker
+import kotlinx.datetime.LocalDate
 
 /**
  * Represents a configuration for formatting dates.
@@ -16,26 +18,16 @@ import eu.tintera.time.core.TimeDslMarker
  * }
  * ```
  */
-interface DateFormat {
-    /** The format style for the day of the week, or null if omitted. */
-    val weekDay: WeekDayFormat?
-
-    /** The format style for the day of the month, or null if omitted. */
-    val day: DayFormat?
-
-    /** The format style for the month, or null if omitted. */
-    val month: MonthFormat?
-
-    /** The format style for the year, or null if omitted. */
-    val year: YearFormat?
+class DateFormat(
+    internal val block: DateFormatScope.() -> Unit
+) {
+    companion object {
+        operator fun invoke(
+            block: DateFormatScope.() -> Unit = DateFormatScope.defaultConfig
+        ): DateFormat = DateFormat(block)
+    }
 }
 
-internal fun DateFormat.toDateCldrSkeleton() = buildString {
-    weekDay?.let { append(it.pattern) }
-    day?.let { append(it.pattern) }
-    month?.let { append(it.pattern) }
-    year?.let { append(it.pattern) }
-}
 
 /**
  * Builder for creating [DateFormat] instances using a DSL.
@@ -53,18 +45,21 @@ internal fun DateFormat.toDateCldrSkeleton() = buildString {
  * ```
  */
 @TimeDslMarker
-class DateFormatBuilder internal constructor() : DateFormat {
+class DateFormatScope internal constructor(
+    override val value: LocalDate,
+    override val locale: AppLocale
+) : FormatScope<LocalDate> {
     /** The format style for the day of the week, or null if omitted. */
-    override var weekDay: WeekDayFormat? = null
+    var weekDay: WeekDayFormat? = null
 
     /** The format style for the day of the month, or null if omitted. */
-    override var day: DayFormat? = null
+    var day: DayFormat? = null
 
     /** The format style for the month, or null if omitted. */
-    override var month: MonthFormat? = null
+    var month: MonthFormat? = null
 
     /** The format style for the year, or null if omitted. */
-    override var year: YearFormat? = null
+    var year: YearFormat? = null
 
     /**
      * Copies the configuration from an existing [DateFormat].
@@ -82,10 +77,7 @@ class DateFormatBuilder internal constructor() : DateFormat {
      * @param dateFormat The format to copy from.
      */
     fun from(dateFormat: DateFormat) {
-        weekDay = dateFormat.weekDay
-        day = dateFormat.day
-        month = dateFormat.month
-        year = dateFormat.year
+        dateFormat.block(this)
     }
 
     /**
@@ -164,11 +156,18 @@ class DateFormatBuilder internal constructor() : DateFormat {
         weekDay = WeekDayFormat.FullName // Tohle dělá "Full" skutečným Fullem
     }
 
-    internal fun build(): DateFormat = this
+    internal fun isEmpty() = weekDay == null && day == null && month == null && year == null
+
+    internal fun cldrSkeleton() = buildString {
+        weekDay?.let { append(it.pattern) }
+        day?.let { append(it.pattern) }
+        month?.let { append(it.pattern) }
+        year?.let { append(it.pattern) }
+    }
 
     companion object {
         /**
-         * The default configuration block for [DateFormatBuilder].
+         * The default configuration block for [DateFormatScope].
          *
          * By default, it sets the date format to medium style.
          *
@@ -177,28 +176,8 @@ class DateFormatBuilder internal constructor() : DateFormat {
          * val config = DateFormatBuilder.defaultConfig
          * ```
          */
-        val defaultConfig: DateFormatBuilder.() -> Unit = {
+        val defaultConfig: DateFormatScope.() -> Unit = {
             medium()
         }
     }
 }
-
-/**
- * Creates a [DateFormat] using a DSL.
- *
- * This function provides a convenient way to construct a [DateFormat] instance
- * by applying a configuration block to a [DateFormatBuilder].
- *
- * Example:
- * ```kotlin
- * val format = DateFormat {
- *     year = YearFormat.FourDigits
- * }
- * ```
- *
- * @param block The configuration block for the [DateFormatBuilder].
- * @return The newly created [DateFormat].
- */
-fun DateFormat(
-    block: DateFormatBuilder.() -> Unit = DateFormatBuilder.defaultConfig
-): DateFormat = DateFormatBuilder().apply(block).build()

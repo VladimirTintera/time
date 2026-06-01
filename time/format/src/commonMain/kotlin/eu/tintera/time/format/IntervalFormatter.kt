@@ -9,7 +9,7 @@ internal fun interface IntervalFormatter {
 }
 
 internal fun interface IntervalFormatterFactory {
-    fun formatter(skeleton: String, dateFormat: DateFormat?, timeFormat: TimeFormat?) : IntervalFormatter
+    fun formatter(skeleton: String, dateFormat: DateFormatScope?, timeFormat: TimeFormatScope?) : IntervalFormatter
 }
 
 internal expect fun createIntervalFormatterFactory(

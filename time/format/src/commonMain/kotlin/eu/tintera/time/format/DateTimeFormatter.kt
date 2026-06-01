@@ -8,7 +8,7 @@ internal fun interface DateTimeFormatter {
 }
 
 internal fun interface DateTimeFormatterFactory {
-    fun formatter(skeleton: String, dateFormat: DateFormat?, timeFormat: TimeFormat?): DateTimeFormatter
+    fun formatter(skeleton: String, dateFormat: DateFormatScope?, timeFormat: TimeFormatScope?): DateTimeFormatter
 }
 
 internal expect fun createDateTimeFormatterFactory(

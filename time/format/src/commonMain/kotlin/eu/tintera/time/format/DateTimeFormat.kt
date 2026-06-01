@@ -1,164 +1,52 @@
 package eu.tintera.time.format
 
+import eu.tintera.locale.AppLocale
 import eu.tintera.time.core.TimeDslMarker
+import kotlinx.datetime.LocalDateTime
 
-
-/**
- * Configuration for formatting date-time values.
- *
- * Combines [DateFormat] and [TimeFormat] to describe formatting options
- * for both date and time components.
- *
- * Example:
- * ```kotlin
- * val format = DateTimeFormat {
- *     date {
- *         year = YearFormat.FourDigits
- *     }
- *     time {
- *         hour = HourFormat.Digital24h.Padded
- *     }
- * }
- * ```
- */
-interface DateTimeFormat : DateFormat, TimeFormat
-
-internal fun cldrSkeleton(
-    dateFormat: DateFormat?,
-    timeFormat: TimeFormat?
-): String = buildString {
-    dateFormat?.toDateCldrSkeleton()?.takeIf { it.isNotEmpty() }?.also { append(it) }
-    timeFormat?.toTimeCldrSkeleton()?.takeIf { it.isNotEmpty() }?.also { append(it) }
+class DateTimeFormat(
+    internal val block: DateTimeFormatScope.() -> Unit,
+) {
+    companion object {
+        operator fun invoke(
+            block: DateTimeFormatScope.() -> Unit = DateTimeFormatScope.defaultConfig
+        ): DateTimeFormat = DateTimeFormat(block)
+    }
 }
 
-/**
- * Implementation of [DateTimeFormat].
- */
-internal data class DateTimeFormatImpl(
-    val dateFormat: DateFormat,
-    val timeFormat: TimeFormat
-) : DateTimeFormat, DateFormat by dateFormat, TimeFormat by timeFormat
 
-/**
- * Builder for creating [DateTimeFormat] instances using a DSL.
- *
- * This builder provides a structured way to construct a [DateTimeFormat] by
- * independently configuring its date and time components.
- *
- * Example:
- * ```kotlin
- * val builder = DateTimeFormatBuilder().apply {
- *     date { year = YearFormat.FourDigits }
- * }
- * val format = builder.build()
- * ```
- */
 @TimeDslMarker
-class DateTimeFormatBuilder internal constructor() {
-    internal var dateFormat: DateFormat = DateFormatBuilder()
-    internal var timeFormat: TimeFormat = TimeFormatBuilder()
+class DateTimeFormatScope internal constructor(
+    override val value: LocalDateTime,
+    override val locale: AppLocale
+) : FormatScope<LocalDateTime> {
 
-    /**
-     * Configures the date portion of the format using a DSL.
-     *
-     * Example:
-     * ```kotlin
-     * val format = DateTimeFormat {
-      *     date {
-      *         year = YearFormat.FourDigits
-      *     }
-      * }
-     * ```
-     *
-     * @param block The configuration block for the [DateFormatBuilder].
-     */
-    fun date(block: DateFormatBuilder.() -> Unit = DateFormatBuilder.defaultConfig) {
-        dateFormat = DateFormatBuilder().apply(block).build()
+    internal var dateFormatScope: DateFormatScope = DateFormatScope(value.date, locale)
+    internal var timeFormatScope: TimeFormatScope = TimeFormatScope(value.time, locale)
+
+    fun DateTimeFormatScope.date(block: DateFormatScope.() -> Unit = DateFormatScope.defaultConfig) {
+        dateFormatScope.block()
     }
 
-    /**
-     * Configures the time portion of the format using a DSL.
-     *
-     * Example:
-     * ```kotlin
-     * val format = DateTimeFormat {
-      *     time {
-      *         hour = HourFormat.Digital24h.Padded
-      *     }
-      * }
-     * ```
-     *
-     * @param block The configuration block for the [TimeFormatBuilder].
-     */
-    fun time(block: TimeFormatBuilder.() -> Unit = TimeFormatBuilder.defaultConfig) {
-        timeFormat = TimeFormatBuilder().apply(block).build()
+    fun DateTimeFormatScope.time(block: TimeFormatScope.() -> Unit = TimeFormatScope.defaultConfig) {
+        timeFormatScope.block()
     }
 
-    /**
-     * Copies the configuration from an existing [DateTimeFormat].
-     *
-     * Example:
-     * ```kotlin
-     * val source = DateTimeFormat { date { year = YearFormat.FourDigits } }
-     * val builder = DateTimeFormatBuilder().apply {
-     *     from(source)
-     * }
-     * ```
-     *
-     * @param dateTimeFormat The format to copy from.
-     */
-    fun from(
+    fun DateTimeFormatScope.from(
         dateTimeFormat: DateTimeFormat
-     ) {
-        dateFormat = dateTimeFormat
-        timeFormat = dateTimeFormat
+    ) {
+        dateTimeFormat.block(this)
     }
 
-    internal fun build(): DateTimeFormat {
-        val format = DateTimeFormatImpl(
-            dateFormat = dateFormat,
-            timeFormat = timeFormat
-        )
-
-        return format
+    internal fun cldrSkeleton(): String = buildString {
+        dateFormatScope.cldrSkeleton().takeIf { it.isNotEmpty() }?.also { append(it) }
+        timeFormatScope.cldrSkeleton().takeIf { it.isNotEmpty() }?.also { append(it) }
     }
 
     companion object {
-        /**
-         * The default configuration block for [DateTimeFormatBuilder].
-         *
-         * By default, it applies standard date and time configurations.
-         *
-         * Example:
-         * ```kotlin
-         * val config = DateTimeFormatBuilder.defaultConfig
-         * ```
-         */
-        val defaultConfig: DateTimeFormatBuilder.() -> Unit = {
+        val defaultConfig: DateTimeFormatScope.() -> Unit = {
             date()
             time()
         }
     }
 }
-
-/**
- * Creates a [DateTimeFormat] using a DSL.
- *
- * This function provides a convenient way to construct a [DateTimeFormat] instance
- * by applying a configuration block to a [DateTimeFormatBuilder].
- *
- * Example:
- * ```kotlin
- * val format = DateTimeFormat {
- *     date {
- *         year = YearFormat.FourDigits
- *     }
- * }
- * ```
- *
- * @param block The configuration block for the [DateTimeFormatBuilder].
- * @return The newly created [DateTimeFormat].
- */
-fun DateTimeFormat(
-    block: DateTimeFormatBuilder.() -> Unit = DateTimeFormatBuilder.defaultConfig
-): DateTimeFormat = DateTimeFormatBuilder().apply(block).build()

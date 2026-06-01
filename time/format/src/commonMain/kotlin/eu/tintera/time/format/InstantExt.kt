@@ -36,8 +36,9 @@ fun Instant.format(
 ) = platformDateTimeFormat(
     date = toLocalDateTime(timeZone),
     locale = locale,
-    dateFormat = format,
-    timeFormat = format
+    format = format,
+    dateRequired = false,
+    timeRequired = false
 )
 
 /**
@@ -64,7 +65,7 @@ fun Instant.format(
 fun Instant.format(
     timeZone: TimeZone,
     locale: AppLocale,
-    block: DateTimeFormatBuilder.() -> Unit
+    block: DateTimeFormatScope.() -> Unit
 ) = format(
     locale = locale,
     timeZone = timeZone,
@@ -227,7 +228,7 @@ fun Instant.formatInterval(
     to: Instant,
     timeZone: TimeZone,
     locale: AppLocale,
-    block: DateTimeFormatBuilder.() -> Unit
+    block: DateTimeFormatScope.() -> Unit
 ) = formatInterval(
     from = this,
     to = to,

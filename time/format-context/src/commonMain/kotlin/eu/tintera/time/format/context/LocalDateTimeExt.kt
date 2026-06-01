@@ -55,7 +55,7 @@ fun LocalDateTime.format(
  */
 context(locale: AppLocale)
 fun LocalDateTime.format(
-    block: DateTimeFormatBuilder.() -> Unit = DateTimeFormatBuilder.defaultConfig
+    block: DateTimeFormatScope.() -> Unit = DateTimeFormatScope.defaultConfig
 ): String = format(locale, block)
 
 /**
@@ -188,7 +188,7 @@ fun LocalDateTime.formatInterval(
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
-    block: DateTimeFormatBuilder.() -> Unit = DateTimeFormatBuilder.defaultConfig
+    block: DateTimeFormatScope.() -> Unit = DateTimeFormatScope.defaultConfig
 ): String = formatInterval(
     to = to,
     locale = locale,
@@ -274,7 +274,7 @@ fun OpenEndRange<LocalDateTime>.format(
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
-    block: DateTimeFormatBuilder.() -> Unit = DateTimeFormatBuilder.defaultConfig
+    block: DateTimeFormatScope.() -> Unit = DateTimeFormatScope.defaultConfig
 ): String = format(
     locale = locale,
     timeZone = timeZone,

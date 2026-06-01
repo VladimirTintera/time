@@ -23,8 +23,7 @@ class Interval internal constructor(
     val from: Instant,
     /** The end instant of the interval. */
     val to: Instant,
-    private val dateFormat: DateFormat,
-    private val timeFormat: TimeFormat?,
+    private val dateTimeFormat: DateTimeFormat,
     /** The time zone in which the interval is formatted. */
     val timeZone: TimeZone,
     /** The locale used for localized text/formatting. */
@@ -38,8 +37,7 @@ class Interval internal constructor(
     fun format() = platformIntervalFormat(
         from = from,
         to = to,
-        dateFormat = dateFormat,
-        timeFormat = timeFormat,
+        format = dateTimeFormat,
         locale = locale,
         timeZone = timeZone
     )
@@ -148,17 +146,16 @@ fun defaultDifferentDateTimeCombiner() = DifferentDateTimeCombiner { interval, _
     interval.format()
 }
 
-internal fun formatInterval(
+fun formatInterval(
     from: Instant,
     to: Instant,
-    dateFormat: DateFormat,
-    timeFormat: TimeFormat?,
+    format: DateTimeFormat,
     locale: AppLocale,
     timeZone: TimeZone,
-    onSameDate: SameDayCombiner,
-    onSameMonth: DifferentDateCombiner,
-    onSameYear: DifferentDateCombiner,
-    onDifferentDate: DifferentDateTimeCombiner,
+    onSameDate: SameDayCombiner = defaultSameDayCombiner(),
+    onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
+    onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
 ): String {
 
     val startInstant = if (from <= to) from else to
@@ -169,8 +166,7 @@ internal fun formatInterval(
         to = endInstant,
         locale = locale,
         timeZone = timeZone,
-        dateFormat = dateFormat,
-        timeFormat = timeFormat
+        dateTimeFormat = format
     )
 
     val start = startInstant.toLocalDateTime(timeZone)
@@ -178,14 +174,15 @@ internal fun formatInterval(
 
     if (start == end) return platformDateTimeFormat(
         date = start,
-        dateFormat = dateFormat,
-        timeFormat = timeFormat,
+        format = format,
         locale = locale,
+        dateRequired = false,
+        timeRequired = false,
     )
 
     val emptyTime = LocalTime(0, 0)
 
-    val isAllDay = (start.time == emptyTime && end.time == emptyTime) || (timeFormat == null || timeFormat.isEmpty())
+    val isAllDay = (start.time == emptyTime && end.time == emptyTime) //|| (timeFormat == null /*|| timeFormat.isEmpty()*/)
 
     return when {
         // Scénář A: Úplně stejný den. Tady čas nevadí, naopak – combiner dostává startTime a endTime,
@@ -216,58 +213,6 @@ internal fun formatInterval(
     }
 }
 
-/**
- * Formats a time interval between two instants into a localized string using combiners for different date/time scenarios.
- *
- * Example:
- * ```kotlin
- * val start = Instant.parse("2024-01-01T10:00:00Z")
- * val end = Instant.parse("2024-01-01T12:00:00Z")
- * val myLocale = localeForLanguageTag("en-US")
- * val formatted = formatInterval(
- *     from = start,
- *     to = end,
- *     format = DateTimeFormat { time { short() } },
- *     locale = myLocale,
- *     timeZone = TimeZone.UTC
- * )
- * // e.g. "10:00 AM – 12:00 PM"
- * ```
- *
- * @param from The start instant of the interval.
- * @param to The end instant of the interval.
- * @param format The [DateTimeFormat] configuration.
- * @param locale The [AppLocale] to use.
- * @param timeZone The time zone to use.
- * @param onSameDate Custom combiner for events on the same day.
- * @param onSameMonth Custom combiner for events in the same month (all-day only).
- * @param onSameYear Custom combiner for events in the same year (all-day only).
- * @param onDifferentDate Custom combiner for multi-day events or when times are specified.
- * @return The formatted interval string.
- */
-fun formatInterval(
-    from: Instant,
-    to: Instant,
-    format: DateTimeFormat,
-    locale: AppLocale,
-    timeZone: TimeZone,
-    onSameDate: SameDayCombiner = defaultSameDayCombiner(),
-    onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
-    onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
-    onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
-): String = formatInterval(
-    from = from,
-    to = to,
-    dateFormat = format,
-    timeFormat = format,
-    locale = locale,
-    timeZone = timeZone,
-    onSameDate = onSameDate,
-    onSameMonth = onSameMonth,
-    onSameYear = onSameYear,
-    onDifferentDate = onDifferentDate
-)
-
 internal data class IntervalCacheKey(
     val skeleton: String,
     val languageTag: String,
@@ -279,12 +224,15 @@ internal expect val intervalFormatterCache: Cache<IntervalCacheKey, IntervalForm
 internal fun platformIntervalFormat(
     from: Instant,
     to: Instant,
-    dateFormat: DateFormat,
-    timeFormat: TimeFormat?,
+    format: DateTimeFormat,
     locale: AppLocale,
     timeZone: TimeZone
 ): String {
-    val skeleton = cldrSkeleton(dateFormat, timeFormat)
+
+    val scope = DateTimeFormatScope(from.toLocalDateTime(timeZone), locale)
+    format.block(scope)
+
+    val skeleton = scope.cldrSkeleton()
 
     val formatter = intervalFormatterCache.getOrPut(
         IntervalCacheKey(
@@ -296,7 +244,7 @@ internal fun platformIntervalFormat(
         createIntervalFormatterFactory(
             locale = locale,
             timeZone = timeZone
-        ).formatter(skeleton, dateFormat, timeFormat)
+        ).formatter(skeleton, scope.dateFormatScope, scope.timeFormatScope)
     }
 
     return formatter.format(from, to)

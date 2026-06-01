@@ -14,25 +14,29 @@ internal expect val formatterCache: Cache<FormatterKey, DateTimeFormatter>
 internal fun platformDateTimeFormat(
     date: LocalDateTime,
     locale: AppLocale,
-    dateFormat: DateFormat?,
-    timeFormat: TimeFormat?
+    format: DateTimeFormat,
+    dateRequired: Boolean,
+    timeRequired: Boolean,
 ): String {
+
+    val dateTimeFormatScope = DateTimeFormatScope(date, locale)
+    format.block(dateTimeFormatScope)
+
     when {
-        dateFormat == null && timeFormat == null -> throw EmptyFormatConfigurationException("Date and time format cannot be empty.")
-        dateFormat != null && timeFormat != null -> {
-            if (dateFormat.isEmpty() && timeFormat.isEmpty())
-                throw EmptyFormatConfigurationException("Time format cannot be empty. At least one time component must be configured.")
+        dateTimeFormatScope.dateFormatScope.isEmpty() && dateTimeFormatScope.timeFormatScope.isEmpty() -> throw EmptyFormatConfigurationException(
+            "Date and time format cannot be empty."
+        )
+
+        timeRequired && dateTimeFormatScope.timeFormatScope.isEmpty() -> {
+            throw EmptyFormatConfigurationException("Time format cannot be empty. At least one time component must be configured.")
         }
 
-        dateFormat != null -> if (dateFormat.isEmpty()) throw EmptyFormatConfigurationException("Date format cannot be empty. At least one date component must be configured.")
-        timeFormat != null -> if (timeFormat.isEmpty()) throw EmptyFormatConfigurationException("Time format cannot be empty. At least one time component must be configured.")
+        dateRequired && dateTimeFormatScope.dateFormatScope.isEmpty() -> {
+            throw EmptyFormatConfigurationException("Date format cannot be empty. At least one date component must be configured.")
+        }
     }
 
-    val skeleton = cldrSkeleton(
-        dateFormat = dateFormat,
-        timeFormat = timeFormat
-    )
-
+    val skeleton = dateTimeFormatScope.cldrSkeleton()
 
     val formatter = formatterCache.getOrPut(
         FormatterKey(
@@ -42,10 +46,8 @@ internal fun platformDateTimeFormat(
     ) {
         createDateTimeFormatterFactory(
             locale = locale
-        ).formatter(skeleton, dateFormat, timeFormat)
+        ).formatter(skeleton, dateTimeFormatScope.dateFormatScope, dateTimeFormatScope.timeFormatScope)
     }
 
     return formatter.format(date)
 }
-
-private fun DateFormat.isEmpty() = weekDay == null && day == null && month == null && year == null
