@@ -68,7 +68,7 @@ fun LocalDate.format(
  */
 fun LocalDate.format(
     locale: AppLocale,
-    block: DateFormatScope.() -> Unit = DateFormatScope.defaultConfig
+    block: DateFormatScope<LocalDate>.() -> Unit = DateFormatScope.defaultConfig()
 ) = format(
     format = DateFormat(block),
     locale = locale
@@ -163,7 +163,7 @@ fun LocalDate.formatWeekDayName(
  */
 fun LocalDate.formatInterval(
     to: LocalDate,
-    format: DateFormat,
+    format: IntervalDateFormat,
     locale: AppLocale,
     timeZone: TimeZone,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
@@ -183,7 +183,7 @@ fun LocalDate.formatInterval(
         day = to.day,
         hour = 0, minute = 0, second = 0, nanosecond = 0
     ).toInstant(timeZone),
-    format = DateTimeFormat {
+    format = IntervalFormat {
         date { from(format) }
     },
     locale = locale,
@@ -234,10 +234,10 @@ fun LocalDate.formatInterval(
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
-    block: DateFormatScope.() -> Unit = DateFormatScope.defaultConfig
+    block: DateFormatScope<OpenEndRange<LocalDate>>.() -> Unit = DateFormatScope.defaultConfig()
 ) = formatInterval(
     to = to,
-    format = DateFormat(block),
+    format = IntervalDateFormat(block),
     locale = locale,
     timeZone = timeZone,
     onSameDate = onSameDate,

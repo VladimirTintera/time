@@ -2,7 +2,9 @@ package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
 import eu.tintera.locale.languageTag
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 
 internal data class FormatterKey(
     val skeleton: String,
@@ -19,7 +21,13 @@ internal fun platformDateTimeFormat(
     timeRequired: Boolean,
 ): String {
 
-    val dateTimeFormatScope = DateTimeFormatScope(date, locale)
+    val dateTimeFormatScope = DateTimeFormatScope(
+        value = date,
+        date = date.date,
+        time = date.time,
+        locale = locale
+    )
+
     format.block(dateTimeFormatScope)
 
     when {

@@ -55,6 +55,6 @@ fun LocalTime.format(
  */
 context(locale: AppLocale)
 fun LocalTime.format(
-    block: TimeFormatScope.() -> Unit = TimeFormatScope.defaultConfig
+    block: TimeFormatScope<LocalTime>.() -> Unit = TimeFormatScope.defaultConfig()
 ): String = format(locale, block)
 

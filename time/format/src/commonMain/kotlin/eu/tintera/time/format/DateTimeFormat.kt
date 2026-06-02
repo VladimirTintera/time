@@ -2,38 +2,45 @@ package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
 import eu.tintera.time.core.TimeDslMarker
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 
-class DateTimeFormat(
-    internal val block: DateTimeFormatScope.() -> Unit,
-) {
+class DateTimeFormat internal constructor(
+    block: DateTimeFormatScope<LocalDateTime, LocalDate, LocalTime>.() -> Unit
+) : BaseDateTimeFormat<LocalDateTime, LocalDate, LocalTime>(block)
+{
     companion object {
         operator fun invoke(
-            block: DateTimeFormatScope.() -> Unit = DateTimeFormatScope.defaultConfig
+            block: DateTimeFormatScope<LocalDateTime, LocalDate, LocalTime>.() -> Unit = DateTimeFormatScope.defaultConfig()
         ): DateTimeFormat = DateTimeFormat(block)
     }
 }
 
+abstract class BaseDateTimeFormat<T : Any, TDate : Any, TTime : Any> internal constructor(
+    internal val block: DateTimeFormatScope<T, TDate, TTime>.() -> Unit,
+)
 
 @TimeDslMarker
-class DateTimeFormatScope internal constructor(
-    override val value: LocalDateTime,
+class DateTimeFormatScope<T : Any, TDate : Any, TTime : Any> internal constructor(
+    override val value: T,
+    internal val date: TDate,
+    internal val time: TTime,
     override val locale: AppLocale
-) : FormatScope<LocalDateTime> {
+) : FormatScope<T> {
+    internal var dateFormatScope: DateFormatScope<TDate> = DateFormatScope(date, locale)
+    internal var timeFormatScope: TimeFormatScope<TTime> = TimeFormatScope(time, locale)
 
-    internal var dateFormatScope: DateFormatScope = DateFormatScope(value.date, locale)
-    internal var timeFormatScope: TimeFormatScope = TimeFormatScope(value.time, locale)
-
-    fun DateTimeFormatScope.date(block: DateFormatScope.() -> Unit = DateFormatScope.defaultConfig) {
+    fun date(block: DateFormatScope<TDate>.() -> Unit = DateFormatScope.defaultConfig()) {
         dateFormatScope.block()
     }
 
-    fun DateTimeFormatScope.time(block: TimeFormatScope.() -> Unit = TimeFormatScope.defaultConfig) {
+    fun time(block: TimeFormatScope<TTime>.() -> Unit = TimeFormatScope.defaultConfig()) {
         timeFormatScope.block()
     }
 
-    fun DateTimeFormatScope.from(
-        dateTimeFormat: DateTimeFormat
+    fun from(
+        dateTimeFormat: BaseDateTimeFormat<T, TDate, TTime>
     ) {
         dateTimeFormat.block(this)
     }
@@ -44,7 +51,7 @@ class DateTimeFormatScope internal constructor(
     }
 
     companion object {
-        val defaultConfig: DateTimeFormatScope.() -> Unit = {
+        fun <T : Any, TDate : Any, TTime : Any> defaultConfig(): DateTimeFormatScope<T, TDate, TTime>.() -> Unit = {
             date()
             time()
         }

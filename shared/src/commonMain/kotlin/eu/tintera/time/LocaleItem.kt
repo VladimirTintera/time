@@ -48,6 +48,14 @@ fun LocaleItem(
                     Text(text = locale.languageTag, style = MaterialTheme.typography.headlineSmall)
                 }
                 Spacer(Modifier.height(16.dp))
+
+                Text(
+                    "SameDate = " + (time..<time).format {
+                        date { full() }
+                        time { full() }
+                    }
+                )
+
                 Text(
                     time.format {
                         date {

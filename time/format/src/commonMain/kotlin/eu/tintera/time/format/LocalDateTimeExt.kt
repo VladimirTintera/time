@@ -1,7 +1,9 @@
 package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlin.time.Instant
@@ -60,7 +62,7 @@ fun LocalDateTime.format(
  */
 fun LocalDateTime.format(
     locale: AppLocale,
-    block: DateTimeFormatScope.() -> Unit = DateTimeFormatScope.defaultConfig
+    block: DateTimeFormatScope<LocalDateTime, LocalDate, LocalTime>.() -> Unit = DateTimeFormatScope.defaultConfig()
 ) = format(
     format = DateTimeFormat(block),
     locale = locale
@@ -174,7 +176,7 @@ fun LocalDateTime.formatRelative(
  */
 fun LocalDateTime.formatInterval(
     to: LocalDateTime,
-    format: DateTimeFormat,
+    format: IntervalFormat,
     locale: AppLocale,
     timeZone: TimeZone,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
@@ -232,11 +234,11 @@ fun LocalDateTime.formatInterval(
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
-    block: DateTimeFormatScope.() -> Unit = DateTimeFormatScope.defaultConfig
+    block: DateTimeFormatScope<OpenEndRange<LocalDateTime>, OpenEndRange<LocalDate>, OpenEndRange<LocalTime>>.() -> Unit = DateTimeFormatScope.defaultConfig()
 ) = formatInterval(
     from = this.toInstant(timeZone),
     to = to.toInstant(timeZone),
-    format = DateTimeFormat(block),
+    format = IntervalFormat(block),
     locale = locale,
     timeZone = timeZone,
     onSameDate = onSameDate,
@@ -275,7 +277,7 @@ fun LocalDateTime.formatInterval(
 fun OpenEndRange<LocalDateTime>.format(
     locale: AppLocale,
     timeZone: TimeZone,
-    format: DateTimeFormat,
+    format: IntervalFormat,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
@@ -325,10 +327,10 @@ fun OpenEndRange<LocalDateTime>.format(
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onDifferentDate: DifferentDateTimeCombiner = defaultDifferentDateTimeCombiner(),
-    block: DateTimeFormatScope.() -> Unit = DateTimeFormatScope.defaultConfig
+    block: DateTimeFormatScope<OpenEndRange<LocalDateTime>, OpenEndRange<LocalDate>, OpenEndRange<LocalTime>>.() -> Unit = DateTimeFormatScope.defaultConfig()
 ) = start.formatInterval(
     to = endExclusive,
-    format = DateTimeFormat(block),
+    format = IntervalFormat(block),
     locale = locale,
     timeZone = timeZone,
     onSameDate = onSameDate,

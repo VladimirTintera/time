@@ -23,7 +23,7 @@ class Interval internal constructor(
     val from: Instant,
     /** The end instant of the interval. */
     val to: Instant,
-    private val dateTimeFormat: DateTimeFormat,
+    private val format: IntervalFormat,
     /** The time zone in which the interval is formatted. */
     val timeZone: TimeZone,
     /** The locale used for localized text/formatting. */
@@ -37,7 +37,7 @@ class Interval internal constructor(
     fun format() = platformIntervalFormat(
         from = from,
         to = to,
-        format = dateTimeFormat,
+        format = format,
         locale = locale,
         timeZone = timeZone
     )
@@ -149,7 +149,7 @@ fun defaultDifferentDateTimeCombiner() = DifferentDateTimeCombiner { interval, _
 fun formatInterval(
     from: Instant,
     to: Instant,
-    format: DateTimeFormat,
+    format: IntervalFormat,
     locale: AppLocale,
     timeZone: TimeZone,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
@@ -166,23 +166,24 @@ fun formatInterval(
         to = endInstant,
         locale = locale,
         timeZone = timeZone,
-        dateTimeFormat = format
+        format = format
     )
 
     val start = startInstant.toLocalDateTime(timeZone)
     val end = endInstant.toLocalDateTime(timeZone)
 
-    if (start == end) return platformDateTimeFormat(
+    /*if (start == end) return platformDateTimeFormat(
         date = start,
         format = format,
         locale = locale,
         dateRequired = false,
         timeRequired = false,
-    )
+    )*/
 
     val emptyTime = LocalTime(0, 0)
 
-    val isAllDay = (start.time == emptyTime && end.time == emptyTime) //|| (timeFormat == null /*|| timeFormat.isEmpty()*/)
+    val isAllDay =
+        (start.time == emptyTime && end.time == emptyTime) //|| (timeFormat == null /*|| timeFormat.isEmpty()*/)
 
     return when {
         // Scénář A: Úplně stejný den. Tady čas nevadí, naopak – combiner dostává startTime a endTime,
@@ -224,12 +225,21 @@ internal expect val intervalFormatterCache: Cache<IntervalCacheKey, IntervalForm
 internal fun platformIntervalFormat(
     from: Instant,
     to: Instant,
-    format: DateTimeFormat,
+    format: IntervalFormat,
     locale: AppLocale,
     timeZone: TimeZone
 ): String {
 
-    val scope = DateTimeFormatScope(from.toLocalDateTime(timeZone), locale)
+    val start = (if (from < to) from else to).toLocalDateTime(timeZone)
+    val end = (if (to > from) to else from).toLocalDateTime(timeZone)
+
+    val scope = DateTimeFormatScope<OpenEndRange<LocalDateTime>, OpenEndRange<LocalDate>, OpenEndRange<LocalTime>>(
+        value = start..<end,
+        date = start.date..<end.date,
+        time = start.time..<end.time,
+        locale = locale,
+    )
+
     format.block(scope)
 
     val skeleton = scope.cldrSkeleton()

@@ -1,9 +1,7 @@
 package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.*
 import kotlin.time.Instant
 
 /**
@@ -65,7 +63,7 @@ fun Instant.format(
 fun Instant.format(
     timeZone: TimeZone,
     locale: AppLocale,
-    block: DateTimeFormatScope.() -> Unit
+    block: DateTimeFormatScope<LocalDateTime, LocalDate, LocalTime>.() -> Unit = DateTimeFormatScope.defaultConfig()
 ) = format(
     locale = locale,
     timeZone = timeZone,
@@ -183,7 +181,7 @@ fun Instant.formatRelative(
  */
 fun Instant.formatInterval(
     to: Instant,
-    format: DateTimeFormat,
+    format: IntervalFormat,
     timeZone: TimeZone,
     locale: AppLocale
 ) = formatInterval(
@@ -228,11 +226,35 @@ fun Instant.formatInterval(
     to: Instant,
     timeZone: TimeZone,
     locale: AppLocale,
-    block: DateTimeFormatScope.() -> Unit
+    block: DateTimeFormatScope<OpenEndRange<LocalDateTime>, OpenEndRange<LocalDate>, OpenEndRange<LocalTime>>.() -> Unit = DateTimeFormatScope.defaultConfig()
 ) = formatInterval(
     from = this,
     to = to,
-    format = DateTimeFormat(block),
+    format = IntervalFormat(block),
     locale = locale,
     timeZone = timeZone
+)
+
+fun OpenEndRange<Instant>.format(
+    format: IntervalFormat,
+    timeZone: TimeZone,
+    locale: AppLocale
+) = formatInterval(
+    from = this.start,
+    to = this.endExclusive,
+    format = format,
+    timeZone = timeZone,
+    locale = locale,
+)
+
+fun OpenEndRange<Instant>.format(
+    timeZone: TimeZone,
+    locale: AppLocale,
+    block: DateTimeFormatScope<OpenEndRange<LocalDateTime>, OpenEndRange<LocalDate>, OpenEndRange<LocalTime>>.() -> Unit = DateTimeFormatScope.defaultConfig()
+) = formatInterval(
+    from = this.start,
+    to = this.endExclusive,
+    format = IntervalFormat(block),
+    timeZone = timeZone,
+    locale = locale,
 )

@@ -1,14 +1,16 @@
 package eu.tintera.time.format
 
 import eu.tintera.locale.AppLocale
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 
 internal fun interface DateTimeFormatter {
     fun format(date: LocalDateTime): String
 }
 
 internal fun interface DateTimeFormatterFactory {
-    fun formatter(skeleton: String, dateFormat: DateFormatScope?, timeFormat: TimeFormatScope?): DateTimeFormatter
+    fun formatter(skeleton: String, dateFormat: DateFormatScope<LocalDate>?, timeFormat: TimeFormatScope<LocalTime>?): DateTimeFormatter
 }
 
 internal expect fun createDateTimeFormatterFactory(

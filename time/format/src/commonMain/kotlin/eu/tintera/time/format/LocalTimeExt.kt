@@ -69,7 +69,7 @@ fun LocalTime.format(
  */
 fun LocalTime.format(
     locale: AppLocale,
-    block: TimeFormatScope.() -> Unit = TimeFormatScope.defaultConfig
+    block: TimeFormatScope<LocalTime>.() -> Unit = TimeFormatScope.defaultConfig()
 ) = format(
     locale = locale,
     format = TimeFormat(block = block)

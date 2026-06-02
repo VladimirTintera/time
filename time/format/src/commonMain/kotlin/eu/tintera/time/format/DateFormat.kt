@@ -4,30 +4,20 @@ import eu.tintera.locale.AppLocale
 import eu.tintera.time.core.TimeDslMarker
 import kotlinx.datetime.LocalDate
 
-/**
- * Represents a configuration for formatting dates.
- *
- * This interface defines which components (weekday, day, month, year) should be included
- * in the formatted output and their respective styles.
- *
- * Example:
- * ```kotlin
- * val format = DateFormat {
- *     year = YearFormat.FourDigits
- *     month = MonthFormat.Name.Full
- * }
- * ```
- */
-class DateFormat(
-    internal val block: DateFormatScope.() -> Unit
-) {
+
+class DateFormat internal constructor(
+    block: DateFormatScope<LocalDate>.() -> Unit
+) : BaseDateFormat<LocalDate>(block) {
     companion object {
         operator fun invoke(
-            block: DateFormatScope.() -> Unit = DateFormatScope.defaultConfig
-        ): DateFormat = DateFormat(block)
+            block: DateFormatScope<LocalDate>.() -> Unit = DateFormatScope.defaultConfig()
+        ): BaseDateFormat<LocalDate> = DateFormat(block)
     }
 }
 
+abstract class BaseDateFormat<T : Any> internal constructor(
+    internal val block: DateFormatScope<T>.() -> Unit
+)
 
 /**
  * Builder for creating [DateFormat] instances using a DSL.
@@ -45,10 +35,10 @@ class DateFormat(
  * ```
  */
 @TimeDslMarker
-class DateFormatScope internal constructor(
-    override val value: LocalDate,
+class DateFormatScope<T : Any> internal constructor(
+    override val value: T,
     override val locale: AppLocale
-) : FormatScope<LocalDate> {
+) : FormatScope<T> {
     /** The format style for the day of the week, or null if omitted. */
     var weekDay: WeekDayFormat? = null
 
@@ -76,7 +66,7 @@ class DateFormatScope internal constructor(
      *
      * @param dateFormat The format to copy from.
      */
-    fun from(dateFormat: DateFormat) {
+    fun from(dateFormat: BaseDateFormat<T>) {
         dateFormat.block(this)
     }
 
@@ -176,7 +166,7 @@ class DateFormatScope internal constructor(
          * val config = DateFormatBuilder.defaultConfig
          * ```
          */
-        val defaultConfig: DateFormatScope.() -> Unit = {
+        fun <T : Any> defaultConfig(): DateFormatScope<T>.() -> Unit = {
             medium()
         }
     }

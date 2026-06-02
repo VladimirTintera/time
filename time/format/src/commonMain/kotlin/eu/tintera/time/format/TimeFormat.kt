@@ -4,29 +4,19 @@ import eu.tintera.locale.AppLocale
 import eu.tintera.time.core.TimeDslMarker
 import kotlinx.datetime.LocalTime
 
-/**
- * Represents a configuration for formatting times.
- *
- * This interface defines which components (hour, minute, seconds, milliseconds, am/pm)
- * should be included in the formatted output and their respective styles.
- *
- * Example:
- * ```kotlin
- * val format = TimeFormat {
- *     hour = HourFormat.Auto.Numeric
- *     minute = MinuteFormat.Padded
- * }
- * ```
- */
 class TimeFormat internal constructor(
-    internal val block: TimeFormatScope.() -> Unit
-) {
+    block: TimeFormatScope<LocalTime>.() -> Unit
+) : BaseTimeFormat<LocalTime>(block) {
     companion object {
         operator fun invoke(
-            block: TimeFormatScope.() -> Unit = TimeFormatScope.defaultConfig
-        ): TimeFormat = TimeFormat(block)
+            block: TimeFormatScope<LocalTime>.() -> Unit = TimeFormatScope.defaultConfig()
+        ): BaseTimeFormat<LocalTime> = TimeFormat(block)
     }
 }
+
+abstract class BaseTimeFormat<T : Any> internal constructor(
+    internal val block: TimeFormatScope<T>.() -> Unit
+)
 
 
 /**
@@ -46,10 +36,10 @@ class TimeFormat internal constructor(
  * ```
  */
 @TimeDslMarker
-class TimeFormatScope internal constructor(
-    override val value: LocalTime,
+class TimeFormatScope<T : Any> internal constructor(
+    override val value: T,
     override val locale: AppLocale
-) : FormatScope<LocalTime>  {
+) : FormatScope<T> {
 
     /** The format style for the hour component, or null if omitted. */
     var hour: HourFormat? = null
@@ -82,7 +72,7 @@ class TimeFormatScope internal constructor(
      *
      * @param timeFormat The format to copy from.
      */
-    fun from(timeFormat: TimeFormat) {
+    fun from(timeFormat: BaseTimeFormat<T>) {
         return timeFormat.block(this)
     }
 
@@ -167,7 +157,7 @@ class TimeFormatScope internal constructor(
          * val config = TimeFormatBuilder.defaultConfig
          * ```
          */
-        val defaultConfig: TimeFormatScope.() -> Unit = {
+        fun <T : Any> defaultConfig(): TimeFormatScope<T>.() -> Unit = {
             short()
         }
     }
