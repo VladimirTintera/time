@@ -89,7 +89,7 @@ class FormatContextTest {
 
         with(locale) {
             with(tz) {
-                val formatted = formatInterval(from, to, DateTimeFormat {
+                val formatted = formatInterval(from, to, DateTimeIntervalFormat {
                     time { short() }
                 })
                 assertTrue(formatted.isNotEmpty())
@@ -167,7 +167,7 @@ class FormatContextTest {
                 }
                 assertTrue(formatted.isNotEmpty())
 
-                val formattedExplicit = range.format(DateTimeFormat {
+                val formattedExplicit = range.format(DateTimeIntervalFormat {
                     time { short() }
                 })
                 assertEquals(formatted, formattedExplicit)

@@ -29,7 +29,7 @@ internal actual fun nativeDurationFormat(
             MeasureUnit.MONTHS -> throw UnsupportedOperationException("Unsupported unit: ${it.unit}")
             MeasureUnit.DAYS -> {
                 val dayFormatter = NSDateComponentsFormatter().apply {
-                    unitsStyle = when (format.style) {
+                    unitsStyle = when (style) {
                         FormatStyle.Full -> NSDateComponentsFormatterUnitsStyleFull
                         FormatStyle.Short -> NSDateComponentsFormatterUnitsStyleShort
                         FormatStyle.Narrow -> NSDateComponentsFormatterUnitsStyleAbbreviated

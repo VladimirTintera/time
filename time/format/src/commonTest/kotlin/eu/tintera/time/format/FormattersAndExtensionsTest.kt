@@ -191,7 +191,7 @@ class FormattersAndExtensionsTest {
         }
         assertEquals(intervalFormatted, rangeFormatted)
 
-        val rangeFormattedExplicit = range.format(locale, tz, DateTimeFormat {
+        val rangeFormattedExplicit = range.format(locale, tz, DateTimeIntervalFormat {
             time { short() }
         })
         assertEquals(intervalFormatted, rangeFormattedExplicit)
