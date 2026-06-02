@@ -115,6 +115,6 @@ fun Duration.formatDigital(
  */
 context(locale: AppLocale)
 fun Duration.formatDigital(
-    block: DurationDigitalFormatBuilder.() -> Unit = DurationDigitalFormatBuilder.defaultConfig
+    block: DurationDigitalFormatScope.() -> Unit = DurationDigitalFormatScope.defaultConfig
 ): String = formatDigital(locale, block)
 

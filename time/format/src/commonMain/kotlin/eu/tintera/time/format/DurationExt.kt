@@ -114,12 +114,12 @@ fun Duration.formatDigital(
  * ```
  *
  * @param locale The [AppLocale] to use.
- * @param block The configuration block applied to the [DurationDigitalFormatBuilder].
+ * @param block The configuration block applied to the [DurationDigitalFormatScope].
  * @return The formatted digital duration string.
  */
 fun Duration.formatDigital(
     locale: AppLocale,
-    block: DurationDigitalFormatBuilder.() -> Unit = DurationDigitalFormatBuilder.defaultConfig
+    block: DurationDigitalFormatScope.() -> Unit = DurationDigitalFormatScope.defaultConfig
 ): String = digitalFormat(
     duration = this,
     format = DurationDigitalFormat(block),
@@ -132,12 +132,15 @@ private fun digitalFormat(
     locale: AppLocale
 ): String {
 
-    if (format.day == null && format.hour == null && format.minute == null && format.second == null)
+    val scope = DurationDigitalFormatScope(duration, locale)
+    format.block(scope)
+
+    if (scope.day == null && scope.hour == null && scope.minute == null && scope.second == null)
         throw EmptyFormatConfigurationException("Duration format cannot be empty. At least one duration component must be configured.")
 
     return duration.toComponents { days, hours, minutes, seconds, nanoseconds ->
         buildList {
-            format.day?.takeIf { days > 0 }?.also { dayStyle ->
+            scope.day?.takeIf { days > 0 }?.also { dayStyle ->
                 val formattedDays = duration.format(locale) {
                     style = dayStyle
                     this.days = UnitVisibility.Required
@@ -149,14 +152,14 @@ private fun digitalFormat(
 
             add(
                 time.format(locale) {
-                    hour = format.hour
-                    minute = format.minute
-                    second = format.second
-                    fractionalSecond = format.fractionalSecond
+                    hour = scope.hour
+                    minute = scope.minute
+                    second = scope.second
+                    fractionalSecond = scope.fractionalSecond
                     periodStyle = DayPeriodStyle.None
                 }
             )
-        }.joinToString(separator = format.separator)
+        }.joinToString(separator = scope.separator)
     }
 }
 
@@ -174,9 +177,16 @@ internal fun platformDurationFormat(
         buildList {
             format.days.ifAvailable({ days != 0L }) { add(Measurable(MeasureUnit.DAYS, days.toInt())) }
             format.hours.ifAvailable({ hours != 0 }) { add(Measurable(MeasureUnit.HOURS, hours)) }
-            format.minutes.ifAvailable({ minutes != 0 }) { add(Measurable(MeasureUnit.MINUTES,minutes)) }
+            format.minutes.ifAvailable({ minutes != 0 }) { add(Measurable(MeasureUnit.MINUTES, minutes)) }
             format.seconds.ifAvailable({ seconds != 0 }) { add(Measurable(MeasureUnit.SECONDS, seconds)) }
-            format.fractionalSeconds.ifAvailable({ millis != 0 }) { add(Measurable(MeasureUnit.FRACTIONAL_SECONDS, millis)) }
+            format.fractionalSeconds.ifAvailable({ millis != 0 }) {
+                add(
+                    Measurable(
+                        MeasureUnit.FRACTIONAL_SECONDS,
+                        millis
+                    )
+                )
+            }
         }
     }
 
