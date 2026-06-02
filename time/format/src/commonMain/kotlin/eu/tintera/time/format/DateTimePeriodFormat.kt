@@ -137,9 +137,9 @@ class DateTimePeriodFormatBuilder internal constructor() {
      * }
      * ```
      *
-     * @param block The configuration block applied to [ClockComponentsBuilder].
+     * @param block The configuration block applied to [ClockComponentsScope].
      */
-    fun clock(block: ClockComponentsBuilder.() -> Unit) {
+    fun clock(block: ClockComponentsScope.() -> Unit) {
         clock = ClockComponents(block)
     }
 

@@ -8,13 +8,13 @@ import kotlin.time.Duration
 @OptIn(UnsafeNumber::class)
 internal actual fun nativeDurationFormat(
     measurables: List<Measurable>,
-    format: DurationFormat,
+    style: FormatStyle,
     locale: AppLocale
 ): List<String> {
 
     val formatter = NSMeasurementFormatter().apply {
         this.locale = locale
-        unitStyle = when (format.style) {
+        unitStyle = when (style) {
             FormatStyle.Full -> NSFormattingUnitStyleLong
             FormatStyle.Short -> NSFormattingUnitStyleMedium
             FormatStyle.Narrow -> NSFormattingUnitStyleShort

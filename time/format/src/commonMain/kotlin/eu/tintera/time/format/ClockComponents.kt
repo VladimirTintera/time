@@ -37,84 +37,7 @@ internal data class ClockComponentsImpl(
     override val seconds: UnitVisibility? = null
 ) : ClockComponents
 
-/**
- * Builder for constructing [ClockComponents] configurations using a DSL style.
- *
- * Example:
- * ```kotlin
- * val builder = ClockComponentsBuilder().apply {
- *     hours = UnitVisibility.Always
- * }
- * val components = builder.build()
- * ```
- */
-@TimeDslMarker
-open class ClockComponentsBuilder internal constructor() {
-    /**
-     * Visibility setting for the hours unit.
-     */
-    var hours: UnitVisibility? = null
 
-    /**
-     * Visibility setting for the minutes unit.
-     */
-    var minutes: UnitVisibility? = null
-
-    /**
-     * Visibility setting for the seconds unit.
-     */
-    var seconds: UnitVisibility? = null
-
-    /**
-     * Copies settings from another [ClockComponents] instance.
-     *
-     * Example:
-     * ```kotlin
-     * val source = ClockComponents { hours = UnitVisibility.Always }
-     * val builder = ClockComponentsBuilder().apply {
-      *     from(source)
-      * }
-     * ```
-     *
-     * @param clock The source clock components configuration to copy.
-     */
-    internal fun from(clock: ClockComponents) {
-        hours = clock.hours
-        minutes = clock.minutes
-        seconds = clock.seconds
-    }
-
-    internal fun full(unitVisibility: UnitVisibility = UnitVisibility.Auto) {
-        hours = unitVisibility
-        minutes = unitVisibility
-        seconds = unitVisibility
-    }
-
-    internal fun fullAuto() = full(UnitVisibility.Auto)
-    internal fun fullRequired() = full(UnitVisibility.Required)
-
-    internal open fun build(): ClockComponents = ClockComponentsImpl(
-        hours = hours,
-        minutes = minutes,
-        seconds = seconds
-    )
-
-    companion object {
-        /**
-         * The default configuration block for [ClockComponentsBuilder].
-         *
-         * By default, it sets all clock components to auto visibility (e.g. [UnitVisibility.Auto]).
-         *
-         * Example:
-         * ```kotlin
-         * val config = ClockComponentsBuilder.defaultConfig
-         * ```
-         */
-        val defaultConfig: ClockComponentsBuilder.() -> Unit = {
-            fullAuto()
-        }
-    }
-}
 
 /**
  * Creates a new [ClockComponents] configuration using a DSL configuration block.
@@ -126,9 +49,9 @@ open class ClockComponentsBuilder internal constructor() {
  * }
  * ```
  *
- * @param block The configuration block applied to the [ClockComponentsBuilder].
+ * @param block The configuration block applied to the [ClockComponentsScope].
  * @return The configured [ClockComponents] instance.
  */
 fun ClockComponents(
-    block: ClockComponentsBuilder.() -> Unit = ClockComponentsBuilder.defaultConfig
-): ClockComponents = ClockComponentsBuilder().apply(block).build()
+    block: ClockComponentsScope.() -> Unit = ClockComponentsScope.defaultConfig
+): ClockComponents = ClockComponentsScope().apply(block).build()

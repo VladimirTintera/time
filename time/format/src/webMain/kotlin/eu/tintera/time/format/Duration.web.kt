@@ -12,13 +12,13 @@ import eu.tintera.time.format.DurationFormat as LibDurationFormat
 @OptIn(ExperimentalWasmJsInterop::class)
 internal actual fun nativeDurationFormat(
     measurables: List<Measurable>,
-    format: LibDurationFormat,
+    style: FormatStyle,
     locale: AppLocale
 ): List<String> {
     val formatter = DurationFormat(
         locales = locale.toJsString(),
         options = jsObject {
-            style = when (format.style) {
+            this.style = when (style) {
                 FormatStyle.Full -> DurationFormatStyle.long
                 FormatStyle.Short -> DurationFormatStyle.short
                 FormatStyle.Narrow -> DurationFormatStyle.narrow

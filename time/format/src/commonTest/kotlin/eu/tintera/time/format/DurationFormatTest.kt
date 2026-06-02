@@ -8,7 +8,7 @@ class DurationFormatTest {
 
     @Test
     fun testBuilderDefaultValues() {
-        val format = DurationFormatBuilder().build()
+        val format = DurationFormatScope().build()
         assertEquals(FormatStyle.Full, format.style)
         assertNull(format.days)
         assertNull(format.hours)

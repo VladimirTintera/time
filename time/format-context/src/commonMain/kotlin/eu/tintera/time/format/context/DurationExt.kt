@@ -58,7 +58,7 @@ fun Duration.format(
  */
 context(locale: AppLocale)
 fun Duration.format(
-    block: DurationFormatBuilder.() -> Unit = DurationFormatBuilder.defaultConfig
+    block: DurationFormatScope.() -> Unit = DurationFormatScope.defaultConfig
 ): String = format(locale, block)
 
 /**

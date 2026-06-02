@@ -8,7 +8,7 @@ class ClockComponentsTest {
 
     @Test
     fun testBuilderDefaultValues() {
-        val components = ClockComponentsBuilder().build()
+        val components = ClockComponentsScope().build()
         assertNull(components.hours)
         assertNull(components.minutes)
         assertNull(components.seconds)
