@@ -23,7 +23,7 @@ class Interval internal constructor(
     val from: Instant,
     /** The end instant of the interval. */
     val to: Instant,
-    private val format: IntervalFormat,
+    private val format: DateTimeIntervalFormat,
     /** The time zone in which the interval is formatted. */
     val timeZone: TimeZone,
     /** The locale used for localized text/formatting. */
@@ -149,7 +149,7 @@ fun defaultDifferentDateTimeCombiner() = DifferentDateTimeCombiner { interval, _
 fun formatInterval(
     from: Instant,
     to: Instant,
-    format: IntervalFormat,
+    format: DateTimeIntervalFormat,
     locale: AppLocale,
     timeZone: TimeZone,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
@@ -225,7 +225,7 @@ internal expect val intervalFormatterCache: Cache<IntervalCacheKey, IntervalForm
 internal fun platformIntervalFormat(
     from: Instant,
     to: Instant,
-    format: IntervalFormat,
+    format: DateTimeIntervalFormat,
     locale: AppLocale,
     timeZone: TimeZone
 ): String {

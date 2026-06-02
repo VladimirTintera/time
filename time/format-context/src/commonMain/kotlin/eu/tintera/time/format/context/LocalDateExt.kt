@@ -137,7 +137,7 @@ fun LocalDate.formatWeekDayName(
 context(locale: AppLocale, timeZone: TimeZone)
 fun LocalDate.formatInterval(
     to: LocalDate,
-    format: IntervalDateFormat,
+    format: DateIntervalFormat,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),

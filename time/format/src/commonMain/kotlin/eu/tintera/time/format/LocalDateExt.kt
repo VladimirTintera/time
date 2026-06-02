@@ -163,7 +163,7 @@ fun LocalDate.formatWeekDayName(
  */
 fun LocalDate.formatInterval(
     to: LocalDate,
-    format: IntervalDateFormat,
+    format: DateIntervalFormat,
     locale: AppLocale,
     timeZone: TimeZone,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
@@ -183,7 +183,7 @@ fun LocalDate.formatInterval(
         day = to.day,
         hour = 0, minute = 0, second = 0, nanosecond = 0
     ).toInstant(timeZone),
-    format = IntervalFormat {
+    format = DateTimeIntervalFormat {
         date { from(format) }
     },
     locale = locale,
@@ -237,7 +237,7 @@ fun LocalDate.formatInterval(
     block: DateFormatScope<OpenEndRange<LocalDate>>.() -> Unit = DateFormatScope.defaultConfig()
 ) = formatInterval(
     to = to,
-    format = IntervalDateFormat(block),
+    format = DateIntervalFormat(block),
     locale = locale,
     timeZone = timeZone,
     onSameDate = onSameDate,

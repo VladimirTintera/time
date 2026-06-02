@@ -138,7 +138,7 @@ fun Instant.formatRelative(
 context(locale: AppLocale, timeZone: TimeZone)
 fun Instant.formatInterval(
     to: Instant,
-    format: IntervalFormat
+    format: DateTimeIntervalFormat
 ): String = formatInterval(to, format, timeZone, locale)
 
 /**
@@ -169,7 +169,7 @@ fun Instant.formatInterval(
 
 context(locale: AppLocale, timeZone: TimeZone)
 fun OpenEndRange<Instant>.format(
-    format: IntervalFormat,
+    format: DateTimeIntervalFormat,
 ) = formatInterval(
     from = this.start,
     to = this.endExclusive,
@@ -184,7 +184,7 @@ fun OpenEndRange<Instant>.format(
 ) = formatInterval(
     from = this.start,
     to = this.endExclusive,
-    format = IntervalFormat(block),
+    format = DateTimeIntervalFormat(block),
     timeZone = timeZone,
     locale = locale,
 )

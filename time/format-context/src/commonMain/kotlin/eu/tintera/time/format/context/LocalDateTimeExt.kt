@@ -141,7 +141,7 @@ fun LocalDateTime.formatRelative(
 context(locale: AppLocale, timeZone: TimeZone)
 fun LocalDateTime.formatInterval(
     to: LocalDateTime,
-    format: IntervalFormat,
+    format: DateTimeIntervalFormat,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
@@ -229,7 +229,7 @@ fun LocalDateTime.formatInterval(
  */
 context(locale: AppLocale, timeZone: TimeZone)
 fun OpenEndRange<LocalDateTime>.format(
-    format: IntervalFormat,
+    format: DateTimeIntervalFormat,
     onSameDate: SameDayCombiner = defaultSameDayCombiner(),
     onSameMonth: DifferentDateCombiner = defaultDifferentDateCombiner(),
     onSameYear: DifferentDateCombiner = defaultDifferentDateCombiner(),
