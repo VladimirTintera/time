@@ -135,7 +135,7 @@ fun LocalDateTime.formatRelative(
     now: LocalDateTime,
     timeZone: TimeZone,
     locale: AppLocale,
-    block: RelativeDateTimeFormatBuilder.() -> Unit = RelativeDateTimeFormatBuilder.defaultConfig
+    block: RelativeDateTimeFormatScope.() -> Unit = RelativeDateTimeFormatScope.defaultConfig
 ): String = platformRelativeTimeFormat(
     target = this.toInstant(timeZone),
     now = now.toInstant(timeZone),

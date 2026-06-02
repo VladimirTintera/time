@@ -145,7 +145,7 @@ fun Instant.formatRelative(
     now: Instant,
     timeZone: TimeZone,
     locale: AppLocale,
-    block: RelativeDateTimeFormatBuilder.() -> Unit
+    block: RelativeDateTimeFormatScope.() -> Unit
 ) = formatRelative(
     now = now,
     timeZone = timeZone,

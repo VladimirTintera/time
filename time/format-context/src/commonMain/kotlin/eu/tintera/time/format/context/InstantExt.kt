@@ -111,7 +111,7 @@ fun Instant.formatRelative(
 context(locale: AppLocale, timeZone: TimeZone)
 fun Instant.formatRelative(
     now: Instant,
-    block: RelativeDateTimeFormatBuilder.() -> Unit = RelativeDateTimeFormatBuilder.defaultConfig
+    block: RelativeDateTimeFormatScope.() -> Unit = RelativeDateTimeFormatScope.defaultConfig
 ): String = formatRelative(now, timeZone, locale, block)
 
 /**

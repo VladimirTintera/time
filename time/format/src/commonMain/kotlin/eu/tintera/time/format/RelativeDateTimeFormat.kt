@@ -1,6 +1,8 @@
 package eu.tintera.time.format
 
+import eu.tintera.locale.AppLocale
 import eu.tintera.time.core.TimeDslMarker
+import kotlinx.datetime.LocalDateTime
 
 /**
  * Configuration for formatting relative date-time differences (e.g., "3 days ago", "in 2 hours").
@@ -15,31 +17,14 @@ import eu.tintera.time.core.TimeDslMarker
  * }
  * ```
  */
-interface RelativeDateTimeFormat {
-    /**
-     * The style to use for formatting the unit names (full, short, narrow).
-     */
-    val style: FormatStyle
-
-    val display: RelativeDisplay
-
-    /** Threshold for formatting differences in years. If null, years are not used. */
-    val years: UnitThreshold?
-
-    /** Threshold for formatting differences in months. If null, months are not used. */
-    val months: UnitThreshold?
-
-    /** Threshold for formatting differences in days. If null, days are not used. */
-    val days: UnitThreshold?
-
-    /** Threshold for formatting differences in hours. If null, hours are not used. */
-    val hours: UnitThreshold?
-
-    /** Threshold for formatting differences in minutes. If null, minutes are not used. */
-    val minutes: UnitThreshold?
-
-    /** Threshold for formatting differences in seconds. If null, seconds are not used. */
-    val seconds: UnitThreshold?
+class RelativeDateTimeFormat internal constructor(
+    internal val block: RelativeDateTimeFormatScope.() -> Unit = RelativeDateTimeFormatScope.defaultConfig
+) {
+   companion object {
+       operator fun invoke(
+           block: RelativeDateTimeFormatScope.() -> Unit = RelativeDateTimeFormatScope.defaultConfig
+       ) : RelativeDateTimeFormat = RelativeDateTimeFormat(block)
+   }
 }
 
 /**
@@ -87,29 +72,32 @@ internal data class UnitThresholdImpl(
  * ```
  */
 @TimeDslMarker
-class RelativeDateTimeFormatBuilder internal constructor() : RelativeDateTimeFormat {
+class RelativeDateTimeFormatScope internal constructor(
+    override val value: RelativeValues,
+    override val locale: AppLocale
+) : FormatScope<RelativeValues> {
     /** The style to use for formatting. Defaults to [FormatStyle.Full]. */
-    override var style: FormatStyle = FormatStyle.Full
+    var style: FormatStyle = FormatStyle.Full
 
-    override val display: RelativeDisplay = RelativeDisplay.Idiomatic
+    val display: RelativeDisplay = RelativeDisplay.Idiomatic
 
     /** Threshold for formatting differences in years. */
-    override var years: UnitThreshold? = null
+    var years: UnitThreshold? = null
 
     /** Threshold for formatting differences in months. */
-    override var months: UnitThreshold? = null
+    var months: UnitThreshold? = null
 
     /** Threshold for formatting differences in days. */
-    override var days: UnitThreshold? = null
+    var days: UnitThreshold? = null
 
     /** Threshold for formatting differences in hours. */
-    override var hours: UnitThreshold? = null
+    var hours: UnitThreshold? = null
 
     /** Threshold for formatting differences in minutes. */
-    override var minutes: UnitThreshold? = null
+    var minutes: UnitThreshold? = null
 
     /** Threshold for formatting differences in seconds. Defaults to null (disabled). */
-    override var seconds: UnitThreshold? = null
+    var seconds: UnitThreshold? = null
 
     /**
      * Configures all main relative units (years, months, days, hours, minutes) with a default threshold of 1.
@@ -226,11 +214,10 @@ class RelativeDateTimeFormatBuilder internal constructor() : RelativeDateTimeFor
         seconds = min?.let { UnitThresholdImpl(min) }
     }
 
-    internal fun build(): RelativeDateTimeFormat = this
 
     companion object {
         /**
-         * The default configuration block for [RelativeDateTimeFormatBuilder].
+         * The default configuration block for [RelativeDateTimeFormatScope].
          *
          * By default, it enables all relative units (years, months, days, hours, minutes) with a threshold of 1.
          *
@@ -239,26 +226,8 @@ class RelativeDateTimeFormatBuilder internal constructor() : RelativeDateTimeFor
          * val config = RelativeDateTimeFormatBuilder.defaultConfig
          * ```
          */
-        val defaultConfig: RelativeDateTimeFormatBuilder.() -> Unit = {
+        val defaultConfig: RelativeDateTimeFormatScope.() -> Unit = {
             full()
         }
     }
 }
-
-/**
- * Creates a [RelativeDateTimeFormat] instance using a DSL configuration block.
- *
- * Example:
- * ```kotlin
- * val format = RelativeDateTimeFormat {
- *     style = FormatStyle.Full
- *     days(2)
- * }
- * ```
- *
- * @param block The configuration block applied to [RelativeDateTimeFormatBuilder].
- * @return The configured [RelativeDateTimeFormat].
- */
-fun RelativeDateTimeFormat(
-    block: RelativeDateTimeFormatBuilder.() -> Unit = RelativeDateTimeFormatBuilder.defaultConfig
-) = RelativeDateTimeFormatBuilder().apply(block).build()
