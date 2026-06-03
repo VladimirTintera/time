@@ -8,7 +8,7 @@ class DateTimePeriodFormatTest {
 
     @Test
     fun testBuilderDefaultValues() {
-        val format = DateTimePeriodFormatBuilder().build()
+        val format = DateTimePeriodFormatScope().build()
         assertEquals(FormatStyle.Full, format.style)
         assertNull(format.maxUnitsCount)
         assertNull(format.years)

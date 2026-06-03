@@ -8,7 +8,7 @@ import kotlin.time.Duration
 class DurationFormatScope internal constructor(
     override val value: Duration,
     override val locale: AppLocale
-): ClockComponentsScope(), FormatScope<Duration> {
+): ClockFormatScope(), FormatScope<Duration> {
 
     /**
      * The formatting style to use for unit names. Defaults to [FormatStyle.Full].

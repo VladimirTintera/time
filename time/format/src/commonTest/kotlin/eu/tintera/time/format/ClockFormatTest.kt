@@ -4,11 +4,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-class ClockComponentsTest {
+class ClockFormatTest {
 
     @Test
     fun testBuilderDefaultValues() {
-        val components = ClockComponentsScope().build()
+        val components = ClockFormatScope().build()
         assertNull(components.hours)
         assertNull(components.minutes)
         assertNull(components.seconds)
@@ -16,7 +16,7 @@ class ClockComponentsTest {
 
     @Test
     fun testBuilderDsl() {
-        val components = ClockComponents {
+        val components = ClockFormat {
             hours = UnitVisibility.Required
             minutes = UnitVisibility.Auto
             seconds = UnitVisibility.Required
@@ -28,11 +28,11 @@ class ClockComponentsTest {
 
     @Test
     fun testFromCopy() {
-        val original = ClockComponents {
+        val original = ClockFormat {
             hours = UnitVisibility.Required
             minutes = UnitVisibility.Auto
         }
-        val copied = ClockComponents {
+        val copied = ClockFormat {
             from(original)
         }
         assertEquals(UnitVisibility.Required, copied.hours)

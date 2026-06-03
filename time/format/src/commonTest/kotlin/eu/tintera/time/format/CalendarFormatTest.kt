@@ -4,11 +4,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-class CalendarComponentsTest {
+class CalendarFormatTest {
 
     @Test
     fun testBuilderDefaultValues() {
-        val components = CalendarComponentsBuilder().build()
+        val components = CalendarFormatScope().build()
         assertNull(components.years)
         assertNull(components.months)
         assertNull(components.days)
@@ -16,7 +16,7 @@ class CalendarComponentsTest {
 
     @Test
     fun testBuilderDsl() {
-        val components = CalendarComponents {
+        val components = CalendarFormat {
             years = UnitVisibility.Required
             months = UnitVisibility.Auto
             days = UnitVisibility.Required
@@ -28,11 +28,11 @@ class CalendarComponentsTest {
 
     @Test
     fun testFromCopy() {
-        val original = CalendarComponents {
+        val original = CalendarFormat {
             years = UnitVisibility.Required
             months = UnitVisibility.Auto
         }
-        val copied = CalendarComponents {
+        val copied = CalendarFormat {
             from(original)
         }
         assertEquals(UnitVisibility.Required, copied.years)
@@ -42,21 +42,21 @@ class CalendarComponentsTest {
 
     @Test
     fun testFullFunctions() {
-        val fullAuto = CalendarComponents {
+        val fullAuto = CalendarFormat {
             full(UnitVisibility.Auto)
         }
         assertEquals(UnitVisibility.Auto, fullAuto.years)
         assertEquals(UnitVisibility.Auto, fullAuto.months)
         assertEquals(UnitVisibility.Auto, fullAuto.days)
 
-        val fullAuto2 = CalendarComponents {
+        val fullAuto2 = CalendarFormat {
             fullAuto()
         }
         assertEquals(UnitVisibility.Auto, fullAuto2.years)
         assertEquals(UnitVisibility.Auto, fullAuto2.months)
         assertEquals(UnitVisibility.Auto, fullAuto2.days)
 
-        val fullRequired = CalendarComponents {
+        val fullRequired = CalendarFormat {
             fullRequired()
         }
         assertEquals(UnitVisibility.Required, fullRequired.years)
