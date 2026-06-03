@@ -155,7 +155,7 @@ class RelativeDateTimeFormatScope internal constructor(
          *
          * Example:
          * ```kotlin
-         * val config = RelativeDateTimeFormatBuilder.defaultConfig
+         * val config = RelativeDateTimeFormatScope.defaultConfig
          * ```
          */
         val defaultConfig: RelativeDateTimeFormatScope.() -> Unit = {

@@ -75,7 +75,7 @@ class DurationFormatScope internal constructor(
          *
          * Example:
          * ```kotlin
-         * val config = DurationFormatBuilder.defaultConfig
+         * val config = DurationFormatScope.defaultConfig
          * ```
          */
         val defaultConfig : DurationFormatScope.() -> Unit = {

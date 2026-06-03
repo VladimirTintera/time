@@ -24,8 +24,8 @@ open class ClockFormatScope internal constructor() {
      *
      * Example:
      * ```kotlin
-     * val source = ClockComponents { hours = UnitVisibility.Always }
-     * val builder = ClockComponentsBuilder().apply {
+     * val source = ClockFormat { hours = UnitVisibility.Required }
+     * val format = ClockFormat {
      *     from(source)
      * }
      * ```
@@ -55,7 +55,7 @@ open class ClockFormatScope internal constructor() {
          *
          * Example:
          * ```kotlin
-         * val config = ClockComponentsBuilder.defaultConfig
+         * val config = ClockFormatScope.defaultConfig
          * ```
          */
         val defaultConfig: ClockFormatScope.() -> Unit = {

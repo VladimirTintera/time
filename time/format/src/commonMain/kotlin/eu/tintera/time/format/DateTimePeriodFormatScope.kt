@@ -84,7 +84,7 @@ class DateTimePeriodFormatScope internal constructor(
          *
          * Example:
          * ```kotlin
-         * val config = DateTimePeriodFormatBuilder.defaultConfig
+         * val config = DateTimePeriodFormatScope.defaultConfig
          * ```
          */
         val defaultConfig: DateTimePeriodFormatScope.() -> Unit = {

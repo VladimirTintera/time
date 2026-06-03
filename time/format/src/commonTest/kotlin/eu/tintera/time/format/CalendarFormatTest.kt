@@ -1,66 +1,39 @@
 package eu.tintera.time.format
 
+import eu.tintera.locale.localeForLanguageTag
+import kotlinx.datetime.DatePeriod
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
-class CalendarFormatTest {
-
-    @Test
-    fun testBuilderDefaultValues() {
-        val components = CalendarFormatScope().build()
-        assertNull(components.years)
-        assertNull(components.months)
-        assertNull(components.days)
-    }
-
-    @Test
-    fun testBuilderDsl() {
-        val components = CalendarFormat {
-            years = UnitVisibility.Required
-            months = UnitVisibility.Auto
-            days = UnitVisibility.Required
-        }
-        assertEquals(UnitVisibility.Required, components.years)
-        assertEquals(UnitVisibility.Auto, components.months)
-        assertEquals(UnitVisibility.Required, components.days)
-    }
-
-    @Test
-    fun testFromCopy() {
-        val original = CalendarFormat {
-            years = UnitVisibility.Required
-            months = UnitVisibility.Auto
-        }
-        val copied = CalendarFormat {
-            from(original)
-        }
-        assertEquals(UnitVisibility.Required, copied.years)
-        assertEquals(UnitVisibility.Auto, copied.months)
-        assertNull(copied.days)
-    }
+class DatePeriodFormatExtraTest {
 
     @Test
     fun testFullFunctions() {
-        val fullAuto = CalendarFormat {
+        val fullAuto = DatePeriodFormat {
             full(UnitVisibility.Auto)
         }
-        assertEquals(UnitVisibility.Auto, fullAuto.years)
-        assertEquals(UnitVisibility.Auto, fullAuto.months)
-        assertEquals(UnitVisibility.Auto, fullAuto.days)
+        val scope1 = DatePeriodFormatScope(DatePeriod(1, 2, 3), localeForLanguageTag("en"))
+        fullAuto.block(scope1)
+        assertEquals(UnitVisibility.Auto, scope1.years)
+        assertEquals(UnitVisibility.Auto, scope1.months)
+        assertEquals(UnitVisibility.Auto, scope1.days)
 
-        val fullAuto2 = CalendarFormat {
+        val fullAuto2 = DatePeriodFormat {
             fullAuto()
         }
-        assertEquals(UnitVisibility.Auto, fullAuto2.years)
-        assertEquals(UnitVisibility.Auto, fullAuto2.months)
-        assertEquals(UnitVisibility.Auto, fullAuto2.days)
+        val scope2 = DatePeriodFormatScope(DatePeriod(1, 2, 3), localeForLanguageTag("en"))
+        fullAuto2.block(scope2)
+        assertEquals(UnitVisibility.Auto, scope2.years)
+        assertEquals(UnitVisibility.Auto, scope2.months)
+        assertEquals(UnitVisibility.Auto, scope2.days)
 
-        val fullRequired = CalendarFormat {
+        val fullRequired = DatePeriodFormat {
             fullRequired()
         }
-        assertEquals(UnitVisibility.Required, fullRequired.years)
-        assertEquals(UnitVisibility.Required, fullRequired.months)
-        assertEquals(UnitVisibility.Required, fullRequired.days)
+        val scope3 = DatePeriodFormatScope(DatePeriod(1, 2, 3), localeForLanguageTag("en"))
+        fullRequired.block(scope3)
+        assertEquals(UnitVisibility.Required, scope3.years)
+        assertEquals(UnitVisibility.Required, scope3.months)
+        assertEquals(UnitVisibility.Required, scope3.days)
     }
 }

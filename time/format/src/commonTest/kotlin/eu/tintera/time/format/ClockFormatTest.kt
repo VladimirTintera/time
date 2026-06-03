@@ -8,22 +8,24 @@ class ClockFormatTest {
 
     @Test
     fun testBuilderDefaultValues() {
-        val components = ClockFormatScope().build()
-        assertNull(components.hours)
-        assertNull(components.minutes)
-        assertNull(components.seconds)
+        val scope = ClockFormatScope()
+        assertNull(scope.hours)
+        assertNull(scope.minutes)
+        assertNull(scope.seconds)
     }
 
     @Test
     fun testBuilderDsl() {
-        val components = ClockFormat {
+        val format = ClockFormat {
             hours = UnitVisibility.Required
             minutes = UnitVisibility.Auto
             seconds = UnitVisibility.Required
         }
-        assertEquals(UnitVisibility.Required, components.hours)
-        assertEquals(UnitVisibility.Auto, components.minutes)
-        assertEquals(UnitVisibility.Required, components.seconds)
+        val scope = ClockFormatScope()
+        format.block(scope)
+        assertEquals(UnitVisibility.Required, scope.hours)
+        assertEquals(UnitVisibility.Auto, scope.minutes)
+        assertEquals(UnitVisibility.Required, scope.seconds)
     }
 
     @Test
@@ -32,11 +34,10 @@ class ClockFormatTest {
             hours = UnitVisibility.Required
             minutes = UnitVisibility.Auto
         }
-        val copied = ClockFormat {
-            from(original)
-        }
-        assertEquals(UnitVisibility.Required, copied.hours)
-        assertEquals(UnitVisibility.Auto, copied.minutes)
-        assertNull(copied.seconds)
+        val scope = ClockFormatScope()
+        scope.from(original)
+        assertEquals(UnitVisibility.Required, scope.hours)
+        assertEquals(UnitVisibility.Auto, scope.minutes)
+        assertNull(scope.seconds)
     }
 }

@@ -52,7 +52,7 @@ class DurationDigitalFormatScope internal constructor(
          *
          * Example:
          * ```kotlin
-         * val config = DurationDigitalFormatBuilder.defaultConfig
+         * val config = DurationDigitalFormatScope.defaultConfig
          * ```
          */
         val defaultConfig: DurationDigitalFormatScope.() -> Unit = {

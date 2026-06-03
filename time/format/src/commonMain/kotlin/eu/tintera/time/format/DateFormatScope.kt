@@ -28,7 +28,7 @@ class DateFormatScope<T : Any> internal constructor(
      * Example:
      * ```kotlin
      * val source = DateFormat { year = YearFormat.FourDigits }
-     * val builder = DateFormatBuilder().apply {
+     * val format = DateFormat {
      *     from(source)
      * }
      * ```
@@ -46,7 +46,7 @@ class DateFormatScope<T : Any> internal constructor(
      *
      * Example:
      * ```kotlin
-     * val builder = DateFormatBuilder().apply {
+     * val format = DateFormat {
      *     short()
      * }
      * ```
@@ -64,7 +64,7 @@ class DateFormatScope<T : Any> internal constructor(
      *
      * Example:
      * ```kotlin
-     * val builder = DateFormatBuilder().apply {
+     * val format = DateFormat {
      *     medium()
      * }
      * ```
@@ -83,7 +83,7 @@ class DateFormatScope<T : Any> internal constructor(
      *
      * Example:
      * ```kotlin
-     * val builder = DateFormatBuilder().apply {
+     * val format = DateFormat {
      *     long()
      * }
      * ```
@@ -103,7 +103,7 @@ class DateFormatScope<T : Any> internal constructor(
      *
      * Example:
      * ```kotlin
-     * val builder = DateFormatBuilder().apply {
+     * val format = DateFormat {
      *     full()
      * }
      * ```
@@ -132,7 +132,7 @@ class DateFormatScope<T : Any> internal constructor(
          *
          * Example:
          * ```kotlin
-         * val config = DateFormatBuilder.defaultConfig
+         * val config = DateFormatScope.defaultConfig<kotlinx.datetime.LocalDate>()
          * ```
          */
         fun <T : Any> defaultConfig(): DateFormatScope<T>.() -> Unit = {

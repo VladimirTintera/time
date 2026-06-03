@@ -20,19 +20,18 @@ abstract class BaseTimeFormat<T : Any> internal constructor(
 
 
 /**
- * Builder for creating [TimeFormat] instances using a DSL.
+ * Scope class for configuring [TimeFormat] instances using a DSL.
  *
- * This builder provides a flexible way to construct a [TimeFormat] by specifying
+ * This class provides a flexible way to configure a [TimeFormat] by specifying
  * the desired format for each time component. It also includes predefined styles
  * for convenience.
  *
  * Example:
  * ```kotlin
- * val builder = TimeFormatBuilder().apply {
+ * val format = TimeFormat {
  *     hour = HourFormat.Auto.Numeric
  *     minute = MinuteFormat.Padded
  * }
- * val format = builder.build()
  * ```
  */
 @TimeDslMarker
@@ -154,7 +153,7 @@ class TimeFormatScope<T : Any> internal constructor(
          *
          * Example:
          * ```kotlin
-         * val config = TimeFormatBuilder.defaultConfig
+         * val config = TimeFormatScope.defaultConfig<kotlinx.datetime.LocalTime>()
          * ```
          */
         fun <T : Any> defaultConfig(): TimeFormatScope<T>.() -> Unit = {

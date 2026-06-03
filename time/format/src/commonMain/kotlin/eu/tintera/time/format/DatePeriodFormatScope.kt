@@ -38,13 +38,13 @@ class DatePeriodFormatScope internal constructor(
 
     companion object {
         /**
-         * The default configuration block for [CalendarComponentsBuilder].
+         * The default configuration block for [DatePeriodFormatScope].
          *
          * By default, it sets all calendar components to auto visibility (e.g. [UnitVisibility.Auto]).
          *
          * Example:
          * ```kotlin
-         * val config = CalendarComponentsBuilder.defaultConfig
+         * val config = DatePeriodFormatScope.defaultConfig
          * ```
          */
         val defaultConfig: DatePeriodFormatScope.() -> Unit = {
