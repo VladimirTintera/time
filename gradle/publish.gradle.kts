@@ -59,7 +59,7 @@ configure<PublishingExtension> {
             name = "mavenCentral"
             val isRelease = !project.version.toString().endsWith("SNAPSHOT")
             val repoUrl = if (isRelease) {
-                "https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/"
+                "https://ossrh-staging-api.central.sonatype.com/service/local/staging/deploy/maven2/"
             } else {
                 "https://s01.oss.sonatype.org/content/repositories/snapshots/"
             }
