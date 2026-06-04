@@ -2,11 +2,25 @@ import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.plugins.signing.SigningExtension
 import java.net.URI
+import java.util.Properties
 
 apply(plugin = "maven-publish")
 apply(plugin = "signing")
 
 val projectName = project.name
+
+// Load properties from local.properties if it exists
+val localProperties = Properties()
+val localPropertiesFile = project.rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { localProperties.load(it) }
+}
+
+fun findPropertyOrLocal(name: String): String? {
+    return project.findProperty(name) as? String 
+        ?: localProperties.getProperty(name)
+        ?: System.getenv(name.uppercase().replace('.', '_'))
+}
 
 configure<PublishingExtension> {
     publications.withType<MavenPublication> {
@@ -51,21 +65,21 @@ configure<PublishingExtension> {
             }
             url = URI(repoUrl)
             credentials {
-                username = project.findProperty("mavenCentralUsername") as? String ?: System.getenv("MAVEN_CENTRAL_USERNAME")
-                password = project.findProperty("mavenCentralPassword") as? String ?: System.getenv("MAVEN_CENTRAL_PASSWORD")
+                username = findPropertyOrLocal("mavenCentralUsername")
+                password = findPropertyOrLocal("mavenCentralPassword")
             }
         }
     }
 }
 
 configure<SigningExtension> {
-    val signingKey = project.findProperty("signing.key") as? String ?: System.getenv("SIGNING_KEY")
+    val signingKey = findPropertyOrLocal("signing.key")
     val hasSigningKey = !signingKey.isNullOrEmpty()
     if (hasSigningKey) {
         useInMemoryPgpKeys(
-            project.findProperty("signing.keyId") as? String ?: System.getenv("SIGNING_KEY_ID"),
+            findPropertyOrLocal("signing.keyId"),
             signingKey,
-            project.findProperty("signing.password") as? String ?: System.getenv("SIGNING_PASSWORD")
+            findPropertyOrLocal("signing.password")
         )
         sign(extensions.getByType<PublishingExtension>().publications)
     }
