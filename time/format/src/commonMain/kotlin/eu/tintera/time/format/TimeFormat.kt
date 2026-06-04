@@ -47,7 +47,7 @@ class TimeFormat internal constructor(
  * @param block The configuration block applied to [TimeFormatScope].
  */
 abstract class BaseTimeFormat<T : Any> internal constructor(
-    internal val block: TimeFormatScope<T>.() -> Unit
+    val block: TimeFormatScope<T>.() -> Unit
 )
 
 
@@ -142,7 +142,7 @@ class TimeFormatScope<T : Any> internal constructor(
         second = SecondFormat.Padded
     }
 
-    internal fun cldrSkeleton(): String = buildString {
+    fun cldrSkeleton(): String = buildString {
 
         when (periodStyle) {
             DayPeriodStyle.Required -> {
@@ -175,7 +175,7 @@ class TimeFormatScope<T : Any> internal constructor(
         }
     }
 
-    internal fun isEmpty() = hour == null && minute == null && second == null
+    fun isEmpty() = hour == null && minute == null && second == null
 
     companion object {
         /**
