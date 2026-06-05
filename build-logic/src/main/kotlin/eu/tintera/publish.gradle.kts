@@ -1,11 +1,15 @@
+package eu.tintera
+
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.plugins.signing.SigningExtension
 import java.net.URI
 import java.util.Properties
 
-apply(plugin = "maven-publish")
-apply(plugin = "signing")
+plugins {
+    id("maven-publish")
+    signing
+}
 
 val projectName = project.name
 
@@ -17,14 +21,15 @@ if (localPropertiesFile.exists()) {
 }
 
 fun findPropertyOrLocal(name: String): String? {
-    return project.findProperty(name) as? String 
+    return project.findProperty(name) as? String
         ?: localProperties.getProperty(name)
         ?: System.getenv(name.uppercase().replace('.', '_'))
 }
 
 configure<PublishingExtension> {
     publications.withType<MavenPublication> {
-        val javadocJar = tasks.register("${name}JavadocJar", org.gradle.api.tasks.bundling.Jar::class.java) {
+        val javadocJar = tasks.register("${name}JavadocJar", Jar::class.java) {
+            description = ""
             archiveClassifier.set("javadoc")
             archiveBaseName.set("${project.name}-${name}")
             val dokkaHtmlTask = project.tasks.findByName("dokkaGenerateHtml")
@@ -42,12 +47,12 @@ configure<PublishingExtension> {
             }
         }
         artifact(javadocJar)
-        
+
         // Automatically prefix artifact IDs for submodules inside :time
         if (project.path.startsWith(":time:")) {
             artifactId = artifactId.replace(projectName, "time-$projectName")
         }
-        
+
         pom {
             name.set(project.name)
             description.set("KMPTime library module - ${project.name}")
@@ -55,13 +60,13 @@ configure<PublishingExtension> {
             licenses {
                 license {
                     name.set("The Apache License, Version 2.0")
-                    url.set("http://www.apache.org/licenses/LICENSE-2.0.txt")
+                    url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
                 }
             }
             developers {
                 developer {
                     id.set("vtintera")
-                    name.set("Vladimír Tintera")
+                    name.set("Vladimír Tintěra")
                     email.set("vladimir.tintera@gmail.com")
                 }
             }
@@ -72,7 +77,7 @@ configure<PublishingExtension> {
             }
         }
     }
-    
+
     repositories {
         maven {
             name = "mavenCentral"
