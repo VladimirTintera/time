@@ -66,3 +66,23 @@ Your goal is to draft clean, professional release notes based on the commits in 
    - 📝 **Documentation**
    - ⚙️ **Refactoring & Maintenance**
 3. **Format**: Present the drafted changelog in English in a markdown code block, ready to be copy-pasted into the GitHub Release description.
+
+---
+
+## Skill 4: Local Publishing & Zip Packager
+
+Your goal is to build, sign, and package all release artifacts locally into a ZIP file so the developer can manually upload it to Sonatype Central.
+
+### Rules & Steps:
+1. **Temporarily Bump Version**: Change the `version` property in `gradle.properties` to the release version (e.g., `1.0.0` instead of `1.0.0-SNAPSHOT`).
+2. **Publish to Local Repository**: Run the Gradle publishing task to build and sign all artifacts:
+   ```bash
+   ./gradlew publishAllPublicationsToLocalRepoRepository
+   ```
+3. **Package ZIP Archive**: Package the generated local repository into a ZIP file named `local-repo-<VERSION>.zip`:
+   ```bash
+   cd build/local-repo && zip -r ../local-repo-<VERSION>.zip . && cd ../..
+   ```
+4. **Revert Version**: Revert the `version` in `gradle.properties` back to the next development SNAPSHOT version (e.g. `1.0.1-SNAPSHOT`).
+5. **Print Zip File Path**: Print the absolute path to the generated ZIP file clearly for the developer and instruct them to upload it via the **Publish Component** button on [Sonatype Central Portal](https://central.sonatype.com/publishing/deployments).
+
