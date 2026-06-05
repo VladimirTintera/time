@@ -39,19 +39,21 @@ Your goal is to prepare the release version, execute the verification pipeline, 
 
 ## Skill 2: Changelog Planner & Guide
 
-Your goal is to draft clean, professional release notes and guide the developer to monitor the GitHub Actions run.
+Your goal is to draft clean, professional, and human-readable release notes (changelog) and guide the developer to monitor the GitHub Actions run.
 
 ### Rules & Steps:
-1. **Draft Release Notes**: Run `git log` to find the commits since the last release tag (or recent history if no tags exist).
-   ```bash
-   git log --oneline -n 15
-   ```
-   Group changes into:
-   - 🚀 **Features**
-   - 🐛 **Bug Fixes**
-   - 📝 **Documentation**
-   - ⚙️ **Refactoring & Maintenance**
-   Format in English in a markdown block for copy-pasting.
+1. **Draft Release Notes**:
+   - Run `git log` to find the recent commits since the last release tag (or recent history if no tags exist):
+     ```bash
+     git log --oneline -n 15
+     ```
+   - **Do not just list raw commit messages or hashes.** Instead, act as a technical writer: analyze the commits, group them by impact, and write concise, user-friendly bullet points in English that explain *what* changed and *why* it matters to users of the library.
+   - Group the changes into the following categories (only include categories that have changes):
+     - 🚀 **New Features & Improvements** (new APIs, new platform support, performance enhancements)
+     - 🐛 **Bug Fixes & Stability** (fixing runtime crashes, name-mangling, compiler issues, etc.)
+     - 📝 **Documentation & Demos** (improvements to API docs, README, sample webApp demo, etc.)
+     - ⚙️ **Under the Hood / Maintenance** (refactoring, build-logic updates, dependency upgrades)
+   - Format the drafted changelog as a clean markdown block ready for copy-pasting into the GitHub Release description.
 2. **Monitor Actions & Releases**:
    - Provide the developer with the link to check the build/publishing status on GitHub Actions:
      `https://github.com/VladimirTintera/time/actions`
