@@ -26,10 +26,19 @@ jobs:
       - name: Run verification tests
         run: ./gradlew check
 
-      # Build, sign and publish all artifacts to the local directory build/local-repo.
-      # Environment variables are mapped to the secrets you configure in repository settings.
+      # Build, sign and publish all artifacts to the local directory build/local-repo
       - name: Build and Publish to Local Repo
         run: ./gradlew publishAllPublicationsToLocalRepoRepository
+        env:
+          MAVENCENTRALUSERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVENCENTRALPASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEYID: ${{ secrets.SIGNING_KEY_ID }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+
+      # Automatically publish directly to Sonatype/Maven Central staging repository
+      - name: Publish to Maven Central Staging
+        run: ./gradlew publishAllPublicationsToMavenCentralRepository
         env:
           MAVENCENTRALUSERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           MAVENCENTRALPASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
