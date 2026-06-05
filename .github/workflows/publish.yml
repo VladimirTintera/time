@@ -10,6 +10,8 @@ jobs:
   publish:
     name: Build, Sign and Package Release
     runs-on: macos-latest
+    # Only run on the public repository to avoid running/failing in dev repository or forks
+    if: github.repository == 'VladimirTintera/time'
 
     steps:
       - name: Checkout repository
