@@ -142,6 +142,7 @@ class FormatContextTest {
             assertTrue(Month.JANUARY.formatName().isNotEmpty())
             assertTrue(DayOfWeek.MONDAY.formatName().isNotEmpty())
             assertTrue(getDecimalSeparator().isNotEmpty())
+            assertTrue(getFirstDayOfWeek() is DayOfWeek)
         }
     }
 
