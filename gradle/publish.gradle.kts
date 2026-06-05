@@ -24,6 +24,25 @@ fun findPropertyOrLocal(name: String): String? {
 
 configure<PublishingExtension> {
     publications.withType<MavenPublication> {
+        val javadocJar = tasks.register("${name}JavadocJar", org.gradle.api.tasks.bundling.Jar::class.java) {
+            archiveClassifier.set("javadoc")
+            archiveBaseName.set("${project.name}-${name}")
+            val dokkaHtmlTask = project.tasks.findByName("dokkaGenerateHtml")
+            if (dokkaHtmlTask != null) {
+                dependsOn(dokkaHtmlTask)
+                from(project.layout.buildDirectory.dir("dokka/html"))
+            } else {
+                val dummyFile = project.layout.buildDirectory.file("tmp/javadoc-dummy-${name}.txt")
+                doFirst {
+                    val file = dummyFile.get().asFile
+                    file.parentFile.mkdirs()
+                    file.writeText("Javadoc placeholder for ${project.name} - ${name}")
+                }
+                from(dummyFile)
+            }
+        }
+        artifact(javadocJar)
+        
         // Automatically prefix artifact IDs for submodules inside :time
         if (project.path.startsWith(":time:")) {
             artifactId = artifactId.replace(projectName, "time-$projectName")
@@ -68,6 +87,10 @@ configure<PublishingExtension> {
                 username = findPropertyOrLocal("mavenCentralUsername")
                 password = findPropertyOrLocal("mavenCentralPassword")
             }
+        }
+        maven {
+            name = "localRepo"
+            url = URI("file://${rootProject.rootDir.absolutePath}/build/local-repo")
         }
     }
 }
