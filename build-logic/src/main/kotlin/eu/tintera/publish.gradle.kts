@@ -41,7 +41,7 @@ configure<PublishingExtension> {
                 doFirst {
                     val file = dummyFile.get().asFile
                     file.parentFile.mkdirs()
-                    file.writeText("Javadoc placeholder for ${project.name} - ${name}")
+                    file.writeText("Javadoc placeholder for ${project.name} - $name")
                 }
                 from(dummyFile)
             }
@@ -81,13 +81,8 @@ configure<PublishingExtension> {
     repositories {
         maven {
             name = "mavenCentral"
-            val isRelease = !project.version.toString().endsWith("SNAPSHOT")
-            val repoUrl = if (isRelease) {
-                "https://ossrh-staging-api.central.sonatype.com/service/local/staging/deploy/maven2/"
-            } else {
-                "https://s01.oss.sonatype.org/content/repositories/snapshots/"
-            }
-            url = URI(repoUrl)
+            url = URI("https://central.sonatype.com/api/v1/publisher/deployments/maven/")
+
             credentials {
                 username = findPropertyOrLocal("mavenCentralUsername")
                 password = findPropertyOrLocal("mavenCentralPassword")
@@ -103,12 +98,21 @@ configure<PublishingExtension> {
 configure<SigningExtension> {
     val signingKey = findPropertyOrLocal("signing.key")
     val hasSigningKey = !signingKey.isNullOrEmpty()
+
     if (hasSigningKey) {
         useInMemoryPgpKeys(
             findPropertyOrLocal("signing.keyId"),
             signingKey,
             findPropertyOrLocal("signing.password")
         )
+        // Podepíše všechny publikace, které v projektu existují
         sign(extensions.getByType<PublishingExtension>().publications)
+    }
+
+    // Podepisování bude striktně VYŽADOVÁNO pouze na CI,
+    // kde klíč existuje a zároveň se spouští úkol spojený s Maven Central.
+    // Pro lokální buildy bez klíče to zůstane volitelné (isRequired = false).
+    isRequired = hasSigningKey && gradle.startParameter.taskNames.any {
+        it.contains("mavenCentral", ignoreCase = true)
     }
 }
