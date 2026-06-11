@@ -34,13 +34,13 @@ jobs:
 
       # Spuštění verifikačních testů
       - name: Run verification tests
-        run: ./gradlew clean check
+        run: ./gradlew clean check --no-build-cache
 
       # Jeden společný krok pro publish do lokálu i na vzdálený server
       # Opraveny názvy ENV proměnných, aby přesně odpovídaly tvé logice v Gradle
       - name: Publish to Local and Maven Central
         run: |
-          ./gradlew publishAllPublicationsToLocalRepoRepository publishAggregationToCentralPortal -Pversion=${{ steps.get_version.outputs.version }}
+          ./gradlew publishAllPublicationsToLocalRepoRepository publishAggregationToCentralPortal -Pversion=${{ steps.get_version.outputs.version }} --no-build-cache
         env:
           MAVENCENTRALUSERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           MAVENCENTRALPASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
