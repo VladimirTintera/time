@@ -80,15 +80,6 @@ configure<PublishingExtension> {
 
     repositories {
         maven {
-            name = "mavenCentral"
-            url = URI("https://central.sonatype.com/api/v1/publisher/deployments/maven/")
-
-            credentials {
-                username = findPropertyOrLocal("mavenCentralUsername")
-                password = findPropertyOrLocal("mavenCentralPassword")
-            }
-        }
-        maven {
             name = "localRepo"
             url = URI("file://${rootProject.rootDir.absolutePath}/build/local-repo")
         }
