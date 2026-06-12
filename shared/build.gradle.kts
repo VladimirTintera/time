@@ -29,6 +29,12 @@ kotlin {
             isStatic = true
         }
     }
+
+    targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget>().configureEach {
+        binaries.configureEach {
+            freeCompilerArgs += "-Xoverride-konan-properties=minVersion.ios=15.0"
+        }
+    }
     
     jvm()
     
