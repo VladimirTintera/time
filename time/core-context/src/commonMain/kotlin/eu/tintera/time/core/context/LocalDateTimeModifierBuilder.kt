@@ -26,8 +26,8 @@ import kotlinx.datetime.TimeZone
  * @return The modified [LocalDateTime].
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.modify(
-    block: LocalDateTimeModifierBuilder.() -> Unit
+inline fun LocalDateTime.modify(
+    noinline block: LocalDateTimeModifierBuilder.() -> Unit
 ): LocalDateTime = modify(timeZone, block)
 
 /**
@@ -49,7 +49,8 @@ fun LocalDateTime.modify(
  * @return The modified [LocalDateTime].
  */
 context(timeZone: TimeZone)
-operator fun LocalDateTime.invoke(
-    block: LocalDateTimeModifierBuilder.() -> Unit
+inline operator fun LocalDateTime.invoke(
+    noinline block: LocalDateTimeModifierBuilder.() -> Unit
 ): LocalDateTime = modify(timeZone, block)
+
 

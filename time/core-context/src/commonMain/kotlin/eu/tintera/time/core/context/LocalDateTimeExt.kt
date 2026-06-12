@@ -25,7 +25,7 @@ import kotlin.time.Duration
  * @return A [LocalDateTime] representing the sum.
  */
 context(timeZone: TimeZone)
-operator fun LocalDateTime.plus(period: DateTimePeriod): LocalDateTime =
+inline operator fun LocalDateTime.plus(period: DateTimePeriod): LocalDateTime =
     plus(period, timeZone)
 
 /**
@@ -46,7 +46,7 @@ operator fun LocalDateTime.plus(period: DateTimePeriod): LocalDateTime =
  * @return A [LocalDateTime] representing the sum.
  */
 context(timeZone: TimeZone)
-operator fun LocalDateTime.plus(time: LocalTime): LocalDateTime =
+inline operator fun LocalDateTime.plus(time: LocalTime): LocalDateTime =
     plus(time, timeZone)
 
 /**
@@ -69,7 +69,7 @@ operator fun LocalDateTime.plus(time: LocalTime): LocalDateTime =
  * @return A [LocalDateTime] representing the sum.
  */
 context(timeZone: TimeZone)
-operator fun LocalDateTime.plus(duration: Duration): LocalDateTime =
+inline operator fun LocalDateTime.plus(duration: Duration): LocalDateTime =
     plus(duration, timeZone)
 
 /**
@@ -91,7 +91,7 @@ operator fun LocalDateTime.plus(duration: Duration): LocalDateTime =
  * @throws IllegalArgumentException if the [period] does not move time forward.
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.generateSequence(
+inline fun LocalDateTime.generateSequence(
     period: DateTimePeriod,
 ): Sequence<OpenEndRange<LocalDateTime>> = generateSequence(period, timeZone)
 
@@ -115,7 +115,7 @@ fun LocalDateTime.generateSequence(
  * @throws IllegalArgumentException if the [period] is not positive.
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.generateSequence(
+inline fun LocalDateTime.generateSequence(
     direction: SequenceDirection,
     period: DateTimePeriod
 ): Sequence<OpenEndRange<LocalDateTime>> = generateSequence(direction, period, timeZone)
@@ -140,7 +140,7 @@ fun LocalDateTime.generateSequence(
  * @return A sequence of sliced intervals.
  */
 context(timeZone: TimeZone)
-infix fun OpenEndRange<LocalDateTime>.slice(
+inline infix fun OpenEndRange<LocalDateTime>.slice(
     period: DateTimePeriod
 ): Sequence<OpenEndRange<LocalDateTime>> =
     slice(period, timeZone)
@@ -163,7 +163,7 @@ infix fun OpenEndRange<LocalDateTime>.slice(
  * @return The interval containing this date-time, or null if it cannot be determined.
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.findInterval(
+inline fun LocalDateTime.findInterval(
     period: DateTimePeriod
 ): OpenEndRange<LocalDateTime>? =
     findInterval(period, timeZone)
@@ -188,7 +188,7 @@ fun LocalDateTime.findInterval(
  * @return The interval containing this date-time, or null if it cannot be determined.
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.findInterval(
+inline fun LocalDateTime.findInterval(
     period: DateTimePeriod,
     anchor: LocalDateTime
 ): OpenEndRange<LocalDateTime>? =
@@ -215,7 +215,7 @@ fun LocalDateTime.findInterval(
  * @throws IllegalArgumentException if [duration] is not positive.
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.findTimeInterval(
+inline fun LocalDateTime.findTimeInterval(
     duration: Duration
 ): OpenEndRange<LocalDateTime> = findTimeInterval(duration, timeZone)
 
@@ -241,7 +241,7 @@ fun LocalDateTime.findTimeInterval(
  * @return The interval containing this date-time.
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.findTimeInterval(
+inline fun LocalDateTime.findTimeInterval(
     duration: Duration,
     anchor: LocalDateTime
 ): OpenEndRange<LocalDateTime> = findTimeInterval(duration, anchor, timeZone)
@@ -264,7 +264,7 @@ fun LocalDateTime.findTimeInterval(
  * @return The floored [LocalDateTime].
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.floorTo(period: DateTimePeriod): LocalDateTime = floorTo(period, timeZone)
+inline fun LocalDateTime.floorTo(period: DateTimePeriod): LocalDateTime = floorTo(period, timeZone)
 
 /**
  * Truncates (floors) this [LocalDateTime] to the start of the interval defined by [DateTimePeriod] and [anchor].
@@ -286,7 +286,7 @@ fun LocalDateTime.floorTo(period: DateTimePeriod): LocalDateTime = floorTo(perio
  * @return The floored [LocalDateTime].
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.floorTo(
+inline fun LocalDateTime.floorTo(
     period: DateTimePeriod,
     anchor: LocalDateTime
 ): LocalDateTime = floorTo(period, timeZone, anchor)
@@ -309,7 +309,7 @@ fun LocalDateTime.floorTo(
  * @return The ceiled [LocalDateTime].
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.ceilTo(period: DateTimePeriod): LocalDateTime = ceilTo(period, timeZone)
+inline fun LocalDateTime.ceilTo(period: DateTimePeriod): LocalDateTime = ceilTo(period, timeZone)
 
 /**
  * Rounds up (ceils) this [LocalDateTime] to the end (exclusive) of the interval defined by [DateTimePeriod] and [anchor].
@@ -331,7 +331,7 @@ fun LocalDateTime.ceilTo(period: DateTimePeriod): LocalDateTime = ceilTo(period,
  * @return The ceiled [LocalDateTime].
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.ceilTo(
+inline fun LocalDateTime.ceilTo(
     period: DateTimePeriod,
     anchor: LocalDateTime
 ): LocalDateTime = ceilTo(period, timeZone, anchor)
@@ -354,7 +354,7 @@ fun LocalDateTime.ceilTo(
  * @return A [LocalDateTime] representing the difference.
  */
 context(timeZone: TimeZone)
-operator fun LocalDateTime.minus(period: DateTimePeriod): LocalDateTime =
+inline operator fun LocalDateTime.minus(period: DateTimePeriod): LocalDateTime =
     minus(period, timeZone)
 
 /**
@@ -375,7 +375,7 @@ operator fun LocalDateTime.minus(period: DateTimePeriod): LocalDateTime =
  * @return The rounded [LocalDateTime].
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.roundTo(period: DateTimePeriod): LocalDateTime = roundTo(period, timeZone)
+inline fun LocalDateTime.roundTo(period: DateTimePeriod): LocalDateTime = roundTo(period, timeZone)
 
 /**
  * Rounds this [LocalDateTime] to the nearest interval boundary of [DateTimePeriod] and [anchor].
@@ -397,7 +397,7 @@ fun LocalDateTime.roundTo(period: DateTimePeriod): LocalDateTime = roundTo(perio
  * @return The rounded [LocalDateTime].
  */
 context(timeZone: TimeZone)
-fun LocalDateTime.roundTo(
+inline fun LocalDateTime.roundTo(
     period: DateTimePeriod,
     anchor: LocalDateTime
 ): LocalDateTime = roundTo(period, timeZone, anchor)

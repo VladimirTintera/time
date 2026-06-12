@@ -22,4 +22,4 @@ import kotlin.time.Instant
  * @return A [LocalDateTime] representation of this instant in the contextual time zone.
  */
 context(timeZone: TimeZone)
-fun Instant.toLocalDateTime(): LocalDateTime = toLocalDateTime(timeZone)
+inline fun Instant.toLocalDateTime(): LocalDateTime = toLocalDateTime(timeZone)
