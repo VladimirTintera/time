@@ -32,7 +32,7 @@ kotlin {
 
     targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget>().configureEach {
         binaries.configureEach {
-            freeCompilerArgs += "-Xoverride-konan-properties=minVersion.ios=16.0"
+            freeCompilerArgs += "-Xoverride-konan-properties=minVersion.ios=18.0"
         }
     }
     
