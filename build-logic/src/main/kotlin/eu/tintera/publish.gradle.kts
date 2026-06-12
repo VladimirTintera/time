@@ -91,11 +91,13 @@ configure<SigningExtension> {
     val hasSigningKey = !signingKey.isNullOrEmpty()
 
     if (hasSigningKey) {
-        useInMemoryPgpKeys(
-            findPropertyOrLocal("signing.keyId"),
-            signingKey,
-            findPropertyOrLocal("signing.password")
-        )
+        val keyId = findPropertyOrLocal("signing.keyId")
+        val password = findPropertyOrLocal("signing.password")
+        if (!keyId.isNullOrEmpty()) {
+            useInMemoryPgpKeys(keyId, signingKey, password)
+        } else {
+            useInMemoryPgpKeys(signingKey, password)
+        }
         // Podepíše všechny publikace, které v projektu existují
         sign(extensions.getByType<PublishingExtension>().publications)
     }
