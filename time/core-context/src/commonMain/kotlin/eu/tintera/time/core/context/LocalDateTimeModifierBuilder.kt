@@ -5,6 +5,8 @@ import eu.tintera.time.core.modify
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlin.js.JsName
+
 
 /**
  * Modifies this [LocalDateTime] using the [LocalDateTimeModifierBuilder] DSL.
@@ -26,8 +28,9 @@ import kotlinx.datetime.TimeZone
  * @return The modified [LocalDateTime].
  */
 context(timeZone: TimeZone)
-inline fun LocalDateTime.modify(
-    noinline block: LocalDateTimeModifierBuilder.() -> Unit
+@JsName("modifyContext")
+fun LocalDateTime.modify(
+    block: LocalDateTimeModifierBuilder.() -> Unit
 ): LocalDateTime = modify(timeZone, block)
 
 /**
@@ -49,8 +52,9 @@ inline fun LocalDateTime.modify(
  * @return The modified [LocalDateTime].
  */
 context(timeZone: TimeZone)
-inline operator fun LocalDateTime.invoke(
-    noinline block: LocalDateTimeModifierBuilder.() -> Unit
+@JsName("invokeContext")
+operator fun LocalDateTime.invoke(
+    block: LocalDateTimeModifierBuilder.() -> Unit
 ): LocalDateTime = modify(timeZone, block)
 
 
