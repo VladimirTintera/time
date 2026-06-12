@@ -9,6 +9,7 @@ import java.util.Properties
 plugins {
     id("maven-publish")
     signing
+    id("com.gradleup.nmcp")
 }
 
 val projectName = project.name
