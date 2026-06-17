@@ -76,6 +76,26 @@ class LocaleAndTimeZoneFormattingTest {
     }
 
     @Test
+    fun testInstantRelativeFormattingSecondsBoundary() {
+        val now = instant
+        val target = instant + 35.seconds
+        for (locale in locales) {
+            for (zone in zones) {
+                val formatted = target.formatRelative(now, zone, locale) {
+                    minutes()
+                    seconds()
+                }.clean()
+                
+                if (locale.languageTag.startsWith("cs")) {
+                    assertEquals("za35sekund", formatted)
+                } else {
+                    assertEquals("in35seconds", formatted)
+                }
+            }
+        }
+    }
+
+    @Test
     fun testInstantIntervalFormatting() {
         val start = instant
         val end = instant + 2.hours

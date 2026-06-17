@@ -98,17 +98,17 @@ internal fun computeRelativeUnit(
     val duration = target - now
 
     scope.hours?.let { threshold ->
-        val hours = duration.toDouble(DurationUnit.HOURS).roundToInt()
+        val hours = duration.toDouble(DurationUnit.HOURS).toInt()
         if (hours.absoluteValue >= threshold.min) return Measurable(MeasureUnit.HOURS, hours)
     }
 
     scope.minutes?.let { threshold ->
-        val minutes = duration.toDouble(DurationUnit.MINUTES).roundToInt()
+        val minutes = duration.toDouble(DurationUnit.MINUTES).toInt()
         if (minutes.absoluteValue >= threshold.min) return Measurable(MeasureUnit.MINUTES, minutes)
     }
 
     scope.seconds?.let { threshold ->
-        val seconds = duration.toDouble(DurationUnit.SECONDS).roundToInt()
+        val seconds = duration.toDouble(DurationUnit.SECONDS).toInt()
         if (seconds.absoluteValue >= threshold.min) return Measurable(MeasureUnit.SECONDS, seconds)
     }
 
