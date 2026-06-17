@@ -10,8 +10,8 @@ import kotlinx.datetime.TimeZone
 /**
  * Formats this [LocalDateTime] into a string representation using the specified format.
  *
- * This function is context-aware and automatically uses the implicit [AppLocale] context
- * to resolve formatting.
+ * This function is context-aware and automatically uses the implicit [AppLocale] and
+ * [TimeZone] contexts to resolve formatting.
  *
  * Example:
  * ```kotlin
@@ -21,7 +21,7 @@ import kotlinx.datetime.TimeZone
  *     time { short() }
  * }
  * val myLocale = localeForLanguageTag("en-US")
- * val formatted = with(myLocale) {
+ * val formatted = withRegionalContext(TimeZone.UTC, myLocale) {
  *     dateTime.format(format)
  * }
  * ```
@@ -37,14 +37,14 @@ fun LocalDateTime.format(
 /**
  * Formats this [LocalDateTime] into a string representation using a DSL-configured format.
  *
- * This function is context-aware and automatically uses the implicit [AppLocale] context
- * to resolve formatting.
+ * This function is context-aware and automatically uses the implicit [AppLocale] and
+ * [TimeZone] contexts to resolve formatting.
  *
  * Example:
  * ```kotlin
  * val dateTime = LocalDateTime(2024, 1, 1, 12, 30)
  * val myLocale = localeForLanguageTag("en-US")
- * val formatted = with(myLocale) {
+ * val formatted = withRegionalContext(TimeZone.UTC, myLocale) {
  *     dateTime.format {
  *         date { short() }
  *         time { short() }
