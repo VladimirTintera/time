@@ -28,10 +28,10 @@ import kotlinx.datetime.TimeZone
  * @param format The format to use for string conversion.
  * @return The formatted localized string.
  */
-context(locale: AppLocale)
+context(locale: AppLocale, timeZone: TimeZone)
 fun LocalDate.format(
     format: DateFormat
-): String = format(format, locale)
+): String = format(format, locale, timeZone)
 
 /**
  * Formats this [LocalDate] into a string representation using a DSL-configured format.
@@ -55,10 +55,12 @@ fun LocalDate.format(
  * @param block The builder block to configure the date format.
  * @return The formatted localized string.
  */
-context(locale: AppLocale)
+context(locale: AppLocale, timeZone: TimeZone)
 fun LocalDate.format(
-    block: DateFormatScope<LocalDate>.() -> Unit = DateFormatScope.defaultConfig()
-): String = format(locale, block)
+    block: context(AppLocale, TimeZone) DateFormatScope<LocalDate>.() -> Unit = { DateFormatScope.defaultConfig<LocalDate>().invoke(this) }
+): String = format(locale, timeZone) {
+    block()
+}
 
 /**
  * Formats this [LocalDate] to return just the localized name of its month.

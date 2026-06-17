@@ -5,6 +5,7 @@ import eu.tintera.time.format.TimeFormat
 import eu.tintera.time.format.TimeFormatScope
 import eu.tintera.time.format.format
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 
 /**
  * Formats this [LocalTime] into a string representation using the specified format.
@@ -28,10 +29,10 @@ import kotlinx.datetime.LocalTime
  * @param format The format to use for string conversion.
  * @return The formatted localized string.
  */
-context(locale: AppLocale)
+context(locale: AppLocale, timeZone: TimeZone)
 fun LocalTime.format(
     format: TimeFormat
-): String = format(format, locale)
+): String = format(format, locale, timeZone)
 
 /**
  * Formats this [LocalTime] into a string representation using a DSL-configured format.
@@ -53,8 +54,10 @@ fun LocalTime.format(
  * @param block The builder block to configure the time format.
  * @return The formatted localized string.
  */
-context(locale: AppLocale)
+context(locale: AppLocale, timeZone: TimeZone)
 fun LocalTime.format(
-    block: TimeFormatScope<LocalTime>.() -> Unit = TimeFormatScope.defaultConfig()
-): String = format(locale, block)
+    block: context(AppLocale, TimeZone) TimeFormatScope<LocalTime>.() -> Unit = { TimeFormatScope.defaultConfig<LocalTime>().invoke(this) }
+): String = format(locale, timeZone) {
+    block()
+}
 
