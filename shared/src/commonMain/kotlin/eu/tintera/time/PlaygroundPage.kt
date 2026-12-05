@@ -919,9 +919,10 @@ fun CoreCalculationsPlayground() {
                                 }
 
                                 ListItem(
-                                    headlineContent = { Text("$startStr – $endStr") },
                                     supportingContent = { Text("Start: $relativeStr") }
-                                )
+                                ) {
+                                    Text("$startStr – $endStr")
+                                }
                             }
                         }
                     }

@@ -21,7 +21,7 @@ kotlin {
         optIn.addAll("kotlin.js.ExperimentalWasmJsInterop")
     }
 
-    androidLibrary {
+    android {
         namespace = "eu.tintera.time.core"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()

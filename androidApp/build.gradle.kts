@@ -18,7 +18,7 @@ dependencies {
 
 android {
     namespace = "eu.tintera.time"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk = libs.versions.android.exampleCompileSdk.get().toInt()
 
     defaultConfig {
         applicationId = "eu.tintera.time"
