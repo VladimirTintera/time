@@ -11,9 +11,11 @@ plugins {
     alias(libs.plugins.nmcp.aggregation)
 }
 
+// The GitHub Pages site: API docs here, the web demo under demo/ (webApp:copyJsDistToSite). The publish workflow
+// builds and deploys it after a release; nothing generated is committed.
 dokka {
     dokkaPublications.html {
-        outputDirectory.set(rootDir.resolve("docs"))
+        outputDirectory.set(layout.buildDirectory.dir("site"))
         includes.from(project.layout.projectDirectory.file("README.md"))
     }
 }

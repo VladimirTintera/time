@@ -76,3 +76,13 @@ jobs:
         with:
           name: gradle-test-reports
           path: "**/build/reports/tests/"
+
+  # Dokumentace a demo jdou na GitHub Pages až po úspěšné publikaci, takže web nikdy nepopisuje nevydanou verzi.
+  pages:
+    name: Deploy API docs and demo
+    needs: publish
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

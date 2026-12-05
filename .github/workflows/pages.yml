@@ -1,0 +1,64 @@
+name: Deploy API docs and demo to GitHub Pages
+
+# Called by the publish workflow once a release is on Maven Central, so the site always describes a published version.
+# A manual run redeploys the site for a release tag: pick the tag in "Use workflow from".
+on:
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build API docs and web demo
+    runs-on: macos-latest
+    if: github.repository == 'VladimirTintera/time' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Extract version from tag
+        id: get_version
+        run: |
+          TAG_NAME="${{ github.ref_name }}"
+          echo "version=${TAG_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      # Dokka clears build/site, so the demo is copied in by a second run.
+      - name: Generate API docs
+        run: ./gradlew dokkaGenerateHtml -Pversion=${{ steps.get_version.outputs.version }} --no-build-cache
+
+      - name: Build web demo
+        run: ./gradlew :webApp:copyJsDistToSite -Pversion=${{ steps.get_version.outputs.version }} --no-build-cache
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

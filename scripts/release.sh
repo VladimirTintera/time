@@ -54,25 +54,10 @@ fi
 echo "🧪 Spouštím unit testy..."
 ./gradlew clean check
 
-# 6. Generování Dokka dokumentace
-echo "📚 Generuji Dokka HTML dokumentaci..."
-./gradlew dokkaGenerateHtml
+# Dokumentaci a web demo sestaví a nasadí na GitHub Pages publikační workflow,
+# až když je release na Maven Central (.github/workflows/pages.yml).
 
-# 7. Sestavení JS webové aplikace a zkopírování do docs/demo
-echo "💻 Sestavuji JS webovou aplikaci a kopíruji do docs/demo..."
-./gradlew :webApp:copyJsDistToDocs
-
-# 8. Commitování změn v dokumentaci a dema
-echo "📝 Kontroluji změny v generovaných docs a demo..."
-git add docs/
-if ! git diff-index --cached --quiet HEAD --; then
-    echo "💾 Ukládám vygenerovanou dokumentaci a demo..."
-    git commit -m "docs: update generated API docs and web demo for release"
-else
-    echo "✅ Dokumentace a demo jsou beze změn."
-fi
-
-# 9. Odeslání main
+# 6. Odeslání main
 echo "🚀 Odesílám '$MAIN_BRANCH' do '$REMOTE'..."
 git push "$REMOTE" "$MAIN_BRANCH"
 
@@ -82,7 +67,7 @@ echo "🎉 PRERELEASE FÁZE BYLA ÚSPĚŠNĚ DOKONČENA!"
 echo "========================================================================="
 echo ""
 
-# 10. Tagování a push (spustí GitHub Actions: publikaci na Maven Central a pak GitHub Release)
+# 7. Tagování a push (spustí GitHub Actions: publikaci na Maven Central, GitHub Release a pak GitHub Pages)
 echo -n "❓ Chceš vytvořit a odeslat git tag '$TAG' (spustí publikaci na Maven Central)? [y/N]: "
 read -r choice
 if [[ "$choice" =~ ^[Yy]$ ]]; then
@@ -90,8 +75,9 @@ if [[ "$choice" =~ ^[Yy]$ ]]; then
     git tag -a "$TAG" -m "Release $TAG"
     git push "$REMOTE" "$TAG"
     echo "✅ Tag '$TAG' byl úspěšně vytvořen a odeslán."
-    echo "   Workflow publikuje na Maven Central a pak založí GitHub Release s poznámkami"
-    echo "   vygenerovanými z oštítkovaných PR: https://github.com/$REPO/actions"
+    echo "   Workflow publikuje na Maven Central, založí GitHub Release s poznámkami"
+    echo "   vygenerovanými z oštítkovaných PR a nasadí dokumentaci a demo na GitHub Pages:"
+    echo "   https://github.com/$REPO/actions"
 else
     echo "⏭️ Vytvoření tagu přeskočeno."
 fi
