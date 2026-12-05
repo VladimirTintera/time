@@ -44,14 +44,10 @@ dependencies {
     dokka(projects.locale)
     dokka(projects.time.core)
     dokka(projects.time.format)
-    dokka(projects.time.coreContext)
-    dokka(projects.time.formatContext)
 
     nmcpAggregation(projects.locale)
     nmcpAggregation(projects.time.core)
     nmcpAggregation(projects.time.format)
-    nmcpAggregation(projects.time.coreContext)
-    nmcpAggregation(projects.time.formatContext)
 }
 
 // Maven Central nekontroluje kontrolní součty podpisových souborů, takže je do

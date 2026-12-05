@@ -1,10 +1,10 @@
 # Developer Agents Setup
 
-This repository incorporates a single, consolidated AI agent designed to help maintain documentation, tests, context-receiver wrappers, and the project's README. The instructions for this agent are stored in the `.agents/` directory.
+This repository incorporates a single, consolidated AI agent designed to help maintain documentation, tests, context-parameter overloads, and the project's README. The instructions for this agent are stored in the `.agents/` directory.
 
 ## Consolidated Agent: Time Maintainer
 
-The **Time Maintainer Agent** ([time_maintainer.md](.agents/time_maintainer.md)) consolidates all repository maintenance tasks. Having a single agent prevent conflicts, improves context utilization, and ensures that documentation, tests, and context receivers remain fully synchronized.
+The **Time Maintainer Agent** ([time_maintainer.md](.agents/time_maintainer.md)) consolidates all repository maintenance tasks. Having a single agent prevent conflicts, improves context utilization, and ensures that documentation, tests, and context-parameter overloads remain fully synchronized.
 
 ### Core Skills
 
@@ -21,7 +21,7 @@ The **Time Maintainer Agent** ([time_maintainer.md](.agents/time_maintainer.md))
    - **Goal**: Guarantee that all public APIs are covered by multiplatform unit tests using the standard `kotlin.test` framework.
 
 4. **Context Integrator**
-   - **Role**: Scans standard codebase modules for configuration-dependent public functions (using `AppLocale` or `TimeZone`) and ensures their context-receiver wrappers are generated and maintained in the context-aware modules.
+   - **Role**: Scans standard codebase modules for configuration-dependent public functions (using `AppLocale` or `TimeZone`) and ensures their context-parameter overloads are generated and maintained in the context-aware modules.
 
 ---
 
@@ -50,7 +50,7 @@ You can invoke the agents directly in an active coding assistant session by util
 #### Time Maintainer:
 - **TypeName**: `time_maintainer`
 - **Role**: `Time Maintainer`
-- **Example Prompt**: *"Run the `time_maintainer` agent to scan the codebase, verify KDocs, check context receivers, and verify README examples."*
+- **Example Prompt**: *"Run the `time_maintainer` agent to scan the codebase, verify KDocs, check context-parameter overloads, and verify README examples."*
 
 #### Release Agent:
 - **TypeName**: `release_agent`

@@ -8,7 +8,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import eu.tintera.locale.currentLocale
 import eu.tintera.locale.displayName
-import eu.tintera.time.format.context.withRegionalContext
+import eu.tintera.time.format.withRegionalContext
 import kotlinx.datetime.TimeZone
 
 enum class AppTab(val title: String) {

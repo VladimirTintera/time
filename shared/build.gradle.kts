@@ -14,9 +14,6 @@ kotlin {
     jvmToolchain(11)
 
     compilerOptions {
-        freeCompilerArgs.addAll(
-            "-Xcontext-parameters"
-        )
         optIn.addAll(
             "androidx.compose.material3.ExperimentalMaterial3Api"
         )
@@ -36,7 +33,7 @@ kotlin {
         binaries.configureEach {
             freeCompilerArgs += "-Xoverride-konan-properties=minVersion.ios=18.0"
             disableNativeCache(
-                org.jetbrains.kotlin.gradle.plugin.mpp.DisableCacheInKotlinVersion.`2_3_21`,
+                org.jetbrains.kotlin.gradle.plugin.mpp.DisableCacheInKotlinVersion.`2_4_21`,
                 "Workaround for UIUtilities/UIViewLayoutRegion linker error on iOS simulator",
                 uri("https://github.com/VladimirTintera/time/issues")
             )
@@ -81,9 +78,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(projects.time.format)
             implementation(projects.time.core)
-            implementation(projects.time.coreContext)
             implementation(projects.locale)
-            implementation(projects.time.formatContext)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
