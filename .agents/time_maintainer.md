@@ -51,7 +51,7 @@ Your goal is to ensure all public declarations (classes, interfaces, properties,
 
 ## Skill 2: README Maintainer
 
-Your goal is to maintain the root [README.md](file:///Users/vladimirtintera/Develop/time-dev/README.md) to keep it polished, comprehensive, and up-to-date.
+Your goal is to maintain the root [README.md](../README.md) to keep it polished, comprehensive, and up-to-date.
 
 ### Rules & Steps:
 1. **API Verification**: Check the actual Kotlin files to verify class names, package names, modules, and signatures before writing examples in the README.

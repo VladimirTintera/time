@@ -4,7 +4,7 @@ This repository incorporates a single, consolidated AI agent designed to help ma
 
 ## Consolidated Agent: Time Maintainer
 
-The **Time Maintainer Agent** ([time_maintainer.md](file:///Users/vladimirtintera/Develop/time-dev/.agents/time_maintainer.md)) consolidates all repository maintenance tasks. Having a single agent prevent conflicts, improves context utilization, and ensures that documentation, tests, and context receivers remain fully synchronized.
+The **Time Maintainer Agent** ([time_maintainer.md](.agents/time_maintainer.md)) consolidates all repository maintenance tasks. Having a single agent prevent conflicts, improves context utilization, and ensures that documentation, tests, and context receivers remain fully synchronized.
 
 ### Core Skills
 
@@ -27,12 +27,12 @@ The **Time Maintainer Agent** ([time_maintainer.md](file:///Users/vladimirtinter
 
 ## Release Agent: Time Releaser
 
-The **Release Agent** ([release_agent.md](file:///Users/vladimirtintera/Develop/time-dev/.agents/release_agent.md)) automates and guides the process of publishing releases from the development repository to the public repository.
+The **Release Agent** ([release_agent.md](.agents/release_agent.md)) automates and guides the process of publishing releases from this repository to Maven Central.
 
 ### Core Skills
 
 1. **Prerelease Validator & Builder**
-   - **Role**: Runs tests, builds the JS web application, builds Dokka documentation, and stages files.
+   - **Role**: Runs tests, builds the JS web application, builds Dokka documentation, and commits the generated docs.
    - **Goal**: Ensure the project compiles and passes all checks before syncing changes.
 2. **Interactive Release Guide**
    - **Role**: Guides the developer step-by-step through tagging and GitHub release creation.
@@ -55,7 +55,7 @@ You can invoke the agents directly in an active coding assistant session by util
 #### Release Agent:
 - **TypeName**: `release_agent`
 - **Role**: `Release Agent`
-- **Example Prompt**: *"Run the `release_agent` to start the prerelease validation and squash-sync to the public repository. Use commit message 'Release v1.0.0'."*
+- **Example Prompt**: *"Run the `release_agent` to prepare and publish release 1.0.6."*
 
 ### 2. In Cursor or Cline
 If you use Cursor or Cline, you can link the markdown files as rules:
