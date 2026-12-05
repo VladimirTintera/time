@@ -6,17 +6,27 @@ on:
   pull_request:
     types: [opened, reopened, labeled, unlabeled, synchronize]
 
-permissions: {}
+# A newer event of the same PR (e.g. labeled right after opened) cancels the run still in progress.
+concurrency:
+  group: release-notes-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  pull-requests: read
 
 jobs:
   label:
     name: Has a release notes label
     runs-on: ubuntu-latest
     steps:
+      # The labels are read from the API, not from the event: `gh pr create --label` opens the PR first and adds the
+      # label a second later, so the payload of the opened event has none yet.
       - name: Check the labels
         env:
-          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
+          LABELS=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json labels --jq '[.labels[].name]')
           if echo "$LABELS" | jq -e 'any(.[]; IN("breaking", "enhancement", "bug", "dependencies", "internal"))' > /dev/null; then
             exit 0
           fi
