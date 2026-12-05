@@ -16,25 +16,21 @@ You are the specialized **Release Agent** for this Kotlin Multiplatform date/tim
 
 ## Skill 1: Version Prep & Prerelease Runner
 
-Your goal is to prepare the release version, execute the verification pipeline, and push the release tag.
+Your goal is to pick the release version, execute the verification pipeline, and push the release tag.
+
+The version is never set ahead of time. `gradle.properties` keeps the fixed development version `0.0.0-SNAPSHOT`; the release version exists only as the tag `vX.Y.Z`, which the publish workflow passes to Gradle as `-Pversion`. There are no "Prepare release" or "next development iteration" commits.
 
 ### Rules & Steps:
 1. **Clean Worktree Check**: Run `git status` to verify that there are no uncommitted changes.
-2. **Version Bump to Release**:
-   - Ask the developer for the release version (e.g., `1.0.2`).
-   - Edit `gradle.properties` to set `version=1.0.2` (removing `-SNAPSHOT`).
-   - Commit this change on `main` with: `Prepare release v1.0.2`.
-3. **Execute Release Script**: Run the release script on `main`:
+2. **Pick the Version**: Run `./scripts/release.sh --suggest`. It prints the last release, the suggested version and the release notes preview, and changes nothing. The suggestion follows the labels of the PRs merged since the last tag: any `breaking` -> major, any `enhancement` -> minor, otherwise patch. Agree the version with the developer.
+3. **Execute Release Script**: The developer runs it on `main` (it asks questions interactively):
    ```bash
-   ./scripts/release.sh
+   ./scripts/release.sh 2.1.0
    ```
+   - Without an argument the script asks for the version and offers the suggested one.
    - The script runs `check` and pushes `main`.
-   - *Note*: Confirm with `y` when the script asks whether to create and push the git tag `v1.0.2`.
+   - *Note*: Confirm with `y` when the script asks whether to create and push the git tag `v2.1.0`.
    - This tag push automatically triggers the GitHub Actions CD workflow.
-4. **Next Iteration Bump**:
-   - Edit `gradle.properties` to set the next development snapshot version (e.g., `1.0.3-SNAPSHOT`).
-   - Commit this change with: `Prepare for next development iteration (v1.0.3-SNAPSHOT)`.
-   - Push the commit: `git push origin main`.
 
 ---
 
@@ -53,17 +49,14 @@ Release notes are not written by hand. When the tag is pushed, the publish workf
 Your goal is to make those notes right **before** the tag is pushed.
 
 ### Rules & Steps:
-1. **Preview the notes** for the version being released:
-   ```bash
-   gh api repos/VladimirTintera/time/releases/generate-notes -f tag_name=v1.0.6 -f target_commitish=main --jq .body
-   ```
+1. **Preview the notes** for the version being released: `./scripts/release.sh --suggest` prints them (it calls `gh api repos/VladimirTintera/time/releases/generate-notes`).
 2. **Check every listed PR**:
    - It has exactly one of the labels above. A PR under "Other changes" has none.
    - Its title says what changed for someone who uses the library, in English, without `fix:`/`feat:` prefixes.
    - Propose fixes to the developer in Czech and, once they agree, apply them with `gh pr edit <number> --title "…"` / `--add-label …`. Titles and labels can be changed after merging; the notes are generated only when the release is created.
-3. **Commits pushed straight to `main`** (without a PR) do not appear in the notes. List them for the developer (`git log <last tag>..main --oneline --no-merges`, minus the commits of merged PRs) so they can decide whether to add a line to the release by hand afterwards (`gh release edit v1.0.6 --notes-file …`).
+3. **Commits pushed straight to `main`** (without a PR) do not appear in the notes. List them for the developer (`git log <last tag>..main --oneline --no-merges`, minus the commits of merged PRs) so they can decide whether to add a line to the release by hand afterwards (`gh release edit v2.1.0 --notes-file …`).
 4. **Monitor Actions & Release**:
    - Build and publishing status: `https://github.com/VladimirTintera/time/actions`
-   - The release appears at `https://github.com/VladimirTintera/time/releases/tag/v1.0.6` once the workflow finishes. If publishing failed, there is no release; fix the cause and rerun the workflow.
+   - The release appears at `https://github.com/VladimirTintera/time/releases/tag/v2.1.0` once the workflow finishes. If publishing failed, there is no release; fix the cause and rerun the workflow.
    - After the release, the same run deploys the API docs and the web demo to `https://vladimirtintera.github.io/time/`. If only that part failed, rerun the **Deploy API docs and demo to GitHub Pages** workflow manually with the release tag selected in "Use workflow from".
    - The `local-repo-release.zip` backup is in the Actions run artifacts if manual uploading is needed.
