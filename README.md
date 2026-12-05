@@ -497,3 +497,10 @@ withRegionalContext(locale = locale) {
 - `maxUnitsCount`: `Int?`
 - `calendar {}` block configuration (for years, months, days)
 - `clock {}` block configuration (for hours, minutes, seconds)
+---
+
+## License
+
+Copyright 2026 Vladimír Tintěra
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
