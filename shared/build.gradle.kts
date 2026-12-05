@@ -42,18 +42,21 @@ kotlin {
     
     jvm()
     
+    // Compose UI tests on the web need an executable binary to bundle the Skiko runtime (CMP-4906).
     js {
         browser()
+        binaries.executable()
     }
     
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser()
+        binaries.executable()
     }
     
-    androidLibrary {
+    android {
        namespace = "eu.tintera.time.shared"
-       compileSdk = libs.versions.android.compileSdk.get().toInt()
+       compileSdk = libs.versions.android.exampleCompileSdk.get().toInt()
        minSdk = libs.versions.android.minSdk.get().toInt()
        androidResources {
            enable = true

@@ -71,13 +71,12 @@ fun LocaleSelectionBottomSheet(
                             Spacer(modifier = Modifier.width(24.dp))
                         }
                     },
-                    headlineContent = {
-                        Text(locale.displayName)
-                    },
                     supportingContent = {
                         Text(locale.languageTag)
                     }
-                )
+                ) {
+                    Text(locale.displayName)
+                }
             }
         }
     }
