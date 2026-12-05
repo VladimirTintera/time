@@ -35,10 +35,10 @@ The **Release Agent** ([release_agent.md](.agents/release_agent.md)) automates a
    - **Role**: Runs tests, builds the JS web application, builds Dokka documentation, and commits the generated docs.
    - **Goal**: Ensure the project compiles and passes all checks before syncing changes.
 2. **Interactive Release Guide**
-   - **Role**: Guides the developer step-by-step through tagging and GitHub release creation.
+   - **Role**: Guides the developer step-by-step through tagging; the publish workflow then creates the GitHub Release.
    - **Goal**: Make the release process foolproof and easily repeatable.
-3. **Changelog Planner**
-   - **Role**: Drafts categorized release notes based on the git history since the last release tag.
+3. **Release Notes Check**
+   - **Role**: Previews the release notes GitHub generates from labelled pull requests and fixes PR titles and labels before the tag is pushed.
 
 ---
 

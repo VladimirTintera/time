@@ -1,0 +1,23 @@
+# Sections of the release notes that GitHub generates from merged pull requests (gh release create --generate-notes).
+# Every PR carries one of these labels; .github/workflows/release-notes-label.yml checks it. The PR title becomes
+# the line in the notes. A PR is listed under the first section whose label it has.
+changelog:
+  exclude:
+    labels:
+      - internal
+  categories:
+    - title: ⚠️ Breaking changes
+      labels:
+        - breaking
+    - title: New features
+      labels:
+        - enhancement
+    - title: Fixes
+      labels:
+        - bug
+    - title: Dependencies
+      labels:
+        - dependencies
+    - title: Other changes
+      labels:
+        - "*"

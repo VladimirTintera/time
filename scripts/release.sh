@@ -82,42 +82,18 @@ echo "🎉 PRERELEASE FÁZE BYLA ÚSPĚŠNĚ DOKONČENA!"
 echo "========================================================================="
 echo ""
 
-# 10. Tagování a push (spustí GitHub Actions publish na Maven Central)
+# 10. Tagování a push (spustí GitHub Actions: publikaci na Maven Central a pak GitHub Release)
 echo -n "❓ Chceš vytvořit a odeslat git tag '$TAG' (spustí publikaci na Maven Central)? [y/N]: "
 read -r choice
 if [[ "$choice" =~ ^[Yy]$ ]]; then
-    PREVIOUS_TAG=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
-
     echo "🏷️ Vytvářím a odesílám git tag '$TAG'..."
     git tag -a "$TAG" -m "Release $TAG"
     git push "$REMOTE" "$TAG"
     echo "✅ Tag '$TAG' byl úspěšně vytvořen a odeslán."
-
-    # 11. Pokus o vytvoření GitHub Release pomocí gh CLI
-    echo ""
-    if command -v gh &> /dev/null; then
-        echo "🌐 Detekován GitHub CLI (gh). Pokouším se vytvořit GitHub Release..."
-        if [ -n "$PREVIOUS_TAG" ]; then
-            NOTES_ARGS=(--generate-notes --notes-start-tag "$PREVIOUS_TAG")
-        else
-            NOTES_ARGS=(--generate-notes)
-        fi
-        if gh release create "$TAG" --repo "$REPO" --title "Release $TAG" "${NOTES_ARGS[@]}"; then
-            echo "✅ GitHub Release '$TAG' byl úspěšně vytvořen!"
-        else
-            echo "❌ Nepodařilo se vytvořit GitHub Release přes CLI (možná chybí přihlášení 'gh auth login')."
-            echo "Odkaz pro ruční vytvoření:"
-            echo "👉 https://github.com/$REPO/releases/new?tag=$TAG"
-        fi
-    else
-        echo "ℹ️ Pokud si nainstaluješ GitHub CLI (brew install gh && gh auth login), příště se vytvoří i GitHub Release automaticky."
-        echo "Odkaz pro ruční vytvoření Release:"
-        echo "👉 https://github.com/$REPO/releases/new?tag=$TAG"
-    fi
+    echo "   Workflow publikuje na Maven Central a pak založí GitHub Release s poznámkami"
+    echo "   vygenerovanými z oštítkovaných PR: https://github.com/$REPO/actions"
 else
     echo "⏭️ Vytvoření tagu přeskočeno."
-    echo "Odkaz pro ruční vytvoření Release:"
-    echo "👉 https://github.com/$REPO/releases/new?tag=$TAG"
 fi
 echo "========================================================================="
 echo ""

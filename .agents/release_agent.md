@@ -38,26 +38,31 @@ Your goal is to prepare the release version, execute the verification pipeline, 
 
 ---
 
-## Skill 2: Changelog Planner & Guide
+## Skill 2: Release Notes Check & Guide
 
-Your goal is to draft clean, professional, and human-readable release notes (changelog) and guide the developer to monitor the GitHub Actions run.
+Release notes are not written by hand. When the tag is pushed, the publish workflow uploads to Maven Central and then creates the GitHub Release with notes that GitHub generates from the pull requests merged since the previous release: the **PR title** becomes the line, the **PR label** picks the section (`.github/release.yml`):
+
+| Label | Section |
+|---|---|
+| `breaking` | ⚠️ Breaking changes |
+| `enhancement` | New features |
+| `bug` | Fixes |
+| `dependencies` | Dependencies |
+| `internal` | left out (tests, CI, docs, the web demo, refactoring) |
+
+Your goal is to make those notes right **before** the tag is pushed.
 
 ### Rules & Steps:
-1. **Draft Release Notes**:
-   - Run `git log` to find the recent commits since the last release tag (or recent history if no tags exist):
-     ```bash
-     git log --oneline -n 15
-     ```
-   - **Do not just list raw commit messages or hashes.** Instead, act as a technical writer: analyze the commits, group them by impact, and write concise, user-friendly bullet points in English that explain *what* changed and *why* it matters to users of the library.
-   - Group the changes into the following categories (only include categories that have changes):
-     - 🚀 **New Features & Improvements** (new APIs, new platform support, performance enhancements)
-     - 🐛 **Bug Fixes & Stability** (fixing runtime crashes, name-mangling, compiler issues, etc.)
-     - 📝 **Documentation & Demos** (improvements to API docs, README, sample webApp demo, etc.)
-     - ⚙️ **Under the Hood / Maintenance** (refactoring, build-logic updates, dependency upgrades)
-   - Format the drafted changelog as a clean markdown block ready for copy-pasting into the GitHub Release description.
-2. **Monitor Actions & Releases**:
-   - Provide the developer with the link to check the build/publishing status on GitHub Actions:
-     `https://github.com/VladimirTintera/time/actions`
-   - Provide the link to draft/edit the release on GitHub:
-     `https://github.com/VladimirTintera/time/releases/new?tag=v1.0.2`
-   - Remind the developer that they can download the `local-repo-release.zip` backup file from the Actions run artifacts page if manual uploading is needed.
+1. **Preview the notes** for the version being released:
+   ```bash
+   gh api repos/VladimirTintera/time/releases/generate-notes -f tag_name=v1.0.6 -f target_commitish=main --jq .body
+   ```
+2. **Check every listed PR**:
+   - It has exactly one of the labels above. A PR under "Other changes" has none.
+   - Its title says what changed for someone who uses the library, in English, without `fix:`/`feat:` prefixes.
+   - Propose fixes to the developer in Czech and, once they agree, apply them with `gh pr edit <number> --title "…"` / `--add-label …`. Titles and labels can be changed after merging; the notes are generated only when the release is created.
+3. **Commits pushed straight to `main`** (without a PR) do not appear in the notes. List them for the developer (`git log <last tag>..main --oneline --no-merges`, minus the commits of merged PRs) so they can decide whether to add a line to the release by hand afterwards (`gh release edit v1.0.6 --notes-file …`).
+4. **Monitor Actions & Release**:
+   - Build and publishing status: `https://github.com/VladimirTintera/time/actions`
+   - The release appears at `https://github.com/VladimirTintera/time/releases/tag/v1.0.6` once the workflow finishes. If publishing failed, there is no release; fix the cause and rerun the workflow.
+   - The `local-repo-release.zip` backup is in the Actions run artifacts if manual uploading is needed.
