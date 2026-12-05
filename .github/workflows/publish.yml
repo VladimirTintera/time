@@ -4,13 +4,14 @@ on:
   push:
     tags:
       - 'v*' # Spustí se při pushnutí tagu (např. v1.0.2)
-  workflow_dispatch: # Umožňuje ruční spuštění
 
 jobs:
   publish:
     name: Build, Sign and Package Release
     runs-on: macos-latest
     if: github.repository == 'VladimirTintera/time'
+    permissions:
+      contents: write # GitHub Release na konci
 
     steps:
       - name: Checkout repository
@@ -27,7 +28,6 @@ jobs:
       - name: Extract version from tag
         id: get_version
         run: |
-          # Pokud je spuštěno tagem, ořízne 'v', jinak použije fallback
           TAG_NAME="${{ github.ref_name }}"
           VERSION="${TAG_NAME#v}"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
@@ -61,6 +61,13 @@ jobs:
         with:
           name: local-repo-release
           path: build/local-repo-release.zip
+
+      # Až po přijetí uploadu Central Portalem, takže neúspěšná publikace nezaloží release. Poznámky vypíšou PR
+      # sloučená od předchozího release, roztříděná podle štítků (.github/release.yml).
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" --title "Release ${{ github.ref_name }}" --generate-notes --verify-tag
 
       # Upload test reports on failure or success to help debug failing tests
       - name: Upload Test Reports

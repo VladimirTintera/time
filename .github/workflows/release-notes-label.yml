@@ -1,0 +1,24 @@
+name: Release notes label
+
+# The label decides the section of the release notes (.github/release.yml). Without one, a PR would end up under
+# "Other changes", or an internal change would show up in the notes.
+on:
+  pull_request:
+    types: [opened, reopened, labeled, unlabeled, synchronize]
+
+permissions: {}
+
+jobs:
+  label:
+    name: Has a release notes label
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the labels
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          if echo "$LABELS" | jq -e 'any(.[]; IN("breaking", "enhancement", "bug", "dependencies", "internal"))' > /dev/null; then
+            exit 0
+          fi
+          echo "::error::Add one of the labels breaking, enhancement, bug, dependencies or internal. It decides the section of the release notes; internal leaves the PR out."
+          exit 1
