@@ -55,7 +55,7 @@ You can invoke the agents directly in an active coding assistant session by util
 #### Release Agent:
 - **TypeName**: `release_agent`
 - **Role**: `Release Agent`
-- **Example Prompt**: *"Run the `release_agent` to prepare and publish release 1.0.6."*
+- **Example Prompt**: *"Run the `release_agent` to prepare and publish the next release."*
 
 ### 2. In Cursor or Cline
 If you use Cursor or Cline, you can link the markdown files as rules:
