@@ -32,7 +32,7 @@ The **Release Agent** ([release_agent.md](.agents/release_agent.md)) automates a
 ### Core Skills
 
 1. **Prerelease Validator & Builder**
-   - **Role**: Runs tests, builds the JS web application, builds Dokka documentation, and commits the generated docs.
+   - **Role**: Runs tests and pushes `main`; the publish workflow then builds the Dokka documentation and the JS web demo and deploys them to GitHub Pages.
    - **Goal**: Ensure the project compiles and passes all checks before syncing changes.
 2. **Interactive Release Guide**
    - **Role**: Guides the developer step-by-step through tagging; the publish workflow then creates the GitHub Release.

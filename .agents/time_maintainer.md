@@ -138,7 +138,7 @@ Your goal is to make the API documentation interactive, engaging, and rich with 
 ### Rules & Steps:
 1. **Kotlin Playground Integration**: Check if the Dokka configuration supports interactive code playgrounds (Kotlin Playground).
 2. **Use `@sample` Tags**: Where appropriate, use Dokka `@sample` tags to reference actual unit tests or example source files instead of writing inline code blocks. This guarantees that code examples shown in the documentation are always compiled and verified as part of the test suite.
-3. **Verify Links & Rendering**: Ensure that Dokka documentation compiles successfully (`./gradlew dokkaHtml`) and check that there are no broken links, malformed HTML, or incomplete KDoc descriptions in the output.
+3. **Verify Links & Rendering**: Ensure that Dokka documentation compiles successfully (`./gradlew dokkaGenerateHtml`, output in `build/site`) and check that there are no broken links, malformed HTML, or incomplete KDoc descriptions in the output.
 
 ---
 

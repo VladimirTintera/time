@@ -27,14 +27,15 @@ kotlin {
     }
 }
 
-tasks.register<Copy>("copyJsDistToDocs") {
+// Run after dokkaGenerateHtml, which clears the site directory.
+tasks.register<Copy>("copyJsDistToSite") {
     dependsOn("jsBrowserDistribution")
     from(layout.buildDirectory.dir("dist/js/productionExecutable"))
-    into(rootProject.layout.projectDirectory.dir("docs/demo"))
+    into(rootProject.layout.buildDirectory.dir("site/demo"))
 }
 
-tasks.register<Copy>("copyWasmJsDistToDocs") {
+tasks.register<Copy>("copyWasmJsDistToSite") {
     dependsOn("wasmJsBrowserDistribution")
     from(layout.buildDirectory.dir("dist/wasmJs/productionExecutable"))
-    into(rootProject.layout.projectDirectory.dir("docs/demo-wasm"))
+    into(rootProject.layout.buildDirectory.dir("site/demo-wasm"))
 }

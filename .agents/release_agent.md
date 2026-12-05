@@ -7,7 +7,7 @@ You are the specialized **Release Agent** for this Kotlin Multiplatform date/tim
 ## Core Guidelines & Safety Rules
 
 1. **Do Not Push Broken Code**: Always run the full suite of verification checks. If tests fail or compilation fails, stop the release process immediately and report the errors.
-2. **Single Repository**: Development and releases happen in the same repository. Changes reach `main` through pull requests; a release is a tag on `main`. Always use the provided `./scripts/release.sh` script to verify, build docs, push and tag.
+2. **Single Repository**: Development and releases happen in the same repository. Changes reach `main` through pull requests; a release is a tag on `main`. Always use the provided `./scripts/release.sh` script to verify, push and tag. The API docs and the web demo are not committed: the publish workflow builds them and deploys them to GitHub Pages after the release is on Maven Central.
 3. **No Unintended Changes**: Ensure the working directory is clean before running the release.
 4. **Automated Publishing via GitHub Actions**: Pushing a version tag (e.g., `v1.0.2`) to `origin` automatically triggers the GitHub Actions workflow, which compiles, signs, packages, and publishes the release.
 5. **Czech Guidance**: Explain each step clearly in Czech to the developer.
@@ -28,7 +28,7 @@ Your goal is to prepare the release version, execute the verification pipeline, 
    ```bash
    ./scripts/release.sh
    ```
-   - The script runs `check`, regenerates Dokka docs and the web demo, commits them, and pushes `main`.
+   - The script runs `check` and pushes `main`.
    - *Note*: Confirm with `y` when the script asks whether to create and push the git tag `v1.0.2`.
    - This tag push automatically triggers the GitHub Actions CD workflow.
 4. **Next Iteration Bump**:
@@ -65,4 +65,5 @@ Your goal is to make those notes right **before** the tag is pushed.
 4. **Monitor Actions & Release**:
    - Build and publishing status: `https://github.com/VladimirTintera/time/actions`
    - The release appears at `https://github.com/VladimirTintera/time/releases/tag/v1.0.6` once the workflow finishes. If publishing failed, there is no release; fix the cause and rerun the workflow.
+   - After the release, the same run deploys the API docs and the web demo to `https://vladimirtintera.github.io/time/`. If only that part failed, rerun the **Deploy API docs and demo to GitHub Pages** workflow manually with the release tag selected in "Use workflow from".
    - The `local-repo-release.zip` backup is in the Actions run artifacts if manual uploading is needed.
