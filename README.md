@@ -24,21 +24,19 @@ This library is designed to be **lightweight** and performant across multiple pl
 - 🔀 **Interval formatting**: Smartly format date and time ranges, automatically merging redundant information (e.g., "Tuesday 19 – Wednesday 20 May 2026").
 - ⏱️ **Relative time formatting**: Human-readable differences in various styles (e.g., "5 minutes ago", "in 2 hours").
 - 🌍 **Locale-aware**: Leverages native platform capabilities for correct, localized formatting and CLDR patterns. Custom locales are represented by the platform-mapped `AppLocale`.
-- 🧬 **Context Parameter support**: Opt-in support for Kotlin's context parameters to automatically propagate timezone and locale contexts.
+- 🧬 **Context Parameter support**: Functions that take a timezone or locale have context-parameter overloads, so both can be propagated implicitly (Kotlin 2.4+).
 
 ---
 
 ## Module Architecture
 
-The library is split into separate modules to keep the core light and allow opt-in support for Kotlin's context parameters:
+The library is split into separate modules so you only pull in what you need:
 
 | Module | Purpose | Key API & Mappings |
 | :--- | :--- | :--- |
 | **`:locale`** | Native platform locale abstraction. | `AppLocale` (JVM: `java.util.Locale`, Android: `android.icu.util.ULocale`, Apple: `NSLocale`, Web: `String`), `currentLocale`, `availableLocales()`, `localeForLanguageTag(tag)` |
-| **`:time:core`** | Calendar calculations and sequence utilities. | timezone-aware extensions, sequence generation (`generateSequence`, `slice`), aligns (`floorTo`, `ceilTo`), and the `modify {}` builder DSL. |
-| **`:time:core-context`** | Context-aware version of `:time:core` arithmetic. | Context-parameter functions resolved automatically via `context(timeZone: TimeZone)`. |
-| **`:time:format`** | Formatting engine and configuration DSLs. | DSL formats for date/time, interval formatting, relative formatting, duration formatting, and period formatting. |
-| **`:time:format-context`** | Context-aware formatting wrappers. | Context-parameter formatting functions resolved automatically via `context(locale: AppLocale)` or `context(locale: AppLocale, timeZone: TimeZone)`. Includes the `withRegionalContext` scope helper. |
+| **`:time:core`** | Calendar calculations and sequence utilities. | timezone-aware extensions, sequence generation (`generateSequence`, `slice`), aligns (`floorTo`, `ceilTo`), and the `modify {}` builder DSL. Functions taking a `TimeZone` have `context(timeZone: TimeZone)` overloads. |
+| **`:time:format`** | Formatting engine and configuration DSLs. | DSL formats for date/time, interval formatting, relative formatting, duration formatting, and period formatting. Functions taking an `AppLocale` or `TimeZone` have context-parameter overloads, plus the `withRegionalContext` scope helper. |
 
 ---
 
@@ -56,27 +54,15 @@ kotlin {
             implementation("eu.tintera.locale:locale:x.y.z")
             implementation("eu.tintera.time:time-core:x.y.z")
             implementation("eu.tintera.time:time-format:x.y.z")
-            
-            // Optional: Context-aware modules (requires Kotlin 2.2+)
-            implementation("eu.tintera.time:time-core-context:x.y.z")
-            implementation("eu.tintera.time:time-format-context:x.y.z")
         }
     }
 }
 ```
 
-### 2. Enabling Context Parameters
+### 2. Kotlin Version
 
 > [!IMPORTANT]
-> The context-aware modules (`:time:core-context` and `:time:format-context`) utilize **Kotlin 2.2+ Context Parameters** (which replace context receivers). To use these modules, you must enable the experimental compiler flag in your build configuration:
-
-```kotlin
-kotlin {
-    compilerOptions {
-        freeCompilerArgs.add("-Xcontext-parameters")
-    }
-}
-```
+> The library requires **Kotlin 2.4 or newer**. Its context-parameter overloads rely on context parameters, which are stable since Kotlin 2.4, so no compiler flag is needed.
 
 ---
 
@@ -84,14 +70,14 @@ kotlin {
 
 ### 1. Context-Aware Calculations & Formatting (Context Parameters)
 
-With the context-aware modules, you can define a scope with implicit locale and timezone contexts, eliminating the need to pass them explicitly to every function call.
+With the context-parameter overloads, you can define a scope with implicit locale and timezone contexts, eliminating the need to pass them explicitly to every function call.
 
 #### Option A: Using the `withRegionalContext` Scope Helper
 ```kotlin
 import eu.tintera.locale.localeForLanguageTag
-import eu.tintera.time.core.context.modify
-import eu.tintera.time.core.context.toLocalDateTime
-import eu.tintera.time.format.context.*
+import eu.tintera.time.core.modify
+import eu.tintera.time.core.toLocalDateTime
+import eu.tintera.time.format.*
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -122,8 +108,8 @@ withRegionalContext(timeZone = pragueTimeZone, locale = czechLocale) {
 #### Option B: Declaring Context Parameters on Functions
 ```kotlin
 import eu.tintera.locale.AppLocale
-import eu.tintera.time.core.context.toLocalDateTime
-import eu.tintera.time.format.context.*
+import eu.tintera.time.core.toLocalDateTime
+import eu.tintera.time.format.*
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 
@@ -372,7 +358,7 @@ val formattedDateTimePeriod = dateTimePeriod.format(locale = locale) {
 
 ### 6. Core Arithmetic & Sequences (`:time:core`)
 
-`:time:core` includes platform-independent extensions to `LocalDateTime` and ranges. When using `:time:core-context`, the `TimeZone` parameter is automatically resolved from the context.
+`:time:core` includes platform-independent extensions to `LocalDateTime` and ranges. Inside a `context(timeZone: TimeZone)` scope, the `TimeZone` parameter can be omitted and is resolved from the context.
 
 ```kotlin
 import eu.tintera.time.core.*
@@ -400,9 +386,9 @@ val modified = startLdt.modify(timeZone = timeZone) {
 }
 ```
 
-With `:time:core-context` inside a context scope:
+Inside a context scope:
 ```kotlin
-import eu.tintera.time.core.context.*
+import eu.tintera.time.core.*
 
 context(timeZone: TimeZone)
 fun adjustDateTime(ldt: LocalDateTime): LocalDateTime {
@@ -433,9 +419,9 @@ val separator = getDecimalSeparator(locale = locale) // "." or ","
 val firstDay = getFirstDayOfWeek(locale = locale) // e.g., DayOfWeek.SUNDAY or DayOfWeek.MONDAY
 ```
 
-Under `withRegionalContext` (using `:time:format-context`):
+Under `withRegionalContext`:
 ```kotlin
-import eu.tintera.time.format.context.*
+import eu.tintera.time.format.*
 
 withRegionalContext(locale = locale) {
     val monthName = Month.APRIL.formatName() // implicit locale

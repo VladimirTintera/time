@@ -55,9 +55,9 @@ Your goal is to maintain the root [README.md](../README.md) to keep it polished,
 
 ### Rules & Steps:
 1. **API Verification**: Check the actual Kotlin files to verify class names, package names, modules, and signatures before writing examples in the README.
-2. **Setup Instructions**: Keep the installation guide, modules table, and dependency declarations accurate. Specifically, ensure that correct Maven coordinates are used: `eu.tintera.locale:locale`, `eu.tintera.time:time-core`, `eu.tintera.time:time-format`, `eu.tintera.time:time-core-context`, and `eu.tintera.time:time-format-context`.
-3. **Usage Examples**: Provide realistic, copy-pasteable, and compileable examples for date/time formatting, interval formatting, relative time, stopwatch formats, calendar arithmetic, and context-receiver use cases.
-4. **Experimental Flags**: Clearly document the requirement to enable `-Xcontext-parameters` in `build.gradle.kts` for context-receiver modules.
+2. **Setup Instructions**: Keep the installation guide, modules table, and dependency declarations accurate. Specifically, ensure that correct Maven coordinates are used: `eu.tintera.locale:locale`, `eu.tintera.time:time-core`, and `eu.tintera.time:time-format`. The context-parameter overloads live in `time-core` and `time-format`; there are no separate context artifacts.
+3. **Usage Examples**: Provide realistic, copy-pasteable, and compileable examples for date/time formatting, interval formatting, relative time, stopwatch formats, calendar arithmetic, and context-parameter use cases.
+4. **Kotlin Version**: Clearly document the minimum Kotlin version (2.4, where context parameters are stable; no `-Xcontext-parameters` flag is needed).
 5. **API Documentation Link**: Ensure that the README contains a prominent link to the full generated API documentation hosted at `https://vladimirtintera.github.io/time/`.
 6. **Interactive Web Demo Link**: Ensure that the README contains a prominent link to the interactive web demo hosted at `https://vladimirtintera.github.io/time/demo/`.
 
@@ -72,7 +72,7 @@ Your goal is to write and maintain comprehensive, multiplatform unit tests.
 2. **Framework**: Use only standard `kotlin.test` annotations (`@Test`, `@BeforeTest`, etc.) and assertions (`assertEquals`, `assertTrue`, `assertFalse`, `assertNotNull`, `assertFailsWith`).
 3. **Test Scope**:
    - Cover all public functions, boundary cases, edge cases (e.g., leap years, negative time periods, empty durations), and error conditions.
-   - Ensure context-receiver wrapper functions have their own tests showing implicit context usage.
+   - Ensure context-parameter overloads have their own tests showing implicit context usage.
 4. **Time Zone & Locale Coverage**:
    - For all formatting functions, test the actual resulting string output against expected values.
    - Test several realistic formatted outputs for at least two locales: English (`en`) and Czech (`cs`).
@@ -87,17 +87,17 @@ Your goal is to write and maintain comprehensive, multiplatform unit tests.
 
 ## Skill 4: Context Integrator
 
-Your goal is to synchronize standard modules with context-receiver modules.
+Your goal is to keep every configuration-dependent function paired with a context-parameter overload.
 
-### Mappings:
-- Standard Module `:time:core` (package `eu.tintera.time.core`) -> Context Module `:time:core-context` (package `eu.tintera.time.core.context`).
-- Standard Module `:time:format` (package `eu.tintera.time.format`) -> Context Module `:time:format-context` (package `eu.tintera.time.format.context`).
+### Placement:
+- The overloads live in the same module and package as the function they wrap: `:time:core` (`eu.tintera.time.core`) and `:time:format` (`eu.tintera.time.format`).
+- Put them in a separate file named after the source file with a `Context` suffix (e.g. `LocalDateExt.kt` -> `LocalDateExtContext.kt`), so the JVM file facades do not clash.
 
 ### Rules & Steps:
 1. **Scanning**: Scan `time/core/src/commonMain/kotlin` and `time/format/src/commonMain/kotlin` for public declarations accepting `AppLocale` or `TimeZone` parameters (or both).
 2. **Wrapper Generation**:
-   - For each found function, ensure a corresponding wrapper function with context receivers (e.g., `context(locale: AppLocale)`) exists in the target context module.
-   - Omit standard parameters now supplied by the context receiver from the wrapper signature.
+   - For each found function, ensure a corresponding wrapper function with context parameters (e.g., `context(locale: AppLocale)`) exists next to it.
+   - Omit standard parameters now supplied by the context parameters from the wrapper signature.
    - Delegate the wrapper body directly to the standard function.
    - Carry over all other arguments and generic types exactly.
    - **Operator Functions**: If the standard function being wrapped has an operator-eligible name (e.g. `plus`, `minus`, `contains`) and qualifies as a Kotlin operator after omitting context parameters, mark the context wrapper with the `operator` modifier.
