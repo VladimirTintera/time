@@ -3,6 +3,7 @@ package eu.tintera
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.plugins.signing.SigningExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import java.util.Properties
 
 plugins {
@@ -11,7 +12,23 @@ plugins {
     id("com.gradleup.nmcp")
 }
 
-val projectName = project.name
+// Moduly v :time publikujeme s prefixem "time-" (time-core, time-format-jvm, ...), jinak by skupina eu.tintera.time
+// obsahovala artefakty jako core-jvm. Prefix se přidá jen jednou, i když se pro publikaci zavolá víckrát.
+fun MavenPublication.prefixTimeArtifactId() {
+    if (project.path.startsWith(":time:") && !artifactId.startsWith("time-")) {
+        artifactId = "time-$artifactId"
+    }
+}
+
+// Kotlin plugin nastaví artifactId cílových publikací (core-jvm, format-js, ...) až po vytvoření publikace, takže by
+// přepsal prefix z publications.withType níže. Akce z mavenPublication {} pouští až po svém nastavení.
+pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+    extensions.configure<KotlinMultiplatformExtension> {
+        targets.configureEach {
+            mavenPublication { prefixTimeArtifactId() }
+        }
+    }
+}
 
 // Load properties from local.properties if it exists
 val localProperties = Properties()
@@ -39,10 +56,8 @@ configure<PublishingExtension> {
         }
         artifact(javadocJar)
 
-        // Automatically prefix artifact IDs for submodules inside :time
-        if (project.path.startsWith(":time:")) {
-            artifactId = artifactId.replace(projectName, "time-$projectName")
-        }
+        // Kořenová publikace (time-core) a Android (time-core-android); ostatní cíle viz mavenPublication výše.
+        prefixTimeArtifactId()
 
         pom {
             name.set(project.name)
